@@ -20,6 +20,27 @@ export const neighbors = Array.from({ length: CELLS }, (_, cell) => {
     .filter(([x, y]) => x >= 0 && x < SIZE && y >= 0 && y < SIZE)
     .map(([x, y]) => y * SIZE + x);
 });
+/** Hücrenin ortası; birim bir hücre genişliğidir. */
+const ROW = 0.866;
+export const HEIGHT = (SIZE - 1) * ROW + 1;
+export const spot = (cell: number) => {
+  const row = Math.floor(cell / SIZE);
+  return { x: (cell % SIZE) + (row % 2) / 2 + 0.5, y: row * ROW + 0.5 };
+};
+
+/**
+ * Dokunulan noktanın hücresi, dışarıdaysa -1. Kedinin üstüne çalı dikilmez; bu yüzden kedinin
+ * yalnızca tam ortası kediye sayılır, kenarına dokunmak o yöndeki komşu hücreyi seçer.
+ */
+export function pickCell(cat: number, x: number, y: number): number {
+  const reach = (cell: number) => Math.hypot(spot(cell).x - x, spot(cell).y - y);
+  let best = -1;
+  for (let cell = 0; cell < CELLS; cell++) {
+    if (cell === cat && reach(cell) > 0.22) continue;
+    if (reach(cell) < (best === -1 ? 0.85 : reach(best))) best = cell;
+  }
+  return best;
+}
 export const isEdge = (cell: number) => neighbors[cell].length < 6;
 
 export type State = { walls: readonly boolean[]; cat: number };

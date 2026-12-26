@@ -4,10 +4,9 @@ import { playSound, vibrate } from "@/lib/sound";
 import { circle, oval } from "../draw";
 import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame, type Point } from "../kit";
 import { paletteColors } from "../palette";
-import { SIZE, neighbors } from "./rules";
+import { HEIGHT, SIZE, neighbors, pickCell, spot } from "./rules";
 import type { Session, SessionEvent } from "./session";
 
-const ROW = 0.866;
 const HOP_MS = 200;
 const cat = findBuddy("mirnav");
 
@@ -16,9 +15,9 @@ class CatScene extends BoardScene {
   private grid = { left: 0, top: 0, cell: 1 };
   private player!: Phaser.GameObjects.Image;
   private shadow!: Phaser.GameObjects.Ellipse;
-  private busy = false;
-  /** Kedi zıplarken dokunulan yer; zıplama bitince oraya dikilir. */
-  private waiting: { cell: number; ring: Phaser.GameObjects.Arc } | null = null;
+  /** Dokunulan veya fareyle üstüne gelinen hücreyi gösteren halka */
+  private ring!: Phaser.GameObjects.Arc;
+  private pressed = new Set<number>();
   private bushes = new Map<number, Phaser.GameObjects.Image>();
 
   constructor(session: Session) {
@@ -28,27 +27,35 @@ class CatScene extends BoardScene {
 
   protected start() {
     this.onCleanUp(this.session.subscribe(this.handleSession));
-    this.listen("pointerdown", (point) => {
-      if (this.session.status.outcome !== "playing") return;
-      const cell = this.cellAt(point);
-      if (cell === -1) return;
-      if (!this.busy) return this.tap(cell);
-      this.waiting?.ring.destroy();
-      const { x, y } = this.place(cell);
-      const ring = this.add.circle(x, y, this.grid.cell * 0.42).setStrokeStyle(this.grid.cell * 0.1, 0xffffff).setDepth(20);
-      this.waiting = { cell, ring };
+    // Basınca seçilen hücre halkayla görünür, parmak kaydırılınca değişir, bırakınca çalı dikilir.
+    this.listen("pointerdown", (point, { pointerId }) => {
+      this.pressed.add(pointerId);
+      this.aim(point);
     });
+    this.listen("pointermove", (point, { pointerId, pointerType }) => {
+      if (this.pressed.has(pointerId) || pointerType === "mouse") this.aim(point);
+    });
+    this.listen("pointerup", (point, { pointerId }) => {
+      const cell = this.pressed.delete(pointerId) ? this.aim(point) : -1;
+      this.ring.setVisible(false);
+      if (cell !== -1) this.tap(cell);
+    });
+    for (const type of ["pointercancel", "pointerleave"] as const) {
+      this.listen(type, (_, { pointerId }) => {
+        this.pressed.delete(pointerId);
+        this.ring.setVisible(false);
+      });
+    }
   }
 
-  /** Dokunulan yere en yakın hücre; kenarda biraz dışarı dokunmak da sayılır. */
-  private cellAt({ x, y }: Point) {
-    let best = { cell: -1, distance: this.grid.cell * 0.85 };
-    for (let cell = 0; cell < SIZE * SIZE; cell++) {
-      const at = this.place(cell);
-      const distance = Math.hypot(at.x - x, at.y - y);
-      if (distance < best.distance) best = { cell, distance };
-    }
-    return best.cell;
+  private aim({ x, y }: Point) {
+    const { left, top, cell: size } = this.grid;
+    const { state, status } = this.session;
+    const cell = status.outcome === "playing" ? pickCell(state.cat, (x - left) / size, (y - top) / size) : -1;
+    const free = cell !== -1 && cell !== state.cat && !state.walls[cell];
+    this.ring.setVisible(free);
+    if (free) this.ring.setPosition(this.place(cell).x, this.place(cell).y);
+    return cell;
   }
 
   /** Dolu yere dokununca çalı veya kedi sallanır; dokunuş boşa gitmiş gibi olmaz. */
@@ -60,27 +67,16 @@ class CatScene extends BoardScene {
     this.tweens.add({ targets: image, angle: { from: -9, to: 9 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => image.setAngle(0) });
   }
 
-  private afterHop() {
-    this.busy = false;
-    this.breathe();
-    const { waiting } = this;
-    this.waiting = null;
-    waiting?.ring.destroy();
-    if (waiting) this.tap(waiting.cell);
-  }
-
   private place(cell: number) {
     const { left, top, cell: size } = this.grid;
-    const row = Math.floor(cell / SIZE);
-    return { x: left + ((cell % SIZE) + (row % 2) / 2 + 0.5) * size, y: top + (row * ROW + 0.5) * size };
+    const { x, y } = spot(cell);
+    return { x: left + x * size, y: top + y * size };
   }
 
   protected build() {
     const { width, height } = this.scale;
-    const size = Math.min((width * 0.98) / (SIZE + 0.5), (height * 0.94) / ((SIZE - 1) * ROW + 1.2));
-    this.grid = { left: (width - size * (SIZE + 0.5)) / 2, top: (height - size * ((SIZE - 1) * ROW + 1)) / 2 + size * 0.1, cell: size };
-    this.busy = false;
-    this.waiting = null;
+    const size = Math.min((width * 0.98) / (SIZE + 0.5), (height * 0.94) / (HEIGHT + 0.2));
+    this.grid = { left: (width - size * (SIZE + 0.5)) / 2, top: (height - size * HEIGHT) / 2 + size * 0.1, cell: size };
     this.bushes.clear();
     this.add.graphics().fillStyle(0x4d9f45, 1).fillRect(0, 0, width, height);
     const tile = this.unitTexture("cim", size, 1, 1, 0.5, 0.5, (ctx) => {
@@ -94,6 +90,7 @@ class CatScene extends BoardScene {
       this.add.image(x, y, tile);
       if (wall) this.addBush(cell);
     });
+    this.ring = this.add.circle(0, 0, size * 0.42).setStrokeStyle(size * 0.1, 0xffffff).setDepth(40).setVisible(false);
     const { x, y } = this.place(at);
     this.shadow = this.add.ellipse(x, y + size * 0.28, size * 0.72, size * 0.24, 0x23285c, 0.25).setDepth(5);
     this.player = this.add.image(x, y, this.catKey("happy")).setOrigin(...BUDDY_ORIGIN).setDepth(30);
@@ -108,7 +105,7 @@ class CatScene extends BoardScene {
   }
 
   private catKey(mood: Mood) {
-    return this.unitTexture(`kedi-${mood}`, this.grid.cell * 0.4, 3, 3.3, 1.5, 2.1, (ctx) => drawShapes(ctx, buddyShapes(cat, mood)));
+    return this.unitTexture(`kedi-${mood}`, this.grid.cell * 0.36, 3, 3.3, 1.5, 2.1, (ctx) => drawShapes(ctx, buddyShapes(cat, mood)));
   }
 
   private breathe() {
@@ -131,8 +128,9 @@ class CatScene extends BoardScene {
 
   private hop(x: number, y: number, onComplete: () => void) {
     const { player, shadow, grid } = this;
-    this.tweens.killTweensOf(player);
-    player.setScale(1);
+    // Hızlı oynayan, kedi havadayken de diker; kedi olduğu yerden yeni hücreye zıplar.
+    this.tweens.killTweensOf([player, shadow]);
+    player.setScale(1).setAngle(0);
     this.tweens.add({ targets: player, x, duration: HOP_MS });
     this.tweens.add({ targets: shadow, x, y: y + grid.cell * 0.28, duration: HOP_MS });
     const peak = Math.min(player.y, y) - grid.cell * 0.45;
@@ -157,27 +155,25 @@ class CatScene extends BoardScene {
     bush.setScale(0.2);
     this.tweens.add({ targets: bush, scale: 1, duration: 220, ease: "Back.easeOut" });
     this.burst(bush.x, bush.y, ["#58b54c", "#a8e07f"], 7, this.grid.cell * 0.08);
-    this.busy = true;
+    const to = this.place(state.cat);
     if (outcome === "caught") {
-      this.tweens.killTweensOf(this.player);
-      this.player.setScale(1).setTexture(this.catKey("wow"));
+      this.tweens.killTweensOf([this.player, this.shadow]);
+      this.shadow.setPosition(to.x, to.y + this.grid.cell * 0.28);
+      this.player.setPosition(to.x, to.y).setAngle(0).setScale(1).setTexture(this.catKey("wow"));
       playSound("win");
       this.floatText(this.player.x, this.player.y - this.grid.cell, "Miyav!", this.grid.cell * 0.8, "#ffe14d");
       return this.confetti(paletteColors, 200);
     }
-    const to = this.place(state.cat);
-    this.time.delayedCall(60, () => {
-      playSound("boing");
-      this.hop(to.x, to.y, () => {
-        if (outcome === "playing") return this.afterHop();
-        // Kedi kenardan dışarı, geldiği yönün tersine zıplar.
-        const inside = neighbors[state.cat].map((cell) => this.place(cell));
-        const [cx, cy] = [inside.reduce((sum, p) => sum + p.x, 0) / inside.length, inside.reduce((sum, p) => sum + p.y, 0) / inside.length];
-        const angle = Math.atan2(to.y - cy, to.x - cx);
-        const reach = this.scale.width + this.scale.height;
-        this.tweens.add({ targets: [this.player, this.shadow], x: to.x + Math.cos(angle) * reach, y: to.y + Math.sin(angle) * reach, duration: 900, ease: "Quad.easeIn" });
-        this.time.delayedCall(650, () => this.session.leave());
-      });
+    playSound("boing");
+    this.hop(to.x, to.y, () => {
+      if (outcome === "playing") return this.breathe();
+      // Kedi kenardan dışarı, geldiği yönün tersine zıplar.
+      const inside = neighbors[state.cat].map((cell) => this.place(cell));
+      const [cx, cy] = [inside.reduce((sum, p) => sum + p.x, 0) / inside.length, inside.reduce((sum, p) => sum + p.y, 0) / inside.length];
+      const angle = Math.atan2(to.y - cy, to.x - cx);
+      const reach = this.scale.width + this.scale.height;
+      this.tweens.add({ targets: [this.player, this.shadow], x: to.x + Math.cos(angle) * reach, y: to.y + Math.sin(angle) * reach, duration: 900, ease: "Quad.easeIn" });
+      this.time.delayedCall(650, () => this.session.leave());
     });
   };
 }

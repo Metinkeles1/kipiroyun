@@ -101,15 +101,16 @@ export abstract class BoardScene extends Phaser.Scene {
 
   /** Tuvaldeki dokunma ve fare olayları, sahne koordinatlarıyla. */
   protected listen(
-    type: "click" | "pointerdown" | "pointermove" | "pointerup" | "pointercancel",
+    type: "click" | "pointerdown" | "pointermove" | "pointerup" | "pointercancel" | "pointerleave",
     handler: (point: Point, event: PointerEvent) => void,
   ) {
     const { canvas } = this.game;
     const listener = (event: Event) => {
       const pointer = event as PointerEvent;
       const box = canvas.getBoundingClientRect();
-      const { zoom } = this.scale;
-      handler({ x: (pointer.clientX - box.left) / zoom, y: (pointer.clientY - box.top) / zoom }, pointer);
+      // Oran sayfadaki gerçek boyuttan alınır; tarayıcı yakınlaştırılsa da dokunulan yer kaymaz.
+      const { width, height } = this.scale;
+      handler({ x: ((pointer.clientX - box.left) * width) / box.width, y: ((pointer.clientY - box.top) * height) / box.height }, pointer);
     };
     canvas.addEventListener(type, listener);
     this.onCleanUp(() => canvas.removeEventListener(type, listener));
@@ -402,8 +403,9 @@ export function startGame(parent: HTMLElement, scene: Phaser.Scene, sharpest = 3
 
   const observer = new ResizeObserver(() => {
     const { width, height } = measure();
-    if (!game.isBooted || (width === game.scale.width && height === game.scale.height)) return;
-    game.scale.setZoom(1 / pixelRatio());
+    const zoom = 1 / pixelRatio();
+    if (!game.isBooted || (width === game.scale.width && height === game.scale.height && zoom === game.scale.zoom)) return;
+    game.scale.setZoom(zoom);
     game.scale.resize(width, height);
     // Yoğunluğu 1 olan ekranda Phaser tuvalin sayfadaki boyutunu güncellemez.
     game.canvas.style.width = `${parent.clientWidth}px`;
