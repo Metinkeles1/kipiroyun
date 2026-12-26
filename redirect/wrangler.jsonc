@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Eski site worker'ının adı: oynabi.oynabi.workers.dev bağlantıları çalışmaya devam etsin diye değişmez.
+  "name": "oynabi",
+  "main": "index.js",
+  "compatibility_date": "2026-12-17",
+  "routes": [{ "pattern": "www.kipiroyun.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false
+}

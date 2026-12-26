@@ -1,4 +1,4 @@
-# Günlük oyun sitesi (geçici ad: Günün Oyunu)
+# Kıpır Oyun (kipiroyun.com)
 
 ## Amaç
 
@@ -13,7 +13,8 @@
 - Site arayüzü: Tailwind CSS 4.
 - Bütün oyunlar: **Phaser 4** + TypeScript.
 - Kayıt: `localStorage` (her erişim `try/catch` içinde). Sunucu yok.
-- Yayın: Cloudflare, `out/` klasörü. Analiz: Cloudflare Web Analytics.
+- Yayın: Cloudflare, `out/` klasörü, `kipiroyun` worker'ı. `www` ve eski `workers.dev` adresini `redirect/` klasöründeki `oynabi` worker'ı yönlendirir.
+- Analiz: Cloudflare Web Analytics.
 
 ## Next.js ve Phaser kuralları
 
@@ -152,7 +153,6 @@ node scripts/test-puzzles.mts    (Node 22.18 veya üzeri)
 
 ## Açık kararlar (tahmin yürütme, sor)
 
-- Site adı ve alan adı.
 - Görsel stil onayı.
 - Mangala ve Dokuz Taş: öneri, bilgisayara karşı ve aynı telefonda iki kişi. Çevrim içi rakip yok.
 - İletişim e-postası.

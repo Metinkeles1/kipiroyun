@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-all.mts",
     "postbuild": "node scripts/fix-export-paths.mts",
-    "deploy": "npm run build && npx --yes wrangler@4.177.0 deploy"
+    "deploy": "npm run build && npx --yes wrangler@4.177.0 deploy",
+    "deploy:redirect": "npx --yes wrangler@4.177.0 deploy --config redirect/wrangler.jsonc"
   },
   "dependencies": {
     "@fontsource/sofia-sans": "5.3.1",
