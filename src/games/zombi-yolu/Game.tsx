@@ -88,7 +88,7 @@ function Workshop({ session, status }: { session: Session; status: SessionStatus
                 </svg>
                 <span className="min-w-0 grow text-left leading-tight">
                   <span className="block font-display text-lg leading-none">{name}</span>
-                  <span className="block text-xs font-normal text-ink-soft">{text}</span>
+                  <span className="block text-xs font-normal text-ink-soft max-sm:sr-only">{text}</span>
                   <span className="mt-1 flex gap-0.5" role="img" aria-label={`Seviye ${level}, en çok ${LEVELS}`}>
                     {Array.from({ length: LEVELS }, (_, i) => (
                       <span key={i} className={`h-1.5 w-3 rounded-full ${i < level ? "bg-star" : "bg-paper-under"}`} />

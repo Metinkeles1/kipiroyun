@@ -26,7 +26,7 @@ export function drawSky(ctx: Ctx, w: number, h: number, { sky, orb, stars }: Reg
 /** Yana dikişsiz tekrar eden uzak veya yakın tepeler ve süsleri */
 export function drawHills(ctx: Ctx, w: number, h: number, region: Region, unit: number, near: boolean) {
   const turn = (Math.PI * 2) / w;
-  const topAt = (x: number) => h * (near ? 0.6 : 0.42) - (Math.sin(x * turn * 2 + (near ? 1 : 0)) + Math.sin(x * turn * 3 + 2) * 0.6) * unit * (near ? 0.5 : 0.8);
+  const topAt = (x: number) => h * (near ? 0.43 : 0.3) - (Math.sin(x * turn * 2 + (near ? 1 : 0)) + Math.sin(x * turn * 3 + 2) * 0.6) * unit * (near ? 0.5 : 0.8);
   const color = near ? region.near : region.far;
   const count = Math.round(w / (unit * (near ? 3.4 : 2.6)));
   for (let i = 0; i < count; i++) {
@@ -42,6 +42,8 @@ export function drawHills(ctx: Ctx, w: number, h: number, region: Region, unit: 
   ctx.beginPath();
   ctx.moveTo(0, h);
   for (let x = 0; x <= w; x += 6) ctx.lineTo(x, topAt(x));
+  // Son nokta tam kenardadır; yoksa iki parça arasında çizgi görünür.
+  ctx.lineTo(w, topAt(w));
   ctx.lineTo(w, h);
   ctx.fill();
 }
@@ -154,33 +156,47 @@ export function drawThing(ctx: Ctx, { kind, look }: Pick<Thing, "kind" | "look">
   path(ctx, "M-.05 -.26Q.26 .1 .22 .26A.25 .25 0 0 1 -.32 .26Q-.34 .1 -.05 -.26Z", "#ffde6b");
 }
 
-/** Geliştirmelerin arabadaki görünüşü. (0, 0) gövdenin merkezidir, burun sağdadır. */
+/** Roketin alev çıkan ucu; araba birimiyle */
+export const NOZZLE = { x: -2.2, y: -0.44 };
+
+/** Geliştirmelerin arabadaki görünüşü. (0, 0) gövdenin merkezidir, burun sağdadır; sürücünün yüzü açık kalır. */
 export function drawMods(ctx: Ctx, { engine, tank, plow, turbo }: Upgrades) {
-  for (let i = 0; i < Math.ceil(tank / 2); i++) {
-    box(ctx, -1.72 - i * 0.05, 0.12 - i * 0.36, 0.4, 0.33, 0.08, i % 2 ? "#ff7b5c" : "#e8433c");
-    box(ctx, -1.72 - i * 0.05, 0.24 - i * 0.36, 0.4, 0.06, 0, "#ffffff");
+  // Yakıt bidonları arkadaki rafta yan yana durur.
+  const cans = Math.ceil(tank / 2);
+  if (cans > 0) path(ctx, `M-1.3 .36H${-1.42 - cans * 0.33}`, "#4a5868", 0.09);
+  for (let i = 0; i < cans; i++) {
+    const x = -1.77 - i * 0.33;
+    box(ctx, x + 0.08, -0.17, 0.13, 0.1, 0.03, "#8f1c18");
+    box(ctx, x, -0.1, 0.3, 0.44, 0.07, "#b51f1f");
+    box(ctx, x, -0.1, 0.25, 0.44, 0.07, "#e8433c");
+    box(ctx, x, 0.08, 0.3, 0.09, 0, "#ffde6b");
   }
   if (turbo > 0) {
-    const s = 0.75 + turbo * 0.08;
-    path(ctx, "M-1.2 -.3L-1 -.05M-.75 -.3L-.75 -.05", "#4a5868", 0.09);
-    box(ctx, -1.6, -0.36 - 0.2 * s, 1.2, 0.4 * s, 0.16, "#5c6c82");
-    box(ctx, -1.6, -0.36 - 0.2 * s, 1.1, 0.16 * s, 0.08, "#b9c6d6");
-    path(ctx, `M-1.6 ${-0.36 - 0.2 * s}L-1.82 ${-0.36 - 0.28 * s}V${-0.36 + 0.28 * s}L-1.6 ${-0.36 + 0.2 * s}Z`, "#2f3a4a");
-    path(ctx, `M-.4 ${-0.36 - 0.2 * s}Q-.05 -.36 -.4 ${-0.36 + 0.2 * s}Z`, "#ff5f3d");
-    for (let i = 0; i < turbo; i++) box(ctx, -1.42 + i * 0.18, -0.36 - 0.2 * s, 0.05, 0.4 * s, 0, "#ffc928");
+    const r = 0.17 + turbo * 0.016;
+    const { x, y } = NOZZLE;
+    path(ctx, `M-1.45 ${y}L-1.3 -.1M-1.05 ${y}L-1 -.1`, "#4a5868", 0.1);
+    path(ctx, `M${x + 0.22} ${y - r * 0.8}L${x} ${y - r * 1.25}V${y + r * 1.25}L${x + 0.22} ${y + r * 0.8}Z`, "#2f3a4a");
+    box(ctx, x + 0.18, y - r, 1.06, r * 2, 0.08, "#7f8fa6");
+    box(ctx, x + 0.18, y - r, 1.06, r * 0.8, 0.07, "#c3cfdd");
+    path(ctx, `M${x + 1.2} ${y - r}Q${x + 1.62} ${y} ${x + 1.2} ${y + r}Z`, "#ff5f3d");
+    for (let i = 0; i < turbo; i++) box(ctx, x + 0.3 + i * 0.16, y - r, 0.06, r * 2, 0, "#ffc928");
   }
-  if (engine > 0) {
-    // Kaputtan çıkan motor boruları
-    for (let i = 0; i < Math.min(3, Math.ceil(engine / 2)); i++) path(ctx, `M${0.78 + i * 0.2} -.15V-.42L${0.7 + i * 0.2} -.52`, i % 2 ? "#dfe8f5" : "#b9c6d6", 0.11);
+  // Kaputtan çıkan egzoz boruları
+  for (let i = 0; i < Math.ceil(engine / 2); i++) {
+    const x = 0.62 + i * 0.22;
+    path(ctx, `M${x} -.16V-.4L${x - 0.1} -.54`, "#5c6c82", 0.17);
+    path(ctx, `M${x} -.16V-.4L${x - 0.1} -.54`, "#dfe8f5", 0.1);
   }
   if (plow > 0) {
-    const tall = 0.34 + plow * 0.075;
-    path(ctx, "M1.2 .28L1.55 .28", "#4a5868", 0.12);
-    path(ctx, `M1.5 ${0.5 - tall * 1.5}Q1.62 .3 2.02 .56L1.5 .58Z`, "#ffb52e");
-    path(ctx, `M1.5 ${0.5 - tall * 1.5}Q1.62 .3 2.02 .56`, "#c26a00", 0.06);
-    for (let i = 0; i < plow - 1; i++) {
-      const y = 0.42 - i * tall * 0.3;
-      path(ctx, `M1.6 ${y - 0.07}L${1.95 - i * 0.05} ${y - 0.02}L1.6 ${y + 0.06}Z`, "#f4f6ff");
+    // Kepçe: arkası düz, önü içe kavisli, ucu yola yakın
+    const top = 0.12 - plow * 0.09;
+    path(ctx, "M1.25 .3H1.6", "#4a5868", 0.14);
+    path(ctx, `M1.52 ${top}H1.7Q1.66 .5 2.1 .68V.76H1.52Z`, "#d97f00");
+    path(ctx, `M1.6 ${top + 0.04}H1.7Q1.66 .5 2.1 .68H1.6Z`, "#ffc03d");
+    path(ctx, `M1.7 ${top}Q1.66 .5 2.1 .7`, "#fff0c2", 0.05);
+    for (let i = 0; i < plow; i++) {
+      const y = 0.5 - i * 0.13;
+      path(ctx, `M1.68 ${y - 0.05}L1.92 ${y}L1.68 ${y + 0.05}Z`, "#f4f6ff");
     }
   }
 }

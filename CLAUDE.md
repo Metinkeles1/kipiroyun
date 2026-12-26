@@ -78,7 +78,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
 
-- Zombi Yolu, Tepe Yolu'nun araba fiziğini (`advance` ve `Tuning`) kullanır. Altın ve geliştirmeler `zombi-yolu:progress` kaydında kalır; denge `test-zombie.mts` ile ölçülür.
+- Zombi Yolu, Tepe Yolu'nun araba fiziğini (`advance` ve `Tuning`) kullanır. Altın ve geliştirmeler `zombi-yolu:progress` kaydında kalır; denge `test-zombie.mts` ile ölçülür. Ezilen her zombi arabayı yavaşlatır; kepçe ve turbo bunu azaltır ama bitirmez.
 - Ritim Tuşları ezgileri `songs.ts` içinde nota yazısıyla durur. Yalnızca anonim veya telif süresi dolmuş ezgi eklenir.
 - Yeni oyunların tuval çizim yardımcıları `src/games/draw.ts`, can sırası ve ekran efektleri `kit.ts` içindedir.
 - Oyundan önce açılan ekran (şarkı listesi, garaj) `SessionBoard` bileşeninin `overlay` özelliğiyle verilir.

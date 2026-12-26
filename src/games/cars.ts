@@ -50,24 +50,45 @@ export function drawTopCar(ctx: Ctx, w: number, h: number, color: string, star =
   }
 }
 
+/** Dişli lastik ve beş kollu jant. Janttaki tek renkli kapak, tekerleğin döndüğünü gösterir. */
 export function drawWheel(ctx: Ctx, size: number) {
   const r = size / 2;
-  const circle = (radius: number, color: string) => {
+  ctx.save();
+  ctx.translate(r, r);
+  ctx.scale(r, r);
+  const circle = (x: number, y: number, radius: number, color: string) => {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(r, r, radius, 0, Math.PI * 2);
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
   };
-  circle(r, TIRE);
-  circle(r * 0.6, "#cdd8de");
-  ctx.strokeStyle = "#4a5868";
-  ctx.lineWidth = r * 0.16;
-  for (let i = 0; i < 3; i++) {
-    const [dx, dy] = [Math.cos((i * Math.PI) / 3) * r * 0.55, Math.sin((i * Math.PI) / 3) * r * 0.55];
+  // Dişler lastiğin kenarından biraz taşar.
+  ctx.fillStyle = "#1b2433";
+  for (let i = 0; i < 14; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 7);
     ctx.beginPath();
-    ctx.moveTo(r - dx, r - dy);
-    ctx.lineTo(r + dx, r + dy);
+    ctx.roundRect(-0.13, -0.99, 0.26, 0.3, 0.05);
+    ctx.fill();
+    ctx.restore();
+  }
+  circle(0, 0, 0.91, "#2b3648");
+  circle(0, 0, 0.76, "#3b485e");
+  circle(0, 0, 0.68, "#222c3c");
+  circle(0, 0, 0.6, "#eef3f9");
+  circle(0, 0, 0.51, "#5b6a80");
+  ctx.lineCap = "round";
+  for (let i = 0; i < 5; i++) {
+    const angle = (i * Math.PI * 2) / 5 - Math.PI / 2;
+    ctx.strokeStyle = "#dfe7f1";
+    ctx.lineWidth = 0.19;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle) * 0.5, Math.sin(angle) * 0.5);
     ctx.stroke();
   }
-  circle(r * 0.18, "#4a5868");
+  circle(0, 0, 0.23, "#ffffff");
+  circle(0, 0, 0.15, "#e8433c");
+  circle(0, -0.4, 0.07, "#ffc928");
+  ctx.restore();
 }

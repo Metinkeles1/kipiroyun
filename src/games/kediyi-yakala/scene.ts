@@ -2,13 +2,13 @@ import type * as Phaser from "phaser";
 import { buddyShapes, findBuddy, type Mood } from "@/lib/buddies";
 import { playSound, vibrate } from "@/lib/sound";
 import { circle, oval } from "../draw";
-import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame } from "../kit";
+import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame, type Point } from "../kit";
 import { paletteColors } from "../palette";
 import { SIZE, neighbors } from "./rules";
 import type { Session, SessionEvent } from "./session";
 
 const ROW = 0.866;
-const HOP_MS = 240;
+const HOP_MS = 200;
 const cat = findBuddy("mirnav");
 
 class CatScene extends BoardScene {
@@ -17,6 +17,9 @@ class CatScene extends BoardScene {
   private player!: Phaser.GameObjects.Image;
   private shadow!: Phaser.GameObjects.Ellipse;
   private busy = false;
+  /** Kedi zıplarken dokunulan yer; zıplama bitince oraya dikilir. */
+  private waiting: { cell: number; ring: Phaser.GameObjects.Arc } | null = null;
+  private bushes = new Map<number, Phaser.GameObjects.Image>();
 
   constructor(session: Session) {
     super("kediyi-yakala");
@@ -25,16 +28,45 @@ class CatScene extends BoardScene {
 
   protected start() {
     this.onCleanUp(this.session.subscribe(this.handleSession));
-    this.listen("click", ({ x, y }) => {
-      if (this.busy || this.session.status.outcome !== "playing") return;
-      let best = { cell: -1, distance: this.grid.cell * 0.62 };
-      for (let cell = 0; cell < SIZE * SIZE; cell++) {
-        const at = this.place(cell);
-        const distance = Math.hypot(at.x - x, at.y - y);
-        if (distance < best.distance) best = { cell, distance };
-      }
-      if (best.cell !== -1 && !this.session.plant(best.cell)) playSound("wrong");
+    this.listen("pointerdown", (point) => {
+      if (this.session.status.outcome !== "playing") return;
+      const cell = this.cellAt(point);
+      if (cell === -1) return;
+      if (!this.busy) return this.tap(cell);
+      this.waiting?.ring.destroy();
+      const { x, y } = this.place(cell);
+      const ring = this.add.circle(x, y, this.grid.cell * 0.42).setStrokeStyle(this.grid.cell * 0.1, 0xffffff).setDepth(20);
+      this.waiting = { cell, ring };
     });
+  }
+
+  /** Dokunulan yere en yakın hücre; kenarda biraz dışarı dokunmak da sayılır. */
+  private cellAt({ x, y }: Point) {
+    let best = { cell: -1, distance: this.grid.cell * 0.85 };
+    for (let cell = 0; cell < SIZE * SIZE; cell++) {
+      const at = this.place(cell);
+      const distance = Math.hypot(at.x - x, at.y - y);
+      if (distance < best.distance) best = { cell, distance };
+    }
+    return best.cell;
+  }
+
+  /** Dolu yere dokununca çalı veya kedi sallanır; dokunuş boşa gitmiş gibi olmaz. */
+  private tap(cell: number) {
+    if (this.session.plant(cell)) return;
+    playSound("wrong");
+    const image = this.bushes.get(cell) ?? this.player;
+    if (this.calm || (image !== this.player && this.tweens.isTweening(image))) return;
+    this.tweens.add({ targets: image, angle: { from: -9, to: 9 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => image.setAngle(0) });
+  }
+
+  private afterHop() {
+    this.busy = false;
+    this.breathe();
+    const { waiting } = this;
+    this.waiting = null;
+    waiting?.ring.destroy();
+    if (waiting) this.tap(waiting.cell);
   }
 
   private place(cell: number) {
@@ -48,6 +80,8 @@ class CatScene extends BoardScene {
     const size = Math.min((width * 0.98) / (SIZE + 0.5), (height * 0.94) / ((SIZE - 1) * ROW + 1.2));
     this.grid = { left: (width - size * (SIZE + 0.5)) / 2, top: (height - size * ((SIZE - 1) * ROW + 1)) / 2 + size * 0.1, cell: size };
     this.busy = false;
+    this.waiting = null;
+    this.bushes.clear();
     this.add.graphics().fillStyle(0x4d9f45, 1).fillRect(0, 0, width, height);
     const tile = this.unitTexture("cim", size, 1, 1, 0.5, 0.5, (ctx) => {
       circle(ctx, 0, 0.03, 0.46, "#3d8638");
@@ -90,7 +124,9 @@ class CatScene extends BoardScene {
       for (const [dx, dy] of [[-0.18, 0.02], [0.18, 0.02], [0, -0.16]]) circle(ctx, dx, dy, 0.25, "#2f8f47");
       for (const [dx, dy] of [[-0.2, -0.04], [0.14, -0.2], [0.18, 0.1], [-0.04, 0.12]]) circle(ctx, dx, dy, 0.065, ["#ff86b8", "#ffd33d", "#ffffff"][kind]);
     });
-    return this.add.image(x, y, key).setDepth(10);
+    const bush = this.add.image(x, y, key).setDepth(10);
+    this.bushes.set(cell, bush);
+    return bush;
   }
 
   private hop(x: number, y: number, onComplete: () => void) {
@@ -130,13 +166,10 @@ class CatScene extends BoardScene {
       return this.confetti(paletteColors, 200);
     }
     const to = this.place(state.cat);
-    this.time.delayedCall(140, () => {
+    this.time.delayedCall(60, () => {
       playSound("boing");
       this.hop(to.x, to.y, () => {
-        if (outcome === "playing") {
-          this.busy = false;
-          return this.breathe();
-        }
+        if (outcome === "playing") return this.afterHop();
         // Kedi kenardan dışarı, geldiği yönün tersine zıplar.
         const inside = neighbors[state.cat].map((cell) => this.place(cell));
         const [cx, cy] = [inside.reduce((sum, p) => sum + p.x, 0) / inside.length, inside.reduce((sum, p) => sum + p.y, 0) / inside.length];

@@ -33,9 +33,11 @@ export const tuningOf = ({ engine, tank }: Upgrades): Tuning => ({
   assist: 16,
 });
 export const turboSeconds = ({ turbo }: Upgrades) => (turbo === 0 ? 0 : 0.8 + turbo * 0.55);
-/** Çarpınca hızın ne kadarı kalır */
-export const keepSpeed = (kind: Thing["kind"], { plow }: Upgrades) =>
-  1 - { zombie: 0.12, big: 0.34, crate: 0.5, coin: 0, can: 0 }[kind] * (1 - plow * 0.165);
+/** Çarpınca hızın ne kadarı kalır. Kepçe yavaşlamayı azaltır ama bitirmez; turboda araba daha az yavaşlar. */
+export const keepSpeed = (kind: Thing["kind"], { plow }: Upgrades, boosting = false) =>
+  1 - { zombie: 0.24, big: 0.5, crate: 0.55, coin: 0, can: 0 }[kind] * (1 - plow * 0.14) * (boosting ? 0.35 : 1);
+/** Sürüye dalan araba yokuşta durup kalmasın diye çarpma hızı bunun altına indirmez. */
+export const SLOWEST_HIT = 3;
 
 export type Thing = {
   kind: "zombie" | "big" | "crate" | "coin" | "can";
@@ -66,7 +68,11 @@ export function extendRoad(road: Road, random: () => number) {
     const growth = Math.min(1.45, 0.6 + x / 1400);
     road.heights.push(ease * growth * road.waves.reduce((sum, { size, wave, shift }) => sum + size * Math.sin((x / wave) * Math.PI * 2 + shift), 0));
   }
-  if (from === 0) return extendRoad(road, random);
+  if (from === 0) {
+    // İlk zombiler yola çıkar çıkmaz görünür.
+    for (const [i, x] of [24, 34, 35.1, 47].entries()) road.things.push({ kind: "zombie", x, lift: 0, look: i });
+    return extendRoad(road, random);
+  }
   const gap = Math.max(3.2, 8.5 - from / 320);
   for (let x = from + random() * gap; x < from + CHUNK; x += gap * (0.6 + random() * 0.8)) {
     const luck = random();

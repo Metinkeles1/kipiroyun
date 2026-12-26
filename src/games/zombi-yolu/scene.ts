@@ -9,7 +9,7 @@ import { drawWheel } from "../cars";
 import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame, toNumber, toShape } from "../kit";
 import { paletteColors } from "../palette";
 import { heightAt, slopeAt } from "../tepe-yolu/rules";
-import { SKINS, drawHills, drawMods, drawSky, drawThing, drawZombie, regions, type Region } from "./art";
+import { NOZZLE, SKINS, drawHills, drawMods, drawSky, drawThing, drawZombie, regions, type Region } from "./art";
 import { COINS, REGION_LENGTH, turboSeconds, type Thing } from "./rules";
 import type { Session, SessionEvent } from "./session";
 
@@ -17,8 +17,8 @@ type Image = Phaser.GameObjects.Image;
 type Backdrop = { index: number; sky: Image; layers: { speed: number; images: [Image, Image] }[] };
 type Flying = { image: Image; vx: number; vy: number; spin: number; life: number; colors: string[] };
 
-const VIEW_WIDTH = 13.5;
-const VIEW_HEIGHT = 12;
+const VIEW_WIDTH = 12;
+const VIEW_HEIGHT = 11;
 const CAR_AT = 0.27;
 const HOP = 15;
 
@@ -260,14 +260,16 @@ class ZombieScene extends BoardScene {
     wheelPlaces(this.vehicle).forEach((place, i) => {
       const { x, y } = onCar(place.x, place.y);
       const under = car.x + (x - toX(car.x)) / unit;
-      this.wheels[i].setPosition(x, Math.min(y, toY(heightAt(road, under) + place.r))).setRotation(car.wheelTurn);
+      // Yokuşta tekerleğin yana doğru da yeri vardır; yola gömülmez.
+      const rise = place.r * Math.hypot(1, slopeAt(road, under));
+      this.wheels[i].setPosition(x, Math.min(y, toY(heightAt(road, under) + rise))).setRotation(car.wheelTurn);
     });
 
     flame.clear();
     if (!session.boosting) return;
     const flicker = this.calm ? 1 : 0.85 + Math.random() * 0.4;
     for (const [size, color] of [[1, 0xff5f3d], [0.68, 0xffb52e], [0.36, 0xfff6c2]] as const) {
-      const points = [onCar(-1.75, -0.36 - 0.34 * size), onCar(-2.3, -0.36 - 0.26 * size), onCar(-1.8 - 2.6 * size * flicker, -0.36), onCar(-2.3, -0.36 + 0.26 * size), onCar(-1.75, -0.36 + 0.34 * size)];
+      const points = [onCar(NOZZLE.x + 0.05, NOZZLE.y - 0.26 * size), onCar(NOZZLE.x - 0.5, NOZZLE.y - 0.22 * size), onCar(NOZZLE.x - 2.4 * size * flicker, NOZZLE.y), onCar(NOZZLE.x - 0.5, NOZZLE.y + 0.22 * size), onCar(NOZZLE.x + 0.05, NOZZLE.y + 0.26 * size)];
       flame.fillStyle(color, 0.95).fillPoints(toShape(points), true);
     }
     if (this.calm) return;
@@ -280,10 +282,15 @@ class ZombieScene extends BoardScene {
     }
   }
 
+  /** Pedalların ortası; gölgesi de tahtanın içinde kalır. */
+  private pedalY(size: number) {
+    return this.scale.height - size * 0.11;
+  }
+
   private turboButton() {
     const { width, height } = this.scale;
     const size = Math.min(width, height);
-    return { bx: width - size * 0.16, by: height * 0.9 - size * 0.2, r: size * 0.095 };
+    return { bx: width - size * 0.16, by: this.pedalY(size) - size * 0.2, r: size * 0.095 };
   }
 
   private drawPanel() {
@@ -311,7 +318,7 @@ class ZombieScene extends BoardScene {
     const [pw, ph] = [size * 0.27, size * 0.14];
     [this.sides.left, this.sides.right].forEach((held, i) => {
       const px = i === 0 ? size * 0.16 : width - size * 0.16;
-      const py = height * 0.92 + (held ? ph * 0.06 : 0);
+      const py = this.pedalY(size) + (held ? ph * 0.06 : 0);
       const [top, low] = i === 0 ? [0xe8433c, 0x9c1f1f] : [0x2fae55, 0x12692e];
       panel.fillStyle(low, 0.95).fillRoundedRect(px - pw / 2, py - ph / 2 + ph * 0.1, pw, ph, ph * 0.28);
       panel.fillStyle(top, held ? 1 : 0.92).fillRoundedRect(px - pw / 2, py - ph / 2 + (held ? ph * 0.06 : 0), pw, ph, ph * 0.28);
@@ -343,14 +350,16 @@ class ZombieScene extends BoardScene {
     const { unit } = this;
     const drift = -car.vx * unit * 0.35;
     this.burst(this.body.x - unit * 1.6, this.body.y + unit * 0.2, [this.vehicle.smoke], 1, unit * 0.15, { drift, up: unit * 0.5, depth: 8.5 });
-    if (car.grounded) this.burst(this.wheels[0].x, this.wheels[0].y + unit * 0.35, regions[this.backdrop!.index].soil, 2, unit * 0.1, { drift, up: unit * 0.4, depth: 14.5 });
+    if (car.grounded) this.burst(this.wheels[0].x, this.wheels[0].y + unit * 0.35, regions[this.backdrop!.index].soil, 2, unit * 0.1, { drift, up: unit * 0.4, depth: 8.5 });
   }
 
   /** Savrulan zombiler ve kırılan tahtalar */
   private moveFlying(seconds: number) {
     const { unit } = this;
-    const ground = this.scale.height * 0.62;
-    const drag = this.session.status.phase === "driving" ? this.session.car.vx * unit : 0;
+    const { car, road, status } = this.session;
+    const drag = status.phase === "driving" ? car.vx * unit : 0;
+    // Yolun, parçanın tam altındaki yüksekliği
+    const groundAt = (x: number) => this.scale.height * 0.6 - (heightAt(road, car.x + (x - this.scale.width * CAR_AT) / unit) - this.lift) * unit;
     this.flying = this.flying.filter((piece) => {
       const { image } = piece;
       piece.vy += 26 * unit * seconds;
@@ -358,7 +367,7 @@ class ZombieScene extends BoardScene {
       image.x += (piece.vx - drag) * seconds;
       image.y += piece.vy * seconds;
       image.rotation += piece.spin * seconds;
-      if (piece.life > 0 && (piece.vy < 0 || image.y < ground)) return true;
+      if (piece.life > 0 && (piece.vy < 0 || image.y < groundAt(image.x) - unit * 0.4)) return true;
       // Yere düşen zombi yıldız saçıp kaybolur.
       this.burst(image.x, image.y, piece.colors, 7, unit * 0.13);
       image.destroy();
@@ -387,6 +396,8 @@ class ZombieScene extends BoardScene {
       return;
     }
     const kind = thing.kind as "zombie" | "big";
+    // Çarpınca ön tekerlek toz kaldırır; araba o anda yavaşlar.
+    this.burst(this.wheels[1].x, this.wheels[1].y + unit * 0.35, regions[this.backdrop!.index].soil, kind === "big" ? 12 : 6, unit * 0.12, { drift: unit, up: unit * 0.4, depth: 8.5 });
     this.burst(x, y, [SKINS[thing.look], "#ffffff", "#ffde6b"], kind === "big" ? 22 : 11, unit * 0.16);
     this.ripple(x, y, unit * (kind === "big" ? 1.5 : 0.9), 0xffffff, 16);
     if (this.calm) return;
@@ -436,7 +447,8 @@ class ZombieScene extends BoardScene {
       if (thing.kind === "crate") return;
       this.streak = { count: this.clock - this.streak.at < 1.1 ? this.streak.count + 1 : 1, at: this.clock };
       const { count } = this.streak;
-      this.floatText(this.body.x + unit * 1.6, this.body.y - unit * 1.5, `+${COINS[thing.kind]}`, unit * 0.8, "#ffde6b");
+      // Art arda gelen yazılar üst üste binmesin diye sırayla yana kayar.
+    this.floatText(this.body.x + unit * (((this.session.smashed % 3) - 1) * 1.1 + 0.2), this.body.y - unit * 2, `+${COINS[thing.kind]}`, unit * 0.8, "#ffde6b");
       if (count >= 3) this.floatText(width * 0.5, height * 0.3, `${count} zombi!`, unit * Math.min(1.8, 0.9 + count * 0.12), "#9dffb0");
     } else if (event.type === "phase") {
       const { phase } = session.status;

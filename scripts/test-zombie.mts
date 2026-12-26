@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { STEP } from "../src/games/tepe-yolu/rules.ts";
-import { COSTS, LEVELS, UPGRADES, noUpgrades, parseGarage } from "../src/games/zombi-yolu/rules.ts";
+import { COSTS, LEVELS, SLOWEST_HIT, UPGRADES, noUpgrades, parseGarage } from "../src/games/zombi-yolu/rules.ts";
 import { Session } from "../src/games/zombi-yolu/session.ts";
 
 const DAY = "2026-12-28";
@@ -37,6 +37,23 @@ for (const { id } of UPGRADES) {
   const only = average({ coins: 0, upgrades: { ...noUpgrades(), [id]: 3 } });
   assert.ok(only.score > first.score, `${id} işe yaramıyor: ${only.score}`);
 }
+
+// Ezilen her zombi arabayı yavaşlatır; en iyi kepçe ve turbo bile bunu bitirmez.
+const hit = (upgrades: object, boosting: boolean, kind: "zombie" | "big" = "zombie") => {
+  const run = new Session(DAY, { coins: 0, upgrades: { ...noUpgrades(), ...upgrades } }, 5);
+  run.start();
+  run.car.vx = 10;
+  run.boosting = boosting;
+  run.road.things = [{ kind, x: run.car.x + 1, lift: 0, look: 0 }];
+  run.update(STEP * 1.0001, { gas: false, brake: false });
+  assert.equal(run.smashed, 1);
+  return run.car.vx;
+};
+assert.ok(hit({}, false) < 8, "zombi belirgin yavaşlatır");
+assert.ok(hit({}, false, "big") < 5.5, "büyük zombi daha çok yavaşlatır");
+assert.ok(hit({ plow: LEVELS }, false) > hit({}, false) && hit({ plow: LEVELS }, false) < 9.5);
+assert.ok(hit({ turbo: 1 }, true) < 9.6, "turboda da az da olsa yavaşlar");
+assert.ok(SLOWEST_HIT < 5);
 
 // En ucuzunu alarak ilerleyen oyuncu
 const session = new Session(DAY, null, 7);

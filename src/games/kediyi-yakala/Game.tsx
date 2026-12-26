@@ -20,6 +20,7 @@ function Board({ day }: { day: DayKey }) {
     <SessionBoard
       slug={SLUG}
       session={session}
+      drag
       label="Petek biçimli bahçede kedi ve çalılar"
       load={async () => {
         const { createGame } = await import("./scene");

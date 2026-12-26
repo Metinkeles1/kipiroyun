@@ -4,7 +4,7 @@ import { formatScore, newSeed, scoreResult } from "../../lib/score.ts";
 import { DailySession, type GameResult } from "../../lib/session.ts";
 import { STEP, advance, startCar, type Car, type Pedals } from "../tepe-yolu/rules.ts";
 import {
-  CAN_SECONDS, COINS, COSTS, LEVELS, REGION_LENGTH, START_X, extendRoad, keepSpeed, parseGarage, startRoad, touchesThing, tuningOf, turboSeconds,
+  CAN_SECONDS, COINS, COSTS, LEVELS, REGION_LENGTH, START_X, SLOWEST_HIT, extendRoad, keepSpeed, parseGarage, startRoad, touchesThing, tuningOf, turboSeconds,
   type Road, type Thing, type UpgradeId, type Upgrades,
 } from "./rules.ts";
 
@@ -136,7 +136,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       if (!touchesThing(car, road, thing)) continue;
       road.things.splice(i--, 1);
       if (thing.kind === "can") car.fuel = Math.min(1, car.fuel + CAN_SECONDS / tuningOf(this.upgrades).tankSeconds);
-      else if (!this.boosting) car.vx *= keepSpeed(thing.kind, this.upgrades);
+      else if (car.vx > SLOWEST_HIT) car.vx = Math.max(SLOWEST_HIT, car.vx * keepSpeed(thing.kind, this.upgrades, this.boosting));
       if (thing.kind === "zombie" || thing.kind === "big") this.smashed++;
       this.run += COINS[thing.kind];
       this.coins += COINS[thing.kind];
