@@ -8,7 +8,7 @@ import { wheelPlaces, type Vehicle } from "@/lib/vehicles";
 import { drawWheel } from "../cars";
 import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame, toNumber, toShape } from "../kit";
 import { paletteColors } from "../palette";
-import { heightAt, slopeAt } from "../tepe-yolu/rules";
+import { heightAt, landingLift, slopeAt, wheelRest } from "../tepe-yolu/rules";
 import { NOZZLE, SKINS, drawHills, drawMods, drawSky, drawThing, drawZombie, regions, type Region } from "./art";
 import { COINS, REGION_LENGTH, turboSeconds, type Thing } from "./rules";
 import type { Session, SessionEvent } from "./session";
@@ -247,7 +247,9 @@ class ZombieScene extends BoardScene {
 
   private drawCar(toX: (x: number) => number, toY: (y: number) => number) {
     const { unit, session, flame } = this;
-    const { car, road, status } = session;
+    const { road, status } = session;
+    const places = wheelPlaces(this.vehicle);
+    const car = { ...session.car, y: session.car.y + landingLift(road, session.car, places) };
     const [cos, sin] = [Math.cos(car.angle), Math.sin(car.angle)];
     const onCar = (x: number, y: number) => ({ x: toX(car.x + x * cos + y * sin), y: toY(car.y + x * sin - y * cos) });
     const running = status.phase === "driving" && (this.sides.right || session.boosting);
@@ -257,12 +259,10 @@ class ZombieScene extends BoardScene {
     const mood = status.phase === "over" ? "sad" : session.boosting || !car.grounded ? "wow" : "happy";
     const seat = onCar(this.vehicle.driver.x, this.vehicle.driver.y - shiver * 2);
     this.driver.setTexture(this.buddyTexture(unit * this.vehicle.driver.size, mood)).setPosition(seat.x, seat.y).setRotation(-car.angle);
-    wheelPlaces(this.vehicle).forEach((place, i) => {
+    places.forEach((place, i) => {
       const { x, y } = onCar(place.x, place.y);
       const under = car.x + (x - toX(car.x)) / unit;
-      // Yokuşta tekerleğin yana doğru da yeri vardır; yola gömülmez.
-      const rise = place.r * Math.hypot(1, slopeAt(road, under));
-      this.wheels[i].setPosition(x, Math.min(y, toY(heightAt(road, under) + rise))).setRotation(car.wheelTurn);
+      this.wheels[i].setPosition(x, Math.min(y, toY(wheelRest(road, under, place.r)))).setRotation(car.wheelTurn);
     });
 
     flame.clear();

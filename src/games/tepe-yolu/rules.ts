@@ -167,3 +167,16 @@ export function createRoad(day: DayKey): Road {
     if (findCruise(road)) return road;
   }
 }
+
+/** Tekerleğin yola değdiği yükseklik; yokuşta yana doğru da yer kaplar. */
+export const wheelRest = (road: Pick<Road, "heights">, x: number, r: number) => heightAt(road, x) + r * Math.hypot(1, slopeAt(road, x));
+
+/** Süspansiyonun görünen payı; tekerlek gövdedeki yuvasından bundan fazla ayrılmaz. */
+export const TRAVEL = 0.05;
+
+/** Sert inişte araba yola gömülür. Tekerlek yuvasından çıkmasın diye bütün araba bu kadar yukarı çizilir. */
+export function landingLift(road: Pick<Road, "heights">, car: Car, places: { x: number; y: number; r: number }[]) {
+  const [cos, sin] = [Math.cos(car.angle), Math.sin(car.angle)];
+  const depths = places.map(({ x, y, r }) => wheelRest(road, car.x + x * cos + y * sin, r) - (car.y + x * sin - y * cos));
+  return Math.max(0, Math.max(...depths) - TRAVEL);
+}

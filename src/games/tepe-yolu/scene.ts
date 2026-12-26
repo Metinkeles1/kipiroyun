@@ -7,7 +7,7 @@ import { wheelPlaces, type Vehicle } from "@/lib/vehicles";
 import { drawWheel } from "../cars";
 import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame, toNumber, toShape } from "../kit";
 import { paletteColors } from "../palette";
-import { canHeight, heightAt } from "./rules";
+import { canHeight, heightAt, landingLift, wheelRest } from "./rules";
 import type { Session, SessionEvent } from "./session";
 
 const VIEW_WIDTH = 12.5;
@@ -113,7 +113,7 @@ class HillScene extends BoardScene {
     const drift = -car.vx * unit * 0.4;
     const [x, y] = [this.body.x - Math.cos(car.angle) * unit * 1.5, this.body.y + Math.sin(car.angle) * unit * 1.5];
     this.burst(x, y, [this.vehicle.smoke], 1, unit * 0.16, { drift, up: unit * 0.5, depth: 1.2 });
-    if (car.grounded) this.burst(this.wheels[0].x, this.wheels[0].y + unit * 0.35, ["#c48d55", "#935f32"], 2, unit * 0.1, { drift, up: unit * 0.4, depth: 3.5 });
+    if (car.grounded) this.burst(this.wheels[0].x, this.wheels[0].y + unit * 0.35, ["#c48d55", "#935f32"], 2, unit * 0.1, { drift, up: unit * 0.4, depth: 0.5 });
   }
 
   private draw() {
@@ -167,21 +167,23 @@ class HillScene extends BoardScene {
       this.marbles[i].setVisible(!collected.has(i) && x > firstX && x < lastX).setPosition(toX(x), toY(y));
     });
 
+    const places = wheelPlaces(this.vehicle);
+    const bodyY = car.y + landingLift(road, car, places);
     const [cos, sin] = [Math.cos(car.angle), Math.sin(car.angle)];
     // Araçtaki bir noktanın ekrandaki yeri; aracın çiziminde y aşağı doğrudur.
-    const onCar = (x: number, y: number) => ({ x: car.x + x * cos + y * sin, y: car.y + x * sin - y * cos });
+    const onCar = (x: number, y: number) => ({ x: car.x + x * cos + y * sin, y: bodyY + x * sin - y * cos });
     // Motor çalışırken gövde hafifçe titrer.
     const shiver = this.calm || !this.sides.right ? 0 : Math.sin(this.time.now * 0.06) * 0.02;
-    for (const part of [this.back, this.body]) part.setPosition(toX(car.x), toY(car.y + shiver)).setRotation(-car.angle);
+    for (const part of [this.back, this.body]) part.setPosition(toX(car.x), toY(bodyY + shiver)).setRotation(-car.angle);
     const { phase } = this.session.status;
     const mood = phase === "crashed" || phase === "empty" ? "sad" : car.grounded ? "happy" : "wow";
     this.driver.setTexture(this.buddyTexture(unit * this.vehicle.driver.size, mood));
     const seat = onCar(this.vehicle.driver.x, this.vehicle.driver.y - shiver * 2);
     this.driver.setPosition(toX(seat.x), toY(seat.y)).setRotation(-car.angle);
-    wheelPlaces(this.vehicle).forEach((place, i) => {
+    places.forEach((place, i) => {
       const { x, y } = onCar(place.x, place.y);
       // Süspansiyon ezilse de tekerlek toprağa gömülmez.
-      this.wheels[i].setPosition(toX(x), Math.min(toY(y), toY(heightAt(road, x) + place.r))).setRotation(car.wheelTurn);
+      this.wheels[i].setPosition(toX(x), Math.min(toY(y), toY(wheelRest(road, x, place.r)))).setRotation(car.wheelTurn);
     });
     this.drawPanel();
   }
