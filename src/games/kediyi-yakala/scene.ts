@@ -1,0 +1,152 @@
+import type * as Phaser from "phaser";
+import { buddyShapes, findBuddy, type Mood } from "@/lib/buddies";
+import { playSound, vibrate } from "@/lib/sound";
+import { circle, oval } from "../draw";
+import { BUDDY_ORIGIN, BoardScene, drawShapes, startGame } from "../kit";
+import { paletteColors } from "../palette";
+import { SIZE, neighbors } from "./rules";
+import type { Session, SessionEvent } from "./session";
+
+const ROW = 0.866;
+const HOP_MS = 240;
+const cat = findBuddy("mirnav");
+
+class CatScene extends BoardScene {
+  private session: Session;
+  private grid = { left: 0, top: 0, cell: 1 };
+  private player!: Phaser.GameObjects.Image;
+  private shadow!: Phaser.GameObjects.Ellipse;
+  private busy = false;
+
+  constructor(session: Session) {
+    super("kediyi-yakala");
+    this.session = session;
+  }
+
+  protected start() {
+    this.onCleanUp(this.session.subscribe(this.handleSession));
+    this.listen("click", ({ x, y }) => {
+      if (this.busy || this.session.status.outcome !== "playing") return;
+      let best = { cell: -1, distance: this.grid.cell * 0.62 };
+      for (let cell = 0; cell < SIZE * SIZE; cell++) {
+        const at = this.place(cell);
+        const distance = Math.hypot(at.x - x, at.y - y);
+        if (distance < best.distance) best = { cell, distance };
+      }
+      if (best.cell !== -1 && !this.session.plant(best.cell)) playSound("wrong");
+    });
+  }
+
+  private place(cell: number) {
+    const { left, top, cell: size } = this.grid;
+    const row = Math.floor(cell / SIZE);
+    return { x: left + ((cell % SIZE) + (row % 2) / 2 + 0.5) * size, y: top + (row * ROW + 0.5) * size };
+  }
+
+  protected build() {
+    const { width, height } = this.scale;
+    const size = Math.min((width * 0.98) / (SIZE + 0.5), (height * 0.94) / ((SIZE - 1) * ROW + 1.2));
+    this.grid = { left: (width - size * (SIZE + 0.5)) / 2, top: (height - size * ((SIZE - 1) * ROW + 1)) / 2 + size * 0.1, cell: size };
+    this.busy = false;
+    this.add.graphics().fillStyle(0x4d9f45, 1).fillRect(0, 0, width, height);
+    const tile = this.unitTexture("cim", size, 1, 1, 0.5, 0.5, (ctx) => {
+      circle(ctx, 0, 0.03, 0.46, "#3d8638");
+      circle(ctx, 0, 0, 0.45, "#a8e07f");
+      circle(ctx, 0, -0.04, 0.37, "#bcec95");
+    });
+    const { walls, cat: at } = this.session.state;
+    walls.forEach((wall, cell) => {
+      const { x, y } = this.place(cell);
+      this.add.image(x, y, tile);
+      if (wall) this.addBush(cell);
+    });
+    const { x, y } = this.place(at);
+    this.shadow = this.add.ellipse(x, y + size * 0.28, size * 0.72, size * 0.24, 0x23285c, 0.25).setDepth(5);
+    this.player = this.add.image(x, y, this.catKey("happy")).setOrigin(...BUDDY_ORIGIN).setDepth(30);
+    const { outcome, gone } = this.session.status;
+    if (outcome === "escaped") {
+      this.player.setVisible(false);
+      this.shadow.setVisible(false);
+      // Kaçarken ekran döndürülürse kutu yine açılır.
+      if (!gone) this.time.delayedCall(0, () => this.session.leave());
+    } else if (outcome === "caught") this.player.setTexture(this.catKey("wow"));
+    else this.breathe();
+  }
+
+  private catKey(mood: Mood) {
+    return this.unitTexture(`kedi-${mood}`, this.grid.cell * 0.4, 3, 3.3, 1.5, 2.1, (ctx) => drawShapes(ctx, buddyShapes(cat, mood)));
+  }
+
+  private breathe() {
+    if (!this.calm) this.tweens.add({ targets: this.player, scaleY: 0.93, duration: 420, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  }
+
+  private addBush(cell: number) {
+    const { x, y } = this.place(cell);
+    const kind = cell % 3;
+    const key = this.unitTexture(`cali-${kind}`, this.grid.cell, 1.2, 1.2, 0.6, 0.6, (ctx) => {
+      oval(ctx, 0, 0.32, 0.42, 0.14, "rgb(35 40 92 / 0.25)");
+      circle(ctx, 0, 0.04, 0.42, "#1f6b35");
+      for (const [dx, dy] of [[-0.18, 0.02], [0.18, 0.02], [0, -0.16]]) circle(ctx, dx, dy, 0.25, "#2f8f47");
+      for (const [dx, dy] of [[-0.2, -0.04], [0.14, -0.2], [0.18, 0.1], [-0.04, 0.12]]) circle(ctx, dx, dy, 0.065, ["#ff86b8", "#ffd33d", "#ffffff"][kind]);
+    });
+    return this.add.image(x, y, key).setDepth(10);
+  }
+
+  private hop(x: number, y: number, onComplete: () => void) {
+    const { player, shadow, grid } = this;
+    this.tweens.killTweensOf(player);
+    player.setScale(1);
+    this.tweens.add({ targets: player, x, duration: HOP_MS });
+    this.tweens.add({ targets: shadow, x, y: y + grid.cell * 0.28, duration: HOP_MS });
+    const peak = Math.min(player.y, y) - grid.cell * 0.45;
+    this.tweens.add({
+      targets: player, y: peak, duration: HOP_MS / 2, ease: "Quad.easeOut",
+      onComplete: () => this.tweens.add({ targets: player, y, duration: HOP_MS / 2, ease: "Quad.easeIn", onComplete }),
+    });
+  }
+
+  private handleSession = (event: SessionEvent) => {
+    if (event.type === "reset") return this.rebuild();
+    if (event.type === "gone") return;
+    playSound("pick");
+    vibrate(10);
+    const bush = this.addBush(event.cell);
+    const { outcome } = this.session.status;
+    const { state } = this.session;
+    if (this.calm) {
+      playSound(outcome === "caught" ? "win" : "drop");
+      return this.rebuild();
+    }
+    bush.setScale(0.2);
+    this.tweens.add({ targets: bush, scale: 1, duration: 220, ease: "Back.easeOut" });
+    this.burst(bush.x, bush.y, ["#58b54c", "#a8e07f"], 7, this.grid.cell * 0.08);
+    this.busy = true;
+    if (outcome === "caught") {
+      this.tweens.killTweensOf(this.player);
+      this.player.setScale(1).setTexture(this.catKey("wow"));
+      playSound("win");
+      this.floatText(this.player.x, this.player.y - this.grid.cell, "Miyav!", this.grid.cell * 0.8, "#ffe14d");
+      return this.confetti(paletteColors, 200);
+    }
+    const to = this.place(state.cat);
+    this.time.delayedCall(140, () => {
+      playSound("boing");
+      this.hop(to.x, to.y, () => {
+        if (outcome === "playing") {
+          this.busy = false;
+          return this.breathe();
+        }
+        // Kedi kenardan dışarı, geldiği yönün tersine zıplar.
+        const inside = neighbors[state.cat].map((cell) => this.place(cell));
+        const [cx, cy] = [inside.reduce((sum, p) => sum + p.x, 0) / inside.length, inside.reduce((sum, p) => sum + p.y, 0) / inside.length];
+        const angle = Math.atan2(to.y - cy, to.x - cx);
+        const reach = this.scale.width + this.scale.height;
+        this.tweens.add({ targets: [this.player, this.shadow], x: to.x + Math.cos(angle) * reach, y: to.y + Math.sin(angle) * reach, duration: 900, ease: "Quad.easeIn" });
+        this.time.delayedCall(650, () => this.session.leave());
+      });
+    });
+  };
+}
+
+export const createGame = (parent: HTMLElement, session: Session) => startGame(parent, new CatScene(session));

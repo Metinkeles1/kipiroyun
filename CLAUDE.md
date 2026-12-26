@@ -54,6 +54,12 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 11 | Zombi Yolu | zombi-yolu | 26 Aralık 2026 |
 | 12 | Ritim Tuşları | ritim-tuslari | 26 Aralık 2026 |
 | 13 | Meyve Dilimle | meyve-dilimle | 26 Aralık 2026 |
+| 14 | Çarpım Yolu | carpim-yolu | 26 Aralık 2026 |
+| 15 | Hafıza Kartları | hafiza-kartlari | 26 Aralık 2026 |
+| 16 | Boyama | boyama | 26 Aralık 2026 |
+| 17 | Dörtlü | dortlu | 26 Aralık 2026 |
+| 18 | Kediyi Yakala | kediyi-yakala | 26 Aralık 2026 |
+| 19 | Bayrak Bilmece | bayrak-bilmece | 26 Aralık 2026 |
 
 ## İlk oyun: Renk Sıralama
 
@@ -67,7 +73,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları ve Meyve Dilimle'de bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu ve Bayrak Bilmece'de bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -76,6 +82,19 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Ritim Tuşları ezgileri `songs.ts` içinde nota yazısıyla durur. Yalnızca anonim veya telif süresi dolmuş ezgi eklenir.
 - Yeni oyunların tuval çizim yardımcıları `src/games/draw.ts`, can sırası ve ekran efektleri `kit.ts` içindedir.
 - Oyundan önce açılan ekran (şarkı listesi, garaj) `SessionBoard` bileşeninin `overlay` özelliğiyle verilir.
+
+## Eğitici oyunlar ve kategoriler
+
+- Oyunun ana türü `category`, göründüğü diğer kategoriler `tags` alanındadır. Kategori sayfası `gamesIn` ile ikisini de listeler.
+- Yanlış cevap doğrusunu gösterir. Çarpım Yolu'nda bilinmeyen soru birkaç soru sonra yeniden sorulur.
+- Çarpım Yolu `?tablo=7` veya `?tablo=karisik` bağlantısıyla açılır; öğretmen ve veli bunu gönderir.
+- Boyama resimleri `pictures.ts` içinde SVG yoludur. Yeni resim eklenince bölüm sayısı `meta.ts` içinde de artırılır.
+- Kediyi Yakala'da yalnızca `solve` ile yakalanabilen bahçe yayınlanır.
+
+## Hazır (açık kaynak) içerik
+
+- Yalnızca lisansı açık (MIT, CC0 vb.), izleme kodu olmayan ve ticari oyun kopyası olmayan içerik alınır. Görsel, ses ve yazı tipinin lisansı ayrıca bakılır.
+- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons ve phaser-catch-the-cat.
 
 ## Çöp Adam Krallığı
 

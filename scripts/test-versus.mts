@@ -3,6 +3,7 @@ import { createRandom } from "../src/lib/random.ts";
 import { VersusSession, type Level, type VersusRules } from "../src/lib/versus.ts";
 import * as mangala from "../src/games/mangala/rules.ts";
 import * as nine from "../src/games/dokuz-tas/rules.ts";
+import * as four from "../src/games/dortlu/rules.ts";
 
 // Mangala kuralları
 const pits = (changes: Record<number, number>) => Array.from({ length: 14 }, (_, i) => changes[i] ?? 0);
@@ -46,6 +47,18 @@ const blocked: nine.State = { board: board([0, 2, 4, 6], [1, 3, 5, 7]), inHand: 
 assert.equal(nine.winner(blocked), 1, "kıpırdayamayan kaybeder");
 assert.equal(nine.winner({ ...flying, board: board([0, 4], [1, 7, 20]) }), 1);
 assert.equal(nine.winner({ ...flying, quiet: 50 }), "draw");
+
+// Dörtlü kuralları
+assert.equal(four.lines.length, 69);
+const drop = (moves: number[]) => moves.reduce((state, move) => four.play(state, move)!, four.start());
+assert.equal(four.winner(drop([0, 1, 0, 1, 0, 1, 0])), 0, "dikey dörtlü");
+assert.equal(four.winner(drop([0, 0, 1, 1, 2, 2, 3])), 0, "yatay dörtlü");
+assert.equal(four.winner(drop([0, 1, 1, 2, 2, 3, 2, 3, 3, 6, 3])), 0, "çapraz dörtlü");
+assert.equal(four.play(drop([0, 0, 0, 0, 0, 0]), 0), null, "dolu sütuna taş atılmaz");
+for (const level of [1, 2, 3, 4] as const) {
+  assert.equal(four.choose(drop([0, 1, 0, 1, 0]), level, createRandom(level)), 0, "bilgisayar dörtlüyü engeller");
+  assert.equal(four.choose(drop([0, 1, 0, 1, 6, 1, 6]), level, createRandom(level)), 1, "bilgisayar kazanan hamleyi görür");
+}
 
 /** İki seviyeyi karşılaştırır; 0, rastgele oynayandır. */
 function match<State, Move>(
@@ -96,5 +109,6 @@ function check<State, Move>(name: string, rules: VersusRules<State, Move>, legal
 }
 
 const only = process.argv[2];
-if (only !== "dokuz-tas") check("Mangala", mangala.rules, mangala.legalMoves, 20);
-if (only !== "mangala") check("Dokuz Taş", nine.rules, nine.legalMoves, 10);
+if (!only || only === "mangala") check("Mangala", mangala.rules, mangala.legalMoves, 20);
+if (!only || only === "dokuz-tas") check("Dokuz Taş", nine.rules, nine.legalMoves, 10);
+if (!only || only === "dortlu") check("Dörtlü", four.rules, four.legalMoves, 10);

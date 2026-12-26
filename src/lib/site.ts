@@ -3,5 +3,5 @@ export const site = {
   name: "Günün Oyunu",
   url: "https://oynabi.oynabi.workers.dev",
   description:
-    "Çocuklar için araba, bulmaca, kelime ve strateji oyunları. Bölümleri bitir, yıldız topla. Üye olmadan, ücretsiz.",
+    "Çocuklar için eğitici, araba, bulmaca, zekâ ve iki kişilik oyunlar. Bölümleri bitir, yıldız topla. Üye olmadan, ücretsiz.",
 };

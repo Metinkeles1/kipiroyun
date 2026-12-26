@@ -8,6 +8,7 @@ export const blokYerlestirme = {
   description:
     "Parçaları sekize sekiz tahtaya sürükle, dolan satır ve sütunları temizle. Seri yap, rekorunu kır. Üyelik yok, ücretsiz.",
   category: "bulmaca",
+  tags: ["zeka"],
   aim: "Satırları doldur, temizle!",
   levels: 0,
   milestones: [50, 150, 300, 600, 1000, 1800, 3000, 5000, 8000, 12000],

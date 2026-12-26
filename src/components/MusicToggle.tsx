@@ -8,6 +8,9 @@ import { useStored, writeStored } from "@/lib/storage";
 import { composeTune, type Mood } from "@/lib/tune";
 
 const MOODS: Record<CategorySlug, Mood | null> = {
+  egitici: "sakin",
+  "iki-kisilik": "derin",
+  zeka: "sakin",
   bulmaca: "sakin",
   kelime: "sakin",
   strateji: "derin",

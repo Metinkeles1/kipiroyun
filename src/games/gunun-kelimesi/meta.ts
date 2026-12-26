@@ -8,6 +8,7 @@ export const gununKelimesi = {
   description:
     "Beş harfli Türkçe kelimeyi en çok altı tahminde bul. Her gün herkese aynı yeni kelime. Üyelik yok, ücretsiz.",
   category: "kelime",
+  tags: ["egitici", "zeka"],
   aim: "Beş harfli gizli kelimeyi bul!",
   levels: 30,
   cover: "/kapaklar/gunun-kelimesi.svg",

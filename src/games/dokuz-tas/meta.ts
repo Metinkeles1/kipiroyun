@@ -8,6 +8,7 @@ export const dokuzTas = {
   description:
     "Dokuz taşı bilgisayara karşı veya aynı telefonda iki kişi oyna. Üçlü yap, rakibin taşlarını topla. Üyelik yok, ücretsiz.",
   category: "strateji",
+  tags: ["iki-kisilik", "zeka"],
   aim: "Üç taşı yan yana getir!",
   levels: 12,
   cover: "/kapaklar/dokuz-tas.svg",

@@ -46,6 +46,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/arkadaslar" className="inline-flex min-h-11 items-center font-bold underline">
               Arkadaşlarım
             </Link>
+            <a href="/lisanslar.txt" className="inline-flex min-h-11 items-center font-bold underline">
+              Açık kaynak lisansları
+            </a>
           </nav>
         </footer>
       </body>

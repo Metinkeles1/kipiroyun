@@ -1,4 +1,5 @@
 import { CalendarLeaf } from "@/components/CalendarLeaf";
+import { CategoryNav } from "@/components/CategoryNav";
 import { Greeting } from "@/components/Greeting";
 import { GameList } from "@/components/GameList";
 import { WeekStrip } from "@/components/WeekStrip";
@@ -26,6 +27,9 @@ export default function Page() {
         <Greeting />
         <section>
           <h1 className="mb-3 font-display text-3xl lg:text-4xl">Oyunlar</h1>
+          <div className="mb-4">
+            <CategoryNav />
+          </div>
           <GameList games={games} />
         </section>
         <p className="max-w-[60ch] text-ink-soft">
