@@ -14,6 +14,7 @@
 - Bütün oyunlar: **Phaser 4** + TypeScript.
 - Kayıt: `localStorage` (her erişim `try/catch` içinde). Sunucu yok.
 - Yayın: Cloudflare, `out/` klasörü, `kipiroyun` worker'ı. `www` ve eski `workers.dev` adresini `redirect/` klasöründeki `oynabi` worker'ı yönlendirir.
+- `main` dalına gönderilen her commit `kipiroyun` worker'ında kendiliğinden derlenir ve canlıya çıkar. `oynabi` worker'ı GitHub'a bağlanmaz; bağlanırsa yönlendirme bozulur.
 - Analiz: Cloudflare Web Analytics.
 
 ## Next.js ve Phaser kuralları
