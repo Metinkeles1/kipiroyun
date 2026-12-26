@@ -55,6 +55,21 @@ assert.ok(hit({ plow: LEVELS }, false) > hit({}, false) && hit({ plow: LEVELS },
 assert.ok(hit({ turbo: 1 }, true) < 9.6, "turboda da az da olsa yavaşlar");
 assert.ok(SLOWEST_HIT < 5);
 
+// Yakıtı biten araba yokuşta geri kaymaz, durur ve yolculuk biter.
+for (let seed = 1; seed <= 40; seed++) {
+  const run = new Session(DAY, { coins: 0, upgrades: noUpgrades() }, seed);
+  run.start();
+  let steps = 0;
+  while (run.status.phase === "driving" && run.car.fuel > 0 && steps++ < 20000) run.update(STEP * 1.0001, { gas: run.car.angle < 0.5, brake: false });
+  for (steps = 0; run.status.phase === "driving"; steps++) {
+    const { x } = run.car;
+    run.update(STEP * 1.0001, { gas: true, brake: steps % 2 === 0 });
+    assert.ok(run.car.x > x - 0.002, "yakıtsız araba geri gitti");
+    if (run.car.fuel > 0) break;
+    assert.ok(steps < 60 / STEP, "yakıt bitti ama yolculuk bitmedi");
+  }
+}
+
 // En ucuzunu alarak ilerleyen oyuncu
 const session = new Session(DAY, null, 7);
 const progress: number[] = [];

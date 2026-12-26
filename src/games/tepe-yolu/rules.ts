@@ -91,6 +91,8 @@ export function advance(car: Car, road: Pick<Road, "heights">, pedals: Pedals, t
   if (assist > 0) torque += assist * (Math.atan(slopeAt(road, car.x + car.vx * 0.15)) - car.angle) - car.spin * 2;
   car.vx += forceX * STEP;
   car.vy += forceY * STEP;
+  // Yakıtı biten araba yokuştan geri kaymaz, olduğu yerde durur.
+  if (car.fuel === 0 && car.vx < 0) car.vx = 0;
   car.spin = (car.spin + (torque / INERTIA) * STEP) * (1 - 1.2 * STEP);
   car.x += car.vx * STEP;
   car.y += car.vy * STEP;

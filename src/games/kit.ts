@@ -401,17 +401,26 @@ export function startGame(parent: HTMLElement, scene: Phaser.Scene, sharpest = 3
     scene,
   });
 
-  const observer = new ResizeObserver(() => {
-    const { width, height } = measure();
-    const zoom = 1 / pixelRatio();
-    if (!game.isBooted || (width === game.scale.width && height === game.scale.height && zoom === game.scale.zoom)) return;
-    game.scale.setZoom(zoom);
-    game.scale.resize(width, height);
-    // Yoğunluğu 1 olan ekranda Phaser tuvalin sayfadaki boyutunu güncellemez.
+  const fit = () => {
+    // Sayfadan ayrılırken alan 0 ölçülür; bu boyut tuvale yazılmaz.
+    if (!game.isBooted || parent.clientWidth === 0 || parent.clientHeight === 0) return;
+    // Phaser önceki oyunun tuvalini yeniden kullanır ve üstünde kalan boyutu silmez; oyun görünmez olurdu.
     game.canvas.style.width = `${parent.clientWidth}px`;
     game.canvas.style.height = `${parent.clientHeight}px`;
+    const { width, height } = measure();
+    const zoom = 1 / pixelRatio();
+    if (width !== game.scale.width || height !== game.scale.height || zoom !== game.scale.zoom) {
+      game.scale.setZoom(zoom);
+      game.scale.resize(width, height);
+      // Yoğunluğu 1 olan ekranda Phaser tuvalin sayfadaki boyutunu güncellemez.
+      game.canvas.style.width = `${parent.clientWidth}px`;
+      game.canvas.style.height = `${parent.clientHeight}px`;
+    }
     game.scale.updateBounds();
-  });
+  };
+  // Oyun hazır olmadan boyut değişmişse burada yakalanır.
+  game.events.once(Phaser.Core.Events.READY, fit);
+  const observer = new ResizeObserver(fit);
   observer.observe(parent);
 
   return () => {

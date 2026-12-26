@@ -37,10 +37,8 @@ const star = (x: number, y: number, r: number) =>
 
 const fill = (d: string, color: string, opacity?: number): Shape => ({ d, fill: color, opacity });
 const line = (d: string, stroke: string, width: number): Shape => ({ d, stroke, width });
-/** Gövdenin altındaki gölge, tekerlek yuvaları ve farlar. */
-const base = (rear = 1, front = 1): Shape[] => [
-  fill(oval(-0.95, 0.4, 0.5 * rear) + oval(0.95, 0.4, 0.5 * front), DARK),
-];
+/** Gövdenin altındaki şasi; tekerlekler buna bağlı görünür. Tekerleğin arkasına koyu daire çizilmez, ikinci lastik gibi durur. */
+const base = (): Shape[] => [fill(rect(-1.2, 0.26, 2.4, 0.17, 0.07), DARK)];
 const lamps = (y = 0.02, x = 1.4): Shape[] => [fill(oval(x, y, 0.09, 0.12), LIGHT), fill(rect(-1.5, y - 0.1, 0.09, 0.2, 0.03), "#ff5a4d")];
 /** Tavanı ve direkleri olan açık kabin; içindeki sürücü görünür. */
 const cabin = (from: number, to: number, top: number, bottom: number, color: string): Shape[] => [
@@ -85,7 +83,7 @@ export const vehicles: Vehicle[] = [
       fill(oval(-1.1, -0.36, 0.24) + oval(-0.72, -0.4, 0.28), "#ff9440"),
       fill(oval(-1.17, -0.43, 0.08) + oval(-0.8, -0.5, 0.09), SHINE, 0.6),
       ...cabin(-0.3, 0.62, -0.92, -0.1, "#2f7de1"),
-      ...base(1.1, 1.1),
+      ...base(),
       fill("M-1.5 .34V-.2H-.32V-.14H.62Q1.3 -.12 1.44 .04Q1.52 .14 1.5 .34Z", "#2f7de1"),
       fill(rect(-1.5, -0.24, 1.2, 0.09, 0.04), "#15407f"),
       fill(rect(0.1, 0, 0.2, 0.06, 0.03), "#15407f"),
@@ -163,7 +161,7 @@ export const vehicles: Vehicle[] = [
       fill(rect(-0.4, -1.36, 0.62, 0.2, 0.1), "#ff9440"), line("M-.22 -1.34V-1.18M.04 -1.34V-1.18", "#c9601a", 0.05),
       ...cabin(-1.2, 0.62, -1.06, -0.2, "#0f7f79"),
       line("M-.52 -.2V-1", "#0f7f79", 0.1),
-      ...base(1.2, 1.2),
+      ...base(),
       fill("M-1.52 .24V-.28H1.34Q1.52 -.26 1.52 -.08V.24Z", "#16a79f"),
       fill("M-1.6 .06Q-1.5 -.26 -.95 -.26Q-.4 -.26 -.3 .06H-.44Q-.56 -.12 -.95 -.12Q-1.34 -.12 -1.46 .06ZM.3 .06Q.4 -.26 .95 -.26Q1.5 -.26 1.6 .06H1.46Q1.34 -.12 .95 -.12Q.56 -.12 .44 .06Z", DARK),
       fill(rect(-0.32, 0.22, 0.64, 0.1, 0.04), "#5c6c82"), fill(rect(-0.16, -0.12, 0.2, 0.06, 0.03), "#0a5a56"),
@@ -239,7 +237,7 @@ export const vehicles: Vehicle[] = [
     behind: [fill("M-1.02 -.2Q-1.12 -.84 -.84 -.84Q-.68 -.8 -.68 -.2Z", "#c98a4b")],
     side: [
       line("M.24 -.3L.1 -.92", "#ffc928", 0.08), fill("M.2 -.34L.08 -.86L.2 -.88L.34 -.34Z", GLASS, 0.7),
-      ...base(1.1, 1.1),
+      ...base(),
       fill("M-1.42 .22V-.1Q-1.4 -.4 -1.1 -.4H.2L1.28 -.36Q1.44 -.34 1.44 -.14V.22Z", "#a3264f"),
       fill("M-1.36 -.4Q-1.5 -.68 -1.16 -.7Q-.92 -.66 -.92 -.4Z", "#fff1d0"), line("M-1.3 -.56H-.98", "#d9bf8c", 0.05),
       line("M.52 -.24V.02M.68 -.24V.02M.84 -.24V.02M1 -.24V.02", "#6f1534", 0.06),
@@ -261,7 +259,7 @@ export const vehicles: Vehicle[] = [
     side: [
       ...cabin(0.48, 1.4, -0.94, -0.1, "#e8433c"),
       fill(rect(0.7, -1.2, 0.3, 0.18, 0.07), "#4fa8ff"),
-      ...base(1.08, 1.08),
+      ...base(),
       fill("M-1.52 .36V-.56H.52V-.12H1.36Q1.52 -.1 1.52 .1V.36Z", "#e8433c"),
       fill(rect(-1.52, 0.06, 3.04, 0.1, 0.02), SHINE),
       fill(rect(-1.36, -0.44, 0.5, 0.38, 0.04) + rect(-0.76, -0.44, 0.5, 0.38, 0.04), "#c9d3de"),
@@ -304,7 +302,7 @@ export const vehicles: Vehicle[] = [
     id: "dino", name: "Dino Araba", stars: 80, wheels: [1.05, 1.05], smoke: "#c9f5a8", driver: { x: -0.35, y: -0.52, size: 0.45 },
     behind: [fill("M-1.2 -.1L-2.02 -.62L-1.86 -.12L-1.2 .24Z", "#4fa62c")],
     side: [
-      ...base(1.05, 1.05),
+      ...base(),
       fill("M-1.5 .34V0Q-1.46 -.26 -1.1 -.28H.28Q.4 -.92 .92 -.96Q1.56 -.94 1.62 -.52Q1.62 -.3 1.42 -.26L1.5 .34Z", "#6cc644"),
       fill("M-1.36 -.24L-1.24 -.56L-1.04 -.28ZM-1.06 -.28L-.92 -.56L-.76 -.28ZM.3 -.36L.12 -.62L.42 -.66ZM.4 -.68L.34 -.98L.66 -.9Z", "#ff9440"),
       fill("M-1.46 .34L-1.44 .14Q0 .3 1.46 .12L1.5 .34Z", "#c9f5a8"),
@@ -365,7 +363,7 @@ export const vehicles: Vehicle[] = [
       fill("M-1.62 -1.16Q-.9 -1.52 -.2 -1.16V-1.04H-1.62Z", "#e8433c"),
       fill("M.82 -.6V-.94L.68 -1.24H1.2L1.06 -.94V-.6Z", DARK), fill(rect(0.62, -1.32, 0.64, 0.12, 0.05), "#ffc928"),
       fill("M.1 -.58Q.1 -.9 .32 -.9T.54 -.58Z", "#ffc928"),
-      ...base(1.15, 1),
+      ...base(),
       fill(rect(-0.4, -0.62, 1.76, 0.66, 0.14), "#2f6fe0"), fill(rect(-0.3, -0.54, 1.5, 0.1, 0.05), SHINE, 0.45),
       line("M-.1 -.6V.02M.62 -.6V.02", "#ffc928", 0.08),
       fill(rect(1.28, -0.66, 0.16, 0.74, 0.06), DARK), fill(oval(1.42, -0.5, 0.12), "#ffc928"), fill(oval(1.46, -0.5, 0.07), LIGHT),
@@ -387,7 +385,7 @@ export const vehicles: Vehicle[] = [
     side: [
       fill("M-.62 -.24Q-.6 -1.12 .06 -1.12Q.74 -1.1 .74 -.24Z", GLASS, 0.4), line("M-.42 -.6Q-.34 -.92 -.06 -.98", SHINE, 0.07),
       fill("M-1.42 -.2L-1.62 -.9L-1.3 -.86L-.72 -.24Z", "#e8433c"),
-      ...base(0.92, 0.92),
+      ...base(),
       fill("M-1.46 .3V-.2Q-1.4 -.3 -1.2 -.3H.8Q1.4 -.24 1.7 .06Q1.5 .32 1.2 .34H-1.4Z", "#e9eef5"),
       fill("M1.06 -.26Q1.44 -.18 1.7 .06Q1.5 .32 1.2 .34H1.02Q1.16 .04 1.06 -.26Z", "#e8433c"),
       fill(rect(-1.56, -0.22, 0.2, 0.46, 0.05), "#5c6c82"),
