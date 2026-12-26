@@ -1,9 +1,11 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { categories, gamePath } from "@/games";
+import { categories, categoryPath, gamePath } from "@/games";
 import type { GameMeta } from "@/games/types";
 import { pageMetadata } from "@/lib/metadata";
 import { MILESTONE_STARS, formatScore } from "@/lib/score";
 import { site } from "@/lib/site";
+import { breadcrumbs, publisher } from "@/lib/structured";
 import { GameLoader, type PlayableSlug } from "./GameLoader";
 import { GameShell } from "./GameShell";
 import { JsonLd } from "./JsonLd";
@@ -40,8 +42,10 @@ export function GamePage({ game, rules, tips, questions }: Props) {
           genre: categories[game.category].name,
           gamePlatform: "Web tarayıcısı",
           isAccessibleForFree: true,
+          publisher,
         }}
       />
+      <JsonLd data={breadcrumbs([categories[game.category].title, categoryPath(game.category)], [game.name, gamePath(game)])} />
       <GameShell
         slug={game.slug}
         name={game.name}
@@ -61,6 +65,7 @@ export function GamePage({ game, rules, tips, questions }: Props) {
           </>
         }
         details={
+          <>
           <div className="grid gap-x-10 lg:grid-cols-[19rem_minmax(0,1fr)]">
             <div>
               <h2>İpuçları</h2>
@@ -93,6 +98,14 @@ export function GamePage({ game, rules, tips, questions }: Props) {
               </p>
             </div>
           </div>
+          <nav aria-label="Oyunun türleri" className="mt-4 flex flex-wrap gap-2.5">
+            {[game.category, ...(game.tags ?? [])].map((slug) => (
+              <Link key={slug} href={categoryPath(slug)} className="tab px-4!">
+                {categories[slug].title}
+              </Link>
+            ))}
+          </nav>
+          </>
         }
       >
         <GameLoader slug={game.slug} />

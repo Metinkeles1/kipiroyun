@@ -120,6 +120,9 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Her oyunun kendi sayfası vardır: `/oyunlar/<slug>`. Kategoriler: `/kategori/<ad>`.
 - Her sayfada başlık, açıklama, canonical ve paylaşım görseli bulunur.
 - `sitemap.ts`, `robots.ts` ve `VideoGame` yapılandırılmış verisi eklenir.
+- Yapılandırılmış veri `src/lib/structured.ts` içindedir. Kategori metni ve arama başlığı `src/games/index.ts` içindedir.
+- `/veliler` gizlilik sayfasıdır. Analiz, reklam veya başka bir dış hizmet eklenince aynı işte güncellenir.
+- Yeni sayfa yayınlanınca `npm run indexnow` Bing ve Yandex'e haber verir. Google için Search Console kullanılır.
 - Nasıl oynanır, ipuçları ve sık sorulanlar canvas dışında, normal HTML metni olarak yazılır.
 
 ## Kalite hedefleri

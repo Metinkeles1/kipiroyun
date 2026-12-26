@@ -1,20 +1,35 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { CalendarLeaf } from "@/components/CalendarLeaf";
 import { CategoryNav } from "@/components/CategoryNav";
 import { Greeting } from "@/components/Greeting";
 import { GameList } from "@/components/GameList";
+import { JsonLd } from "@/components/JsonLd";
 import { WeekStrip } from "@/components/WeekStrip";
-import { gamePath, games } from "@/games";
+import { categories, categoryPath, gamePath, games } from "@/games";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
+import { gameItems, publisher, website } from "@/lib/structured";
 
 export const metadata = {
   ...pageMetadata({ title: site.name, description: site.description, path: "/" }),
   title: { absolute: `${site.name}: Çocuklar İçin Ücretsiz Oyunlar` },
 };
 
+function TextLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="font-bold text-ink underline">
+      {children}
+    </Link>
+  );
+}
+
 export default function Page() {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-x-12 gap-y-10 px-4 pb-12 pt-2 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pt-6">
+      <JsonLd data={website} />
+      <JsonLd data={{ "@context": "https://schema.org", ...publisher }} />
+      <JsonLd data={gameItems(games)} />
       <div className="max-lg:order-2">
         <CalendarLeaf games={games.map((game) => ({ name: game.name, tagline: game.tagline, href: `${gamePath(game)}#gunun` }))} />
         <section className="mt-8">
@@ -26,16 +41,28 @@ export default function Page() {
       <div className="grid content-start gap-8">
         <Greeting />
         <section>
-          <h1 className="mb-3 font-display text-3xl lg:text-4xl">Oyunlar</h1>
+          <h1 className="mb-3 font-display text-3xl lg:text-4xl">Çocuk Oyunları</h1>
           <div className="mb-4">
             <CategoryNav />
           </div>
           <GameList games={games} />
         </section>
-        <p className="max-w-[60ch] text-ink-soft">
-          Bölümleri bitir, yıldız topla, yeni arkadaşlar kazan. Günün oyunları her gece 00:00’da yenilenir.
-          Üyelik yok, ücret yok. Yıldızların yalnızca bu tarayıcıda saklanır.
-        </p>
+        <section className="grid max-w-[65ch] gap-3 text-ink-soft">
+          <h2 className="font-display text-3xl leading-none text-ink">İndirmeden, üye olmadan oyna</h2>
+          <p>
+            {site.name}, telefonda, tablette ve bilgisayarda tarayıcıdan açılan {games.length} ücretsiz oyundan oluşur.
+            Bölümleri bitir, yıldız topla, yeni arkadaşlar kazan. Günün oyunları her gece 00:00’da yenilenir.
+          </p>
+          <p>
+            Ders çalışırken <TextLink href={categoryPath("egitici")}>{categories.egitici.title.toLocaleLowerCase("tr")}</TextLink>,
+            kardeşinle <TextLink href={categoryPath("iki-kisilik")}>{categories["iki-kisilik"].title.toLocaleLowerCase("tr")}</TextLink>,
+            tek başına <TextLink href={categoryPath("bulmaca")}>{categories.bulmaca.title.toLocaleLowerCase("tr")}</TextLink> ve{" "}
+            <TextLink href={categoryPath("araba")}>{categories.araba.title.toLocaleLowerCase("tr")}</TextLink> seni bekliyor.
+          </p>
+          <p>
+            Anne, baba veya öğretmen misin? <TextLink href="/veliler">Güvenlik ve gizlilik bilgilerini oku.</TextLink>
+          </p>
+        </section>
       </div>
     </div>
   );

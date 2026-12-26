@@ -48,10 +48,14 @@ export const games: GameMeta[] = [
   sayiBirlestirme,
 ];
 
-export const categories: Record<CategorySlug, { name: string; title: string; description: string; about?: string }> = {
+export const categories: Record<
+  CategorySlug,
+  { name: string; title: string; /** Arama sonucunda görünen başlık */ pageTitle: string; description: string; about: string }
+> = {
   egitici: {
     name: "Eğitici",
     title: "Eğitici Oyunlar",
+    pageTitle: "Eğitici Oyunlar: Çocuklar İçin Ücretsiz",
     description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, bayraklar, harfler, kelimeler ve boyama. Üyelik yok.",
     about:
       "Okul öncesi için Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o tabloyu oynar.",
@@ -59,6 +63,7 @@ export const categories: Record<CategorySlug, { name: string; title: string; des
   "iki-kisilik": {
     name: "İki Kişilik",
     title: "İki Kişilik Oyunlar",
+    pageTitle: "İki Kişilik Oyunlar: Aynı Telefonda Oyna",
     description: "Aynı telefonda sırayla oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş ve Hafıza Kartları.",
     about:
       "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
@@ -66,6 +71,7 @@ export const categories: Record<CategorySlug, { name: string; title: string; des
   zeka: {
     name: "Zekâ",
     title: "Zekâ Oyunları",
+    pageTitle: "Zekâ Oyunları: Ücretsiz ve Üyeliksiz",
     description: "Hafızayı, dikkati ve plan yapmayı çalıştıran ücretsiz zekâ oyunları. Her gün yeni bölüm, üyelik yok.",
     about:
       "Hafızan için eş kartları bul, dikkatin için bayrakları ayırt et, birkaç hamle sonrasını düşünmek için kedinin yolunu kapat. Bölümlü oyunlar kolay başlar, ilerledikçe zorlaşır.",
@@ -73,32 +79,50 @@ export const categories: Record<CategorySlug, { name: string; title: string; des
   bulmaca: {
     name: "Bulmaca",
     title: "Bulmaca Oyunları",
-    description: "Telefonda üye olmadan oynanan, her gün yenilenen ücretsiz bulmaca oyunları.",
+    pageTitle: "Bulmaca Oyunları: Ücretsiz, İndirmeden Oyna",
+    description: "Renk sıralama, blok yerleştirme, sayı birleştirme ve kaçış bulmacaları. Telefonda üye olmadan, indirmeden, ücretsiz oyna.",
+    about:
+      "Renk Sıralama, Tırtıl Kaçışı ve Kediyi Yakala’da bölümler kolaydan zora gider, her gece yeni bir günlük bulmaca gelir. Blok Yerleştirme ve Sayı Birleştirme’de bölüm yoktur; yer kalana kadar oynar, kendi rekorunu kırarsın. Süre baskısı olmadığı için hamleni rahatça düşünebilirsin.",
   },
   strateji: {
     name: "Strateji",
     title: "Strateji Oyunları",
+    pageTitle: "Strateji Oyunları: Mangala, Dokuz Taş, Savaş",
     description: "Ücretsiz strateji oyunları: ordu kurup kale yıkma savaşı, bilgisayara karşı veya iki kişilik masa oyunları.",
+    about:
+      "Mangala, Dokuz Taş ve Dörtlü’yü bilgisayara karşı ya da aynı telefonda arkadaşınla oynarsın; ilk bölümler yeni başlayanlara göredir. Çöp Adam Krallığı’nda kristal toplar, asker seçer ve 60 bölüm boyunca kaleni savunursun. Bu oyunlarda kan yoktur; yenilen asker yıldız saçarak kaybolur.",
   },
   kelime: {
     name: "Kelime",
     title: "Kelime Oyunları",
-    description: "Her gün yeni bir Türkçe kelimeyle oynanan ücretsiz kelime oyunları.",
+    pageTitle: "Kelime Oyunları: Her Gün Yeni Türkçe Kelime",
+    description: "Beş harfli gizli Türkçe kelimeyi altı tahminde bul. Her gün herkese aynı yeni kelime. Üye olmadan, ücretsiz oyna.",
+    about:
+      "Günün Kelimesi’nde her tahminden sonra harflerin doğru yerde olup olmadığını renklerden anlarsın. Türkçe harflerin hepsi klavyededir. Günlük kelimeden sonra 30 bölümle devam edebilir, sonucunu kelimeyi söylemeden paylaşabilirsin.",
   },
   refleks: {
     name: "Refleks",
     title: "Refleks Oyunları",
-    description: "Tek dokunuşla oynanan, her gün yeni parkurlu ücretsiz refleks oyunları.",
+    pageTitle: "Refleks Oyunları: Tek Dokunuşla Oyna",
+    description: "Koş, zıpla, meyve dilimle, canavarlara pompayla vur. Tek dokunuşla oynanan ücretsiz refleks oyunları. İndirmeden, üye olmadan.",
+    about:
+      "Bu oyunlarda bölüm yoktur: oyun giderek hızlanır, sen de kendi rekorunu geçmeye çalışırsın. Bir tur birkaç dakika sürer, tek parmak yeter. Aştığın her skor hedefi yıldız kazandırır.",
   },
   araba: {
     name: "Araba",
     title: "Araba Oyunları",
+    pageTitle: "Araba Oyunları: İndirmeden Ücretsiz Oyna",
     description: "Telefonda indirmeden oynanan ücretsiz araba oyunları: her gün yeni pist, yeni otopark, yeni yol.",
+    about:
+      "Yarışmak istersen Günün Pisti’ni, tepeleri devrilmeden aşmak istersen Tepe Yolu’nu, düşünmek istersen Otoparktan Çık’ı aç. Zombi Yolu’nda topladığın altınla arabanı güçlendirip her denemede daha uzağa gidersin. Tepe Yolu ve Günün Pisti’nde yeni araçlar gerçek parayla değil, oyunlarda topladığın yıldızlarla açılır.",
   },
   muzik: {
     name: "Müzik",
     title: "Müzik Oyunları",
+    pageTitle: "Müzik Oyunları: Piyano ve Ritim",
     description: "Telefonda indirmeden oynanan ücretsiz müzik ve ritim oyunları: tuşlara dokun, ezgiyi kendin çal.",
+    about:
+      "Ritim Tuşları’nda düşen tuşlara sırayla dokundukça bilinen bir ezgi çalarsın; nota bilmen gerekmez. Şarkıyı kendin seçersin, her turda hız biraz artar. Sesi açarak oynaman önerilir.",
   },
 };
 

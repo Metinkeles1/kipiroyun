@@ -679,6 +679,10 @@
     line-height: 1.1;
   }
 
+  .guide p + p {
+    margin-top: 0.75rem;
+  }
+
   .guide h3 {
     margin: 1.25rem 0 0.25rem;
     font-weight: 700;
