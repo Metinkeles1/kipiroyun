@@ -33,10 +33,15 @@ export default function Page() {
         Site, Cloudflare üzerinden yayınlanır. Cloudflare, sayfayı size ulaştırmak ve siteyi saldırılardan korumak için
         IP adresi ve tarayıcı türü gibi teknik bağlantı bilgilerini işler.
       </p>
+      <p>
+        Hangi sayfaların kaç kez açıldığını Cloudflare Web Analytics ile ölçeriz. Açılan sayfa, gelinen site, ülke,
+        tarayıcı ve cihaz türü ile sayfanın açılış hızı toplu sayılar olarak görünür. Bu ölçüm çerez kullanmaz,
+        çocuğunuzun kim olduğunu bize göstermez ve reklam için kullanılmaz. Oyundaki puanlar ölçüme dahil değildir.
+      </p>
       <p>Paylaş düğmesi yalnızca siz basınca çalışır. Sonucu nereye göndereceğinizi siz seçersiniz.</p>
 
       <h2>Bir şey değişirse</h2>
-      <p>Siteye reklam, ziyaret ölçümü veya bilgi işleyen başka bir hizmet eklenirse bu sayfa da güncellenir.</p>
+      <p>Siteye reklam veya bilgi işleyen başka bir hizmet eklenirse bu sayfa da güncellenir.</p>
 
       <h2>Öğretmenler için</h2>
       <p>
