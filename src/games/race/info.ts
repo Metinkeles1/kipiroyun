@@ -3,7 +3,7 @@ import type { CategorySlug } from "../types";
 /** İki kişilik yarışların adı ve adresi. Oyun listesinde değildirler; kendi kartları ve sayfaları vardır. */
 export type RaceInfo = {
   /** Aynı soruları soran tek kişilik oyun */
-  game: "carpim-yolu" | "bayrak-bilmece" | "golge-bul" | "turkiye-haritasi";
+  game: "carpim-yolu" | "bayrak-bilmece" | "golge-bul" | "turkiye-haritasi" | "saat-okuma";
   path: string;
   name: string;
   tagline: string;
@@ -65,4 +65,14 @@ export const mapRace = race("harita-yarisi", {
   categories: ["egitici", "zeka", "iki-kisilik"],
 });
 
-export const races = [mathRace, mapRace, flagRace, shadowRace];
+export const clockRace = race("saat-yarisi", {
+  game: "saat-okuma",
+  path: "/iki-kisilik-saat-oyunu",
+  name: "Saat Yarışı",
+  tagline: "Saatin kaç olduğunu önce kim okuyacak?",
+  short: "Saat",
+  guide: "İki kişilik saat oyunu",
+  categories: ["egitici", "matematik", "iki-kisilik"],
+});
+
+export const races = [mathRace, clockRace, mapRace, flagRace, shadowRace];

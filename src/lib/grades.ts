@@ -9,6 +9,7 @@ import { kediyiYakala } from "@/games/kediyi-yakala/meta";
 import { mangala } from "@/games/mangala/meta";
 import { otoparktanCik } from "@/games/otoparktan-cik/meta";
 import { renkSiralama } from "@/games/renk-siralama/meta";
+import { saatOkuma } from "@/games/saat-okuma/meta";
 import { sayiBirlestirme } from "@/games/sayi-birlestirme/meta";
 import { tirtilKacisi } from "@/games/tirtil-kacisi/meta";
 import { turkiyeHaritasi } from "@/games/turkiye-haritasi/meta";
@@ -30,12 +31,13 @@ export const grades: Grade[] = [
   {
     slug: "1-sinif",
     name: "1. Sınıf",
-    description: "1. sınıf öğrencileri için ücretsiz oyunlar: 20’ye kadar toplama çıkarma, harf eşleme, boyama ve sıralama. İndirmeden, üye olmadan.",
+    description: "1. sınıf öğrencileri için ücretsiz oyunlar: 20’ye kadar toplama çıkarma, saat okuma, harf eşleme ve boyama. İndirmeden, üye olmadan.",
     intro:
       "1. sınıfta çocuk harfleri yeni tanır, uzun yazıları okumakta zorlanır. Bu yüzden kuralı bir bakışta anlaşılan, süre baskısı olmayan oyunları seçtik.",
     picks: [
       [hafizaKartlari, "11–20. bölümlerde büyük harfi küçük harfiyle eşler: A ile a, Ğ ile ğ, I ile ı, İ ile i. İlk 10 bölüm yalnızca resimlidir."],
       [carpimYolu, "+ ve − düğmesini açıp 10’a veya 20’ye kadar toplama ve çıkarma çalışır."],
+      [saatOkuma, "Tam ve yarım saatlerle başlar; kısa kolun saati gösterdiğini öğrenir."],
       [boyama, "Renk seçip resme dokunur. Kaybetmek yoktur, bitince resmini kaydedebilir."],
       [renkSiralama, "Aynı renkleri bir araya toplar; hamle yapmadan önce düşünmeye alışır. Hamlesini geri alabilir."],
       [tirtilKacisi, "Hangi tırtılın önü açık? Bakıp sırayı bulur, tek dokunuşla oynar."],
@@ -46,12 +48,13 @@ export const grades: Grade[] = [
   {
     slug: "2-sinif",
     name: "2. Sınıf",
-    description: "2. sınıf öğrencileri için ücretsiz oyunlar: 2’ler, 5’ler ve 10’lar çarpım tablosu, sayılar, dikkat ve strateji. Üyelik yok.",
+    description: "2. sınıf öğrencileri için ücretsiz oyunlar: 2’ler, 5’ler ve 10’lar çarpım tablosu, saat okuma, sayılar ve dikkat. Üyelik yok.",
     intro:
       "2. sınıfta çarpma işlemiyle tanışılır. Çarpma, aynı sayıyı tekrar tekrar toplamaktır: 4 × 2, dört tane 2 demektir. Kolay tablolarla başlamak çocuğa güven verir.",
     picks: [
       [carpimYolu, "2’ler, 5’ler ve 10’lar ile başlayın. Bilemediği soru birkaç soru sonra yeniden gelir."],
       [sayiBirlestirme, "Aynı sayıları birleştirir, sayının iki katını tekrar tekrar görür: 2, 4, 8, 16, 32."],
+      [saatOkuma, "Tam ve yarımdan sonra çeyrek geçiyor ve çeyrek var gelir."],
       [dortlu, "Dört taşı yan yana getirir, aynı anda rakibinin hamlesini de izler."],
       [kediyiYakala, "Kedinin nereye gideceğini tahmin eder ve önünü keser."],
     ],
@@ -61,11 +64,12 @@ export const grades: Grade[] = [
   {
     slug: "3-sinif",
     name: "3. Sınıf",
-    description: "3. sınıf öğrencileri için ücretsiz oyunlar: çarpım tablosunun tamamı, işlem ve sonuç eşleme, ülke bayrakları ve mangala. Üyelik yok.",
+    description: "3. sınıf öğrencileri için ücretsiz oyunlar: çarpım tablosunun tamamı, saat okuma, ülke bayrakları ve mangala. Üyelik yok.",
     intro:
       "3. sınıfta çarpım tablosunun akıcı bilinmesi bölmeyi ve problemleri kolaylaştırır. En çok takılınan sorular genellikle 6, 7 ve 8’lerdedir; kısa ve sık tekrar en iyi sonucu verir.",
     picks: [
       [carpimYolu, "Tek tek 3’ten 9’a kadar çalışsın, sonra karışık oynasın."],
+      [saatOkuma, "İlerledikçe beşer dakikalık saatleri okur: dokuzu yirmi geçiyor."],
       [hafizaKartlari, "21–30. bölümlerde işlemi sonucuyla eşler: 6×7 ile 42."],
       [mangala, "Taş sayar, son taşın nereye düşeceğini önceden hesaplar. Kurallar Türk mangalasıdır."],
       [bayrakBilmece, "Ülkeyi bayrağından tanır, cevaptan sonra başkentini öğrenir."],

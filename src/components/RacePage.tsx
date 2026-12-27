@@ -50,7 +50,7 @@ export function RacePage({ race, title, heading, description, intro, choose, pla
       <p className="mb-4 mt-1 text-ink-soft">{intro}</p>
       {children}
 
-      <nav aria-label="Diğer yarışlar" className="mt-5 grid grid-cols-3 gap-3">
+      <nav aria-label="Diğer yarışlar" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {races.filter((other) => other !== race).map((other) => (
           <Link key={other.path} href={other.path} className="overflow-hidden rounded-3xl bg-paper text-center font-bold leading-tight shadow-leaf">
             <img src={other.cover} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover" />

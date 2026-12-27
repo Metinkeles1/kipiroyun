@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 const title = "İki Kişilik Gölge Bulma Oyunu: Gölge Yarışı";
 const description =
-  "Ekran ikiye bölünür, iki çocuk gölgenin sahibini bulma yarışı yapar. Okuma bilmek gerekmez. Okul öncesi için tablette ve akıllı tahtada ücretsiz.";
+  "2 kişilik gölge bulma yarışması: ekran ikiye bölünür, iki çocuk gölgenin sahibini arar. Okuma bilmek gerekmez. Okul öncesi için tablette ve akıllı tahtada ücretsiz.";
 
 export const metadata = pageMetadata({ title, description, path: race.path, shareImage: race.shareImage });
 

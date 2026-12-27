@@ -1085,6 +1085,24 @@ html:has(.play-area[data-full]) body {
   white-space: nowrap;
 }
 
+.race-clock {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.race-clock svg {
+  width: min(100%, 33vh);
+}
+
+.race-clock p {
+  font-size: min(2.6vw, 5vh);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
 .race-map {
   display: grid;
   width: 100%;
@@ -1194,6 +1212,11 @@ html:has(.play-area[data-full]) body {
 
   .race-sum {
     font-size: min(9vw, 117vw / var(--letters));
+  }
+
+  .race-clock p {
+    min-height: 2.2em;
+    font-size: 5vw;
   }
 
   .race-map p {
@@ -1409,8 +1432,7 @@ html:has(.play-area[data-full]) body {
     margin: 0;
   }
 
-  .map-scroll svg,
-  .map-sheet > svg {
+  .map-scroll svg {
     width: 100%;
     min-width: 0;
     print-color-adjust: exact;

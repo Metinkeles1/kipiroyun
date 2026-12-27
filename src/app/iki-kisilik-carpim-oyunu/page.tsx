@@ -4,9 +4,9 @@ import { MathRace } from "@/games/carpim-yolu/MathRace";
 import { mathRace as race } from "@/games/race/info";
 import { pageMetadata } from "@/lib/metadata";
 
-const title = "İki Kişilik Matematik Oyunu: Çarpım Tablosu, Toplama";
+const title = "İki Kişilik Matematik Oyunu, Çarpım Tablosu Yarışması";
 const description =
-  "İki kişi veya iki takım aynı anda yarışır. Toplama, çıkarma, çarpma, bölme: birini veya birkaçını seç. Akıllı tahtada ücretsiz, üyeliksiz.";
+  "2 kişilik matematik yarışması: toplama, çıkarma, çarpma, bölme. Birini veya birkaçını seç, iki takım aynı anda yarışsın. Akıllı tahtada ücretsiz.";
 
 export const metadata = pageMetadata({ title, description, path: race.path, shareImage: race.shareImage });
 
@@ -17,7 +17,7 @@ export default function Page() {
       title={title}
       heading="İki Kişilik Matematik Oyunu"
       description={description}
-      intro="Ekran ikiye bölünür. İki kişi veya iki takım aynı soruları çözer, hedefe önce varan kazanır."
+      intro="Çarpım tablosu ve dört işlem yarışması. Ekran ikiye bölünür. İki kişi veya iki takım aynı soruları çözer, hedefe önce varan kazanır."
       choose="İşlemi seçin: yalnızca toplama, toplama ve çarpma birlikte veya dört işlem karışık. Çarpma ve bölmede tabloyu, toplama ve çıkarmada en büyük sayıyı belirleyin."
       play="Doğru sonuca dokunun."
       classTips={[

@@ -40,7 +40,7 @@ export function RacesCard() {
           <h2 className="mt-1 font-display text-3xl leading-none">Yarış Zamanı</h2>
           <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-3">
             {races.map(({ path, short, name }) => (
-              <li key={path}>
+              <li key={path} className="last:odd:col-span-2">
                 <Link href={path} aria-label={name} className="button min-h-11! w-full px-1!">{short}</Link>
               </li>
             ))}

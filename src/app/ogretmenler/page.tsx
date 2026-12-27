@@ -9,6 +9,7 @@ import { OPS, TABLES, writeLevel, type Level } from "@/games/carpim-yolu/rules";
 import { gununKelimesi } from "@/games/gunun-kelimesi/meta";
 import { hafizaKartlari } from "@/games/hafiza-kartlari/meta";
 import { mangala } from "@/games/mangala/meta";
+import { saatOkuma } from "@/games/saat-okuma/meta";
 import { turkiyeHaritasi } from "@/games/turkiye-haritasi/meta";
 import { races } from "@/games/race/info";
 import type { GameMeta } from "@/games/types";
@@ -42,6 +43,7 @@ const activities: [title: string, minutes: string, game: GameMeta, text: string]
   ["Günün kelimesi", "5 dakika", gununKelimesi, "O gün herkese aynı beş harfli kelime gelir. Tahminleri sırayla öğrencilerden alın, renkler üzerine konuşun."],
   ["Bayrak ve başkent", "10 dakika", bayrakBilmece, "Sınıfı iki gruba ayırın. Cevaptan sonra başkent görünür; diğer grup ülkenin yerini haritada göstersin."],
   ["İlimiz nerede?", "10 dakika", turkiyeHaritasi, "Haritayı tahtada açın. Boyanan ili bilen öğrenci, oraya komşu bir ili de söylesin."],
+  ["Saat kaç?", "5 dakika", saatOkuma, "Kollar dönünce sınıf saati birlikte okusun: üçü çeyrek geçiyor. Bir öğrenci cevaba dokunsun."],
   ["Eşini bul", "10 dakika", hafizaKartlari, "1. sınıfta harf, 3. sınıfta çarpım bölümlerini açın. Kartı açan öğrenci harfi veya işlemi sesli okusun."],
   ["Mangala turnuvası", "Bir ders", mangala, "Öğrenciler ikişer oynar. Mangala takımı yetmediğinde tablet veya telefonda iki kişilik oyun açılabilir."],
 ];
@@ -63,6 +65,10 @@ export default function Page() {
           <RaceCard key={race.path} race={race} />
         ))}
       </ul>
+
+      <p className="mt-4">
+        <Link href="/akilli-tahta-oyunlari" className="font-bold text-blue underline">Sınıfına göre akıllı tahta oyunları</Link> yarışları o sınıfa uygun ayarla açar.
+      </p>
 
       <h2>Öğrenciye istediğiniz soruları gönderin</h2>
       <p className="mb-3">Birine basılı tutup bağlantısını kopyalayın ve sınıf grubuna gönderin. Açan öğrenci doğrudan o sorularla başlar. Başka bir karışım için oyunda işlemleri seçip “Soruları gönder”e basın.</p>

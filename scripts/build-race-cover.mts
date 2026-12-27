@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { heroOf } from "../src/games/heroes.ts";
 import { races } from "../src/games/race/info.ts";
 import { provinces } from "../src/games/turkiye-haritasi/provinces.ts";
+import { clockSvg } from "./clock-svg.mts";
 import { buddies, buddyShapes } from "../src/lib/buddies.ts";
 
 const NAVY = "#23285c";
@@ -50,11 +51,14 @@ const province = (plate: number, fill: string) => ({ x, y, width, height }: Box)
   return `<path transform="translate(${x + width / 2 - ((left + right) / 2) * scale} ${y + height / 2 - ((top + bottom) / 2) * scale}) scale(${scale})" d="${d}" fill="${fill}" stroke="${NAVY}" stroke-width="${0.8 / scale}" stroke-linejoin="round"/>`;
 };
 
+const clock = (time: number) => ({ x, y, width, height }: Box) => clockSvg(time, x + (width - height + 2) / 2, y + 1, height - 2);
+
 /** Kartta üstte soru, altta iki tarafın cevabı durur. */
 const arts: Record<string, Art> = {
   "carpim-yarisi": { question: text("7 × 8 = ?", 0.6, "#fff"), tiles: [text("56", 0.75, NAVY), text("54", 0.75, NAVY)] },
   "bayrak-yarisi": { question: text("Japonya?", 0.52, "#fff"), tiles: [flag("jp"), flag("ch")] },
   "harita-yarisi": { question: text("Konya?", 0.6, "#fff"), tiles: [province(42, "#f3b36b"), province(65, "#c6a6ea")] },
+  "saat-yarisi": { question: text("3:30?", 0.62, "#fff"), tiles: [clock(210), clock(375)] },
   "golge-yarisi": { question: hero("susam", true), tiles: [hero("susam"), hero("pati")] },
 };
 

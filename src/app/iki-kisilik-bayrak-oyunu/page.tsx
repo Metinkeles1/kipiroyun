@@ -5,9 +5,9 @@ import { countries } from "@/games/bayrak-bilmece/countries";
 import { flagRace as race } from "@/games/race/info";
 import { pageMetadata } from "@/lib/metadata";
 
-const title = "İki Kişilik Bayrak Bilme Oyunu: Ülke Yarışı";
+const title = "İki Kişilik Bayrak Oyunu: Ülke Bilme Yarışması";
 const description =
-  "Ekran ikiye bölünür, iki kişi veya iki takım ülke bayraklarını tanıma yarışı yapar. Üç düzey var. Akıllı tahtada, tablette ve bilgisayarda ücretsiz.";
+  "2 kişilik bayrak bilme yarışması: ekran ikiye bölünür, iki takım ülke bayraklarını tanır. Üç düzey var. Akıllı tahtada, tablette ve bilgisayarda ücretsiz.";
 
 export const metadata = pageMetadata({ title, description, path: race.path, shareImage: race.shareImage });
 
@@ -16,7 +16,7 @@ export default function Page() {
     <RacePage
       race={race}
       title={title}
-      heading="İki Kişilik Bayrak Bilme Oyunu"
+      heading="İki Kişilik Bayrak Oyunu"
       description={description}
       intro="Ekran ikiye bölünür. İki kişi veya iki takım aynı bayrakları görür, hedefe önce varan kazanır."
       choose="Düzeyi seçin: kolayda çok tanınan ülkeler, zorda listedeki bütün ülkeler vardır."

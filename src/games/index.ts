@@ -19,6 +19,7 @@ import { meyveDilimle } from "./meyve-dilimle/meta";
 import { otoparktanCik } from "./otoparktan-cik/meta";
 import { renkSiralama } from "./renk-siralama/meta";
 import { ritimTuslari } from "./ritim-tuslari/meta";
+import { saatOkuma } from "./saat-okuma/meta";
 import { sayiBirlestirme } from "./sayi-birlestirme/meta";
 import { tepeYolu } from "./tepe-yolu/meta";
 import { tirtilKacisi } from "./tirtil-kacisi/meta";
@@ -30,6 +31,7 @@ import type { CategorySlug, GameMeta } from "./types";
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
   mahalleKosusu,
+  saatOkuma,
   turkiyeHaritasi,
   kahramaniniYap,
   kahramanBoyama,
@@ -66,9 +68,9 @@ export const categories: Record<
     name: "Eğitici",
     title: "Eğitici Oyunlar",
     pageTitle: "Eğitici Oyunlar: Çocuklar İçin Ücretsiz",
-    description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, dört işlem, Türkiye haritası, bayraklar, harfler ve boyama. Üyelik yok.",
+    description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, dört işlem, saat okuma, Türkiye haritası, bayraklar ve boyama. Üyelik yok.",
     about:
-      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu, 4. sınıfta Türkiye Haritası iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri işlemi ve tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o soruları oynar. Matematik, Harita ve Bayrak Yarışı akıllı tahtada iki takımla oynanır.",
+      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları ve saat okuma, 2, 3 ve 4. sınıfta Çarpım Yolu, 4. sınıfta Türkiye Haritası iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri işlemi ve tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o soruları oynar. Matematik, Saat, Harita ve Bayrak Yarışı akıllı tahtada iki takımla oynanır.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",
@@ -82,7 +84,7 @@ export const categories: Record<
     name: "Matematik",
     title: "Matematik Oyunları",
     pageTitle: "Matematik Oyunları: Toplama, Çıkarma, Çarpım",
-    description: "İlkokul çocukları için ücretsiz matematik oyunları: toplama, çıkarma, çarpma, bölme, çarpım tablosu, sayı birleştirme, mangala.",
+    description: "İlkokul çocukları için ücretsiz matematik oyunları: toplama, çıkarma, çarpma, bölme, saat okuma, sayı birleştirme, mangala.",
     about:
       "Çarpım Yolu’nda 2’lerden 10’lara kadar istediğin tabloyu, istersen toplama, çıkarma ve bölmeyi de seçersin; bilemediğin soru birkaç soru sonra yeniden gelir. Hafıza Kartları’nın son 10 bölümünde işlemi sonucuyla eşlersin. Sayı Birleştirme’de sayılar ikiye katlanarak büyür, Mangala’da taşları sayıp hamleni önceden hesaplarsın. Öğretmenler Çarpım Yolu’nun bağlantısını seçtikleri sorularla sınıfa gönderebilir, Matematik Yarışı’nı akıllı tahtada iki takımla açabilir.",
   },
@@ -90,9 +92,9 @@ export const categories: Record<
     name: "İki Kişilik",
     title: "İki Kişilik Oyunlar",
     pageTitle: "İki Kişilik Oyunlar: Aynı Telefonda Oyna",
-    description: "Aynı ekranda oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş, Hafıza Kartları; matematik, harita, bayrak ve gölge yarışları.",
+    description: "Aynı ekranda oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş, Hafıza Kartları; matematik, saat, harita ve bayrak yarışları.",
     about:
-      "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. Matematik, Harita, Bayrak ve Gölge Yarışı’nda sıra beklenmez, ikiniz aynı anda oynarsınız. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
+      "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. Matematik, Saat, Harita, Bayrak ve Gölge Yarışı’nda sıra beklenmez, ikiniz aynı anda oynarsınız. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
   },
   zeka: {
     name: "Zekâ",

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { GuideNav } from "@/components/GuideNav";
 import { JsonLd } from "@/components/JsonLd";
-import { PrintButton } from "@/components/PrintButton";
 import { TurkeyMap } from "@/components/TurkeyMap";
 import { gamePath } from "@/games";
 import { mapRace } from "@/games/race/info";
@@ -11,11 +10,17 @@ import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbs, webPage } from "@/lib/structured";
 
 const path = "/turkiye-haritasi";
-const title = "Türkiye Haritası: 81 İl, Plaka, Bölge, Boş Harita";
+const title = "Türkiye Haritası: Boş (Dilsiz), Plakalı, A4 PDF";
+
+const sheets = [
+  ["bos-turkiye-haritasi", "Boş (dilsiz) Türkiye haritası", "Yalnızca il sınırları. Öğrenci adları kendisi yazar."],
+  ["turkiye-bolgeler-haritasi", "Bölgeler haritası", "7 bölge renkli, adları boş bırakıldı."],
+  ["plakali-turkiye-haritasi", "Plakalı Türkiye haritası", "81 ilin plakası ve altta il listesi."],
+];
 
 export const metadata = pageMetadata({
   title,
-  description: "Plaka numaralı ve bölgelere göre renkli Türkiye haritası, 81 ilin listesi, yazdırılabilir boş (dilsiz) harita ve ücretsiz il bulma oyunu.",
+  description: "Boş (dilsiz) Türkiye haritasını A4 PDF olarak ücretsiz indir. Plakalı ve bölgelere göre renkli harita, 81 ilin listesi ve il bulma oyunu da var.",
   path,
   shareImage: turkiyeHaritasi.shareImage,
 });
@@ -25,15 +30,13 @@ export default function Page() {
     <div className="guide mx-auto w-full max-w-5xl px-4 pb-12 pt-3 lg:pt-6">
       <JsonLd data={webPage(title, path, turkiyeHaritasi.slug)} />
       <JsonLd data={breadcrumbs(["Türkiye haritası", path])} />
-      <h1 className="font-display text-4xl">Türkiye Haritası: 81 İl ve 7 Bölge</h1>
+      <h1 className="font-display text-4xl">Türkiye Haritası: 81 İl, 7 Bölge ve Boş Harita</h1>
       <p className="mb-4 mt-1 max-w-[65ch] text-ink-soft">
-        Haritadaki sayılar plaka numarasıdır, renkler bölgeleri gösterir. İllerin adları haritanın altındaki listededir.
+        Haritadaki sayılar plaka numarasıdır, renkler bölgeleri gösterir. Yazdırılabilir boş harita listenin altındadır.
       </p>
       <div className="mb-4 flex flex-wrap gap-3">
         <Link href={gamePath(turkiyeHaritasi)} className="button">İl bulma oyununu oyna</Link>
         <Link href={mapRace.path} className="button-quiet inline-flex items-center">İki kişi yarış</Link>
-        <PrintButton sheet="dolu">Haritayı yazdır</PrintButton>
-        <PrintButton sheet="bos">Boş haritayı yazdır</PrintButton>
       </div>
 
       <div data-sheet="dolu" className="map-sheet">
@@ -60,10 +63,21 @@ export default function Page() {
           ))}
         </div>
       </div>
-      <div data-sheet="bos" className="map-sheet hidden">
-        <p className="map-blank-name">Adı soyadı: ........................................................</p>
-        <TurkeyMap label="Boş Türkiye haritası" fill={() => "#ffffff"} />
-      </div>
+      <h2>Haritayı indir ve yazdır (A4 PDF)</h2>
+      <ul className="list-none! gap-4! p-0! sm:grid-cols-3">
+        {sheets.map(([file, name, text]) => (
+          <li key={file}>
+            <a href={`/indir/${file}.pdf`} target="_blank" className="flex h-full flex-col overflow-hidden rounded-3xl bg-paper shadow-leaf">
+              <img src={`/indir/${file}.png`} alt={name} width={1200} height={523} loading="lazy" className="h-auto w-full bg-white p-2" />
+              <span className="flex grow flex-col p-3">
+                <strong className="font-display text-2xl leading-none">{name}</strong>
+                <span className="mb-3 mt-1 leading-snug">{text}</span>
+                <span className="button mt-auto min-h-11! w-full px-3!">PDF aç</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
 
       <div className="max-w-[70ch]">
         <h2>İller haritada nasıl akılda kalır?</h2>
@@ -72,7 +86,7 @@ export default function Page() {
           <li>Bölge bölge çalış. Önce 8 ili olan Ege ve Akdeniz’i bitir, 18 ili olan Karadeniz’i sona bırak.</li>
           <li>Kıyıdan içeri git: Karadeniz kıyısını Kırklareli’nden Artvin’e kadar parmağınla izle.</li>
           <li>İli bildiğin bir şeyle eşle: Rize ve çay, Malatya ve kayısı, Nevşehir ve peribacaları gibi.</li>
-          <li>Boş haritayı yazdır, bildiklerini yaz. Eksikleri ertesi gün başka renkle tamamla.</li>
+          <li>Boş haritayı indirip yazdır, bildiklerini yaz. Eksikleri ertesi gün başka renkle tamamla.</li>
         </ol>
       </div>
 
@@ -95,7 +109,7 @@ export default function Page() {
           olmuştur ve il oldukları sırayla numara almıştır.
         </p>
         <h3>Dilsiz harita nedir?</h3>
-        <p>Üzerinde ad ve numara olmayan, yalnızca sınırların göründüğü haritadır. Öğrenci adları kendisi yazar. “Boş haritayı yazdır” düğmesi bunu verir.</p>
+        <p>Üzerinde ad ve numara olmayan, yalnızca sınırların göründüğü haritadır. Öğrenci adları kendisi yazar. Yukarıdaki “Boş (dilsiz) Türkiye haritası” PDF’i budur.</p>
         <h3>Bir il iki bölgede olabilir mi?</h3>
         <p>Evet. Bazı illerin toprakları iki bölgeye yayılır. Bu listede her il, genellikle birlikte sayıldığı bölgede yer alır.</p>
         <h3>Harita resmî mi?</h3>

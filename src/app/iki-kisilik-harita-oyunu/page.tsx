@@ -4,9 +4,9 @@ import { mapRace as race } from "@/games/race/info";
 import { MapRace } from "@/games/turkiye-haritasi/MapRace";
 import { pageMetadata } from "@/lib/metadata";
 
-const title = "İki Kişilik Türkiye Haritası Oyunu: İl Yarışı";
+const title = "İki Kişilik Harita Oyunu: İl Bulma Yarışması";
 const description =
-  "Ekran ikiye bölünür, iki kişi veya iki takım Türkiye haritasında illeri ve bölgeleri bulma yarışı yapar. Akıllı tahtada ve tablette ücretsiz.";
+  "2 kişilik il bulma yarışması: ekran ikiye bölünür, iki takım Türkiye haritasında illeri ve bölgeleri bulur. Akıllı tahtada ve tablette ücretsiz.";
 
 export const metadata = pageMetadata({ title, description, path: race.path, shareImage: race.shareImage });
 
@@ -28,7 +28,7 @@ export default function Page() {
       questions={[
         [
           "Yarıştan önce illere çalışabilir miyiz?",
-          <Link key="harita" href="/turkiye-haritasi" className="font-bold text-blue underline">Evet, numaralı ve boş Türkiye haritasını aç, istersen yazdır</Link>,
+          <Link key="harita" href="/turkiye-haritasi" className="font-bold text-blue underline">Evet, plakalı ve boş Türkiye haritası burada</Link>,
         ],
         ["Kolayda hangi iller var?", "İstanbul, Ankara, İzmir, Antalya, Van gibi çok tanınan 20 il vardır. Sonraki düzeyde 44, en sonda 81 il sorulur."],
       ]}

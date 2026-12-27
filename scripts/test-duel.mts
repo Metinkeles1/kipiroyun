@@ -6,6 +6,7 @@ import { SHADOW_LEVELS, shadowDeck } from "../src/games/golge-bul/race.ts";
 import { heroes } from "../src/games/heroes.ts";
 import { DECK_SIZE, GOALS, RETRY_AFTER, advance, answer, createRace, type Race, type RaceQuestion, type Side } from "../src/games/race/rules.ts";
 import { MAP_LEVELS, mapDeck, mapPool } from "../src/games/turkiye-haritasi/race.ts";
+import { CLOCK_LEVELS, clockDeck, clockPool } from "../src/games/saat-okuma/race.ts";
 import { createRandom } from "../src/lib/random.ts";
 
 type Any = Race<RaceQuestion>;
@@ -104,6 +105,13 @@ for (let seed = 0; seed < 40; seed++) {
     check(deck, topics);
     checkRetry(deck, topics);
   }
+  for (const level of CLOCK_LEVELS) {
+    const deck = clockDeck(createRandom(seed), level);
+    for (const { time, answers, correct } of deck) assert.equal(answers[correct], time);
+    const topics = Math.min(clockPool(level).length, DECK_SIZE);
+    check(deck, topics);
+    checkRetry(deck, clockPool(level).length);
+  }
   for (const level of SHADOW_LEVELS) {
     const deck = shadowDeck(createRandom(seed), level);
     for (const { hero, turn, answers, correct } of deck) {
@@ -114,4 +122,4 @@ for (let seed = 0; seed < 40; seed++) {
     checkRetry(deck, heroes.length);
   }
 }
-console.log("İki kişilik yarış: matematik, harita, bayrak ve gölge soruları denendi.");
+console.log("İki kişilik yarış: matematik, saat, harita, bayrak ve gölge soruları denendi.");
