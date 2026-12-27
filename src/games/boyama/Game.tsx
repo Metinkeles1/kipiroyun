@@ -1,66 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Playing, SessionBoard } from "@/components/SessionBoard";
-import type { DayKey } from "@/lib/day";
-import { progressKey } from "@/lib/level";
-import { readStored } from "@/lib/storage";
-import { savePicture } from "./art";
-import { paints } from "./pictures";
-import { Session } from "./session";
-
-const SLUG = "boyama";
+import { PaintBoard } from "./PaintBoard";
+import { pictures } from "./pictures";
 
 export default function Game() {
-  return <Playing>{(day) => <Board day={day} />}</Playing>;
-}
-
-function Board({ day }: { day: DayKey }) {
-  const [session] = useState(() => new Session(day, readStored(progressKey(SLUG, day))));
-
-  return (
-    <SessionBoard
-      slug={SLUG}
-      session={session}
-      resultDelay={1800}
-      label={`Boyanacak resim: ${session.picture.name}`}
-      load={async () => {
-        const { createGame } = await import("./scene");
-        return (parent) => createGame(parent, session);
-      }}
-      dock={({ paint }) => (
-        <ul aria-label="Boyalar" className="paint-dock">
-          {paints.map(({ name, color }, index) => (
-            <li key={name}>
-              <button type="button" className="paint" style={{ background: color }} aria-label={name} title={name} aria-pressed={index === paint} onClick={() => session.choose(index)} />
-            </li>
-          ))}
-        </ul>
-      )}
-      controls={({ left, started, done }) => (
-        <>
-          {left === 0 && !done && (
-            <button type="button" className="button" onClick={() => session.finish()}>
-              Bitti!
-            </button>
-          )}
-          {!done && (
-            <button type="button" className="button-quiet" onClick={() => session.undo()} disabled={!session.canUndo}>
-              Geri al
-            </button>
-          )}
-          {left === 0 ? (
-            <button type="button" className="button-quiet" onClick={() => savePicture(session.picture, session.fills)}>
-              Resmi kaydet
-            </button>
-          ) : (
-            <button type="button" className="button-quiet" onClick={() => session.restart()} disabled={!started}>
-              Temizle
-            </button>
-          )}
-        </>
-      )}
-      message={({ left, done }) => (done || left === 0 ? "Çok güzel oldu!" : `${left} parça kaldı`)}
-    />
-  );
+  return <PaintBoard slug="boyama" album={pictures} />;
 }

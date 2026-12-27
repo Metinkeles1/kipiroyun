@@ -6,9 +6,12 @@ import { copAdamKralligi } from "./cop-adam-kralligi/meta";
 import { dokuzTas } from "./dokuz-tas/meta";
 import { dortlu } from "./dortlu/meta";
 import { engeldenKac } from "./engelden-kac/meta";
+import { golgeBul } from "./golge-bul/meta";
 import { gununKelimesi } from "./gunun-kelimesi/meta";
 import { gununPisti } from "./gunun-pisti/meta";
 import { hafizaKartlari } from "./hafiza-kartlari/meta";
+import { kahramanBoyama } from "./kahraman-boyama/meta";
+import { kahramaniniYap } from "./kahramanini-yap/meta";
 import { kediyiYakala } from "./kediyi-yakala/meta";
 import { mangala } from "./mangala/meta";
 import { meyveDilimle } from "./meyve-dilimle/meta";
@@ -24,6 +27,9 @@ import type { CategorySlug, GameMeta } from "./types";
 
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
+  kahramaniniYap,
+  kahramanBoyama,
+  golgeBul,
   carpimYolu,
   kediyiYakala,
   renkSiralama,
@@ -58,15 +64,15 @@ export const categories: Record<
     pageTitle: "Eğitici Oyunlar: Çocuklar İçin Ücretsiz",
     description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, bayraklar, harfler, kelimeler ve boyama. Üyelik yok.",
     about:
-      "Okul öncesi için Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o tabloyu oynar.",
+      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o tabloyu oynar.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",
     title: "Okul Öncesi Oyunlar",
     pageTitle: "Okul Öncesi Oyunlar: Okuma Bilmeden Oyna",
-    description: "Okul öncesi çocuklar için ücretsiz oyunlar: boyama, eş kartları bulma, renk ayırma ve müzik. İndirmeden, üye olmadan.",
+    description: "Okul öncesi çocuklar için ücretsiz oyunlar: boyama, gölge eşleştirme, eş kartları bulma ve müzik. İndirmeden, üye olmadan.",
     about:
-      "Bu oyunlar dokunarak oynanır, okuma bilmek gerekmez. Boyama ile başlayabilirsiniz: çocuk rengini seçer, resme dokunur, kaybetmek yoktur. Hafıza Kartları’nın ilk 10 bölümünde yalnızca resimler vardır ve ilk bölüm üç çift kartla başlar. Renk Sıralama’da her rengin kendi işareti de bulunur. İlk oyunlarda yanında olmanız kuralları anlamasını kolaylaştırır.",
+      "Bu oyunlar dokunarak oynanır, okuma bilmek gerekmez. Boyama veya Kahraman Boyama ile başlayabilirsiniz: çocuk rengini seçer, resme dokunur, kaybetmek yoktur. Hafıza Kartları’nın ilk 10 bölümünde yalnızca resimler vardır ve ilk bölüm üç çift kartla başlar. Renk Sıralama’da her rengin kendi işareti de bulunur. İlk oyunlarda yanında olmanız kuralları anlamasını kolaylaştırır.",
   },
   matematik: {
     name: "Matematik",
@@ -90,7 +96,7 @@ export const categories: Record<
     pageTitle: "Zekâ Oyunları: Ücretsiz ve Üyeliksiz",
     description: "Hafızayı, dikkati ve plan yapmayı çalıştıran ücretsiz zekâ oyunları. Her gün yeni bölüm, üyelik yok.",
     about:
-      "Hafızan için eş kartları bul, dikkatin için bayrakları ayırt et, birkaç hamle sonrasını düşünmek için kedinin yolunu kapat. Bölümlü oyunlar kolay başlar, ilerledikçe zorlaşır.",
+      "Hafızan için eş kartları bul, gölgesinden kahramanı tanı, dikkatin için bayrakları ayırt et, birkaç hamle sonrasını düşünmek için kedinin yolunu kapat. Bölümlü oyunlar kolay başlar, ilerledikçe zorlaşır.",
   },
   bulmaca: {
     name: "Bulmaca",
