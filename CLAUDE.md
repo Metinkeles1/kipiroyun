@@ -130,7 +130,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Görsel stil (onay bekliyor)
 
-- Ana fikir: günün oyunu yırtmalı takvim yaprağında durur. Pazar günü tarih kırmızıdır.
+- Ana sayfa doğrudan oyunlarla açılır. Günün oyunu listenin ilk ve büyük kartıdır; yıldız ve hafta bilgisi listenin altındadır. Büyük takvim kullanılmaz.
 - Zemin `#D9E4E8`, kâğıt `#FFFFFF`, mürekkep `#182230`, kırmızı `#B92A24`, mavi `#17477E`.
 - Yazı tipleri: Sofia Sans ve Sofia Sans Extra Condensed (`@fontsource` paketlerinden).
 - Animasyon 150–250 ms. `prefers-reduced-motion` desteklenir. Ses varsayılan olarak kapalıdır.

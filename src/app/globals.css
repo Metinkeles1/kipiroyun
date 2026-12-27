@@ -9,7 +9,6 @@
   --ink: #23285c;
   --ink-soft: #4b5283;
   --red: #cf2b33;
-  --binding: #ff6b4a;
   --blue: #1b5fd0;
   --blue-low: #12418f;
   --on-blue: #ffffff;
@@ -34,7 +33,6 @@
     --ink: #f4f6ff;
     --ink-soft: #c3c9ee;
     --red: #ff8d88;
-    --binding: #e2553a;
     --blue: #a9ccff;
     --blue-low: #6d95d6;
     --on-blue: #141a44;
@@ -56,7 +54,6 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-red: var(--red);
-  --color-binding: var(--binding);
   --color-blue: var(--blue);
   --font-sans: var(--font-sans-latin), var(--font-sans-ext), system-ui, sans-serif;
   --font-display: var(--font-display-latin), var(--font-display-ext), "Arial Narrow", sans-serif;
@@ -183,6 +180,24 @@
     color: var(--ink-soft);
     cursor: default;
     opacity: 0.7;
+  }
+
+  /* Oyun türleri telefonda tek satırdır ve yana kayar. */
+  .category-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline: -1rem;
+    overflow-x: auto;
+    padding: 0.25rem 1rem 0.5rem;
+    scrollbar-width: none;
+  }
+
+  @media (min-width: 40rem) {
+    .category-row {
+      flex-wrap: wrap;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
   }
 
   /* Yana kayar; kenarda yarım kalan kart devamı olduğunu gösterir. */
@@ -660,11 +675,6 @@
     animation: marble-bounce 700ms ease-in-out infinite alternate;
   }
 
-  /* Bilyeler yaprağın kesik çizgisine düşer ve bir kez zıplar. */
-  .marble-land {
-    animation: marble-land 700ms both;
-  }
-
   .game-board canvas {
     display: block;
     touch-action: pan-y;
@@ -709,51 +719,6 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-
-  /* Altta kalan yapraklar bloğun kenarından görünür. */
-  .calendar-pad {
-    position: relative;
-    width: 100%;
-    max-width: 24rem;
-    margin-inline: auto;
-    filter: drop-shadow(0 6px 12px var(--shadow));
-  }
-
-  .calendar-pad::after {
-    content: "";
-    display: block;
-    height: 0.625rem;
-    border-radius: 0 0 0.125rem 0.125rem;
-    background: repeating-linear-gradient(
-      var(--paper-under) 0 2px,
-      color-mix(in srgb, var(--paper-under) 80%, var(--ink)) 2px 3px
-    );
-  }
-
-  .calendar-binding {
-    height: 2.25rem;
-    border-radius: 1.25rem 1.25rem 0 0;
-    background:
-      radial-gradient(circle at 25% 50%, var(--ground) 0 0.375rem, transparent 0.4rem),
-      radial-gradient(circle at 75% 50%, var(--ground) 0 0.375rem, transparent 0.4rem),
-      var(--binding);
-  }
-
-  /* Dünkü yapraktan ciltte kalan yırtık kenar. */
-  .torn-stub {
-    position: relative;
-    z-index: 1;
-    clip-path: polygon(
-      0 0, 100% 0, 100% 70%, 96% 55%, 91% 90%, 85% 55%, 79% 100%, 72% 60%, 66% 85%, 59% 58%,
-      52% 95%, 46% 60%, 39% 100%, 33% 55%, 26% 80%, 20% 55%, 13% 95%, 7% 60%, 3% 90%, 0 55%
-    );
-    filter: brightness(0.94);
-  }
-
-  .perforation {
-    border-top: 2px dashed var(--ink-soft);
-    opacity: 0.45;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -785,13 +750,6 @@
 
 @keyframes marble-bounce {
   to { transform: translateY(-1.25rem); }
-}
-
-@keyframes marble-land {
-  0% { transform: translateY(-3rem); opacity: 0; animation-timing-function: ease-in; }
-  45% { transform: translateY(0); opacity: 1; animation-timing-function: ease-out; }
-  65% { transform: translateY(-0.5rem); animation-timing-function: ease-in; }
-  100% { transform: translateY(0); }
 }
 
 @layer components {

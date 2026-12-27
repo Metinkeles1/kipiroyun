@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { gamePath } from "@/games";
 import type { GameMeta } from "@/games/types";
 import { useStoredList } from "@/lib/storage";
@@ -10,8 +11,8 @@ import { useToday } from "@/lib/useToday";
 import { formatScore, parseBest } from "@/lib/score";
 import { StarIcon } from "./Stars";
 
-/** `wide`: sayfanın tam genişliğini kullanan liste, büyük ekranda beş sütun olur. */
-export function GameList({ games, wide = false }: { games: GameMeta[]; wide?: boolean }) {
+/** `wide`: sayfanın tam genişliğini kullanan liste, büyük ekranda beş sütun olur. `children`: listenin başındaki özel kart. */
+export function GameList({ games, wide = false, children }: { games: GameMeta[]; wide?: boolean; children?: ReactNode }) {
   const today = useToday();
   const { byGame } = useStars();
   const histories = useStoredList(games.map((game) => `${game.slug}:history`)).map(parseHistory);
@@ -20,6 +21,7 @@ export function GameList({ games, wide = false }: { games: GameMeta[]; wide?: bo
 
   return (
     <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${wide ? "lg:grid-cols-5" : ""}`}>
+      {children}
       {games.map((game, index) => (
         <li key={game.slug}>
           <Link

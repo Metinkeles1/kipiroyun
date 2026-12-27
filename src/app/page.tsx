@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarLeaf } from "@/components/CalendarLeaf";
 import { CategoryNav } from "@/components/CategoryNav";
+import { DailyCard } from "@/components/DailyCard";
 import { Greeting } from "@/components/Greeting";
 import { GameList } from "@/components/GameList";
 import { GuideNav } from "@/components/GuideNav";
@@ -27,27 +27,25 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
 
 export default function Page() {
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-x-8 gap-y-8 px-4 pb-12 pt-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:pt-4">
+    <div className="mx-auto grid w-full max-w-5xl gap-x-8 gap-y-8 px-4 pb-12 pt-2 lg:grid-cols-2">
       <JsonLd data={website} />
       <JsonLd data={{ "@context": "https://schema.org", ...publisher }} />
       <JsonLd data={webPage(site.name, "/", "site")} />
       <JsonLd data={gameItems(games)} />
-      {/* Büyük ekranda takvim, karşılama ve hafta üstte tek banttır; oyunlar altta tam genişliği kullanır. */}
-      <div className="max-lg:order-1 lg:row-span-2">
-        <CalendarLeaf games={games.map((game) => ({ name: game.name, tagline: game.tagline, href: `${gamePath(game)}#gunun` }))} />
-      </div>
-      <Greeting />
-      <section className="max-lg:order-1">
-        <h2 className="mb-3 font-display text-3xl lg:mb-2 lg:text-2xl lg:leading-none">Bu hafta</h2>
-        <WeekStrip slugs={games.map((game) => game.slug)} />
-      </section>
-
-      <section className="lg:col-span-2">
-        <h1 className="mb-3 font-display text-3xl lg:text-4xl">Çocuk Oyunları</h1>
-        <div className="mb-4">
-          <CategoryNav />
+      {/* Sayfa doğrudan oyunlarla açılır; yıldız ve hafta bilgisi listenin altındadır. */}
+      <section className="min-w-0 lg:col-span-2">
+        <h1 className="mb-2 font-display text-3xl leading-none lg:text-4xl lg:leading-none">Çocuk Oyunları</h1>
+        <div className="mb-3">
+          <CategoryNav compact />
         </div>
-        <GameList games={games} wide />
+        <GameList games={games} wide>
+          <DailyCard games={games.map((game) => ({ name: game.name, cover: game.cover, href: `${gamePath(game)}#gunun` }))} />
+        </GameList>
+      </section>
+      <Greeting />
+      <section>
+        <h2 className="mb-2 font-display text-2xl leading-none">Bu hafta</h2>
+        <WeekStrip slugs={games.map((game) => game.slug)} />
       </section>
       <section className="grid max-w-[65ch] gap-3 text-ink-soft">
         <h2 className="font-display text-3xl leading-none text-ink">İndirmeden, üye olmadan oyna</h2>
