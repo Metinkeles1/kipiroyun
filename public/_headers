@@ -1,6 +1,10 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Kapaklar her sayfada yeniden sorulmasın; değişen kapak bir gün içinde yenilenir.
+/kapaklar/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 # Sayfa geçişi verileri arama sonucuna girmesin.
 /*.txt
   X-Robots-Tag: noindex
