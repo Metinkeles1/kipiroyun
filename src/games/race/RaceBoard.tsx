@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Buddy } from "@/components/Buddy";
+import { Choice } from "@/components/Choice";
 import { SoundToggle } from "@/components/SoundToggle";
 import { buddies } from "@/lib/buddies";
 import { playSound } from "@/lib/sound";
@@ -10,12 +11,11 @@ import { GOALS, advance, answer, createRace, type Goal, type Race, type RaceQues
 
 /** Bir oyunun yarışa verdiği her şey: ayar, sorular ve soruların çizimi. */
 export type RaceGame<Level, Q> = {
-  title: string;
-  options: readonly Level[];
-  label: (level: Level) => string;
-  /** Bağlantıda ayarın adı; ?tablo=7 gibi */
-  param: string;
-  parse: (value: string | null) => Level | undefined;
+  initial: Level;
+  /** Ayar düğmeleri */
+  fields: (level: Level, onChange: (level: Level) => void) => ReactNode;
+  /** Bağlantıdaki ayar; ?tablo=7 gibi. Yoksa undefined. */
+  read: (params: URLSearchParams) => Level | undefined;
   write: (level: Level) => string;
   deck: (random: () => number, level: Level) => Q[];
   /** Resimler hazır olmadan geri sayım başlamaz. */
@@ -27,6 +27,17 @@ export type RaceGame<Level, Q> = {
   answer: (question: Q, choice: number) => ReactNode;
   missed: (question: Q) => ReactNode;
 };
+
+/** Tek satırlık düzey seçimi olan yarışların ayarı; bağlantıda ?duzey=kolay diye yazılır. */
+export function levelChoice<Level extends string>(title: string, names: Record<Level, string>): Pick<RaceGame<Level, never>, "initial" | "fields" | "read" | "write"> {
+  const levels = Object.keys(names) as Level[];
+  return {
+    initial: levels[0],
+    fields: (level, onChange) => <Choice title={title} options={levels} value={level} label={(option) => names[option]} onChange={onChange} />,
+    read: (params) => levels.find((level) => level === params.get("duzey")),
+    write: (level) => `duzey=${level}`,
+  };
+}
 
 const TEAMS = [
   { name: "Kırmızı", buddy: buddies[0], color: "bg-[#c22a31]", keys: ["a", "s", "d"] },
@@ -42,7 +53,7 @@ const PAUSE = { right: 450, wrong: 2500 };
 const subscribeNever = () => () => {};
 
 /** İki kişinin veya iki takımın yan yana yarıştığı ekran. Ayarlar sayfada, yarış tam ekrandadır. */
-export function RaceBoard<Level extends string | number | null, Q extends RaceQuestion>({ game }: { game: RaceGame<Level, Q> }) {
+export function RaceBoard<Level, Q extends RaceQuestion>({ game }: { game: RaceGame<Level, Q> }) {
   const search = useSyncExternalStore(subscribeNever, () => window.location.search, () => "");
   const [chosen, setChosen] = useState<Level>();
   const [goal, setGoal] = useState<Goal>(10);
@@ -50,13 +61,12 @@ export function RaceBoard<Level extends string | number | null, Q extends RaceQu
   const [round, setRound] = useState(0);
   const [note, setNote] = useState("");
   const { full, areaRef, enter, exit } = useFullscreen();
-  const asked = game.parse(new URLSearchParams(search).get(game.param));
-  const level = chosen !== undefined ? chosen : asked !== undefined ? asked : game.options[0];
+  const level = chosen ?? game.read(new URLSearchParams(search)) ?? game.initial;
   const teamNames = SIDES.map((side) => names[side].trim() || TEAMS[side].name);
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?${game.param}=${game.write(level)}`);
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?${game.write(level)}`);
       setNote("Kopyalandı");
     } catch {
       setNote("Kopyalanamadı");
@@ -72,16 +82,10 @@ export function RaceBoard<Level extends string | number | null, Q extends RaceQu
           enter();
         }}
       >
-        <Choice
-          title={game.title}
-          options={game.options}
-          value={level}
-          label={game.label}
-          onChange={(value) => {
-            setChosen(value);
-            setNote("");
-          }}
-        />
+        {game.fields(level, (value) => {
+          setChosen(value);
+          setNote("");
+        })}
         <Choice title="Kaç doğru yapan kazanır?" options={GOALS} value={goal} label={String} onChange={setGoal} />
         <div className="grid grid-cols-2 gap-3">
           {SIDES.map((side) => (
@@ -111,23 +115,6 @@ export function RaceBoard<Level extends string | number | null, Q extends RaceQu
         {full && <Stage key={round} game={game} level={level} goal={goal} names={teamNames} replay={() => setRound((value) => value + 1)} close={exit} />}
       </div>
     </>
-  );
-}
-
-type ChoiceProps<T> = { title: string; options: readonly T[]; value: T; label: (value: T) => string; onChange: (value: T) => void };
-
-function Choice<T extends string | number | null>({ title, options, value, label, onChange }: ChoiceProps<T>) {
-  return (
-    <fieldset>
-      <legend className="mb-2 font-bold">{title}</legend>
-      <div className="flex flex-wrap gap-2.5">
-        {options.map((option) => (
-          <button key={option} type="button" className={`tab px-4! ${option === value ? "" : "bg-paper-under"}`} aria-pressed={option === value} onClick={() => onChange(option)}>
-            {label(option)}
-          </button>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

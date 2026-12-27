@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PrintButton } from "@/components/PrintButton";
 import { gamePath } from "@/games";
 import { carpimYolu } from "@/games/carpim-yolu/meta";
-import { multiplyRace } from "@/games/race/info";
+import { mathRace } from "@/games/race/info";
 import { hafizaKartlari } from "@/games/hafiza-kartlari/meta";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbs, webPage } from "@/lib/structured";
@@ -81,7 +81,7 @@ export default function Page() {
         <Link href={gamePath(carpimYolu)} className="button">
           Çarpım oyununu oyna
         </Link>
-        <Link href={multiplyRace.path} className="button-quiet inline-flex items-center">İki kişi yarış</Link>
+        <Link href={mathRace.path} className="button-quiet inline-flex items-center">İki kişi yarış</Link>
         <PrintButton sheet="dolu">Tabloyu yazdır</PrintButton>
         <PrintButton sheet="bos">Boş tabloyu yazdır</PrintButton>
       </div>
@@ -129,7 +129,7 @@ export default function Page() {
         </p>
         <h3>Sınıfta nasıl kullanılır?</h3>
         <p>
-          Akıllı tahtada iki takımla <Link href={multiplyRace.path} className="font-bold text-blue underline">çarpım yarışı</Link> yapabilirsiniz.
+          Akıllı tahtada iki takımla <Link href={mathRace.path} className="font-bold text-blue underline">matematik yarışı</Link> yapabilirsiniz.
           Boş tabloyu yazdırıp dağıtabilir, istediğiniz tablonun oyun bağlantısını gönderebilirsiniz. Eşleme çalışması için{" "}
           <Link href={gamePath(hafizaKartlari)} className="font-bold text-blue underline">Hafıza Kartları</Link>’nın 21–30. bölümleri de uygundur.
         </p>

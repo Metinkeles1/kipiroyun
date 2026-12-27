@@ -67,6 +67,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 21 | Kahraman Boyama | kahraman-boyama | 27 Aralık 2026 |
 | 22 | Gölge Bul | golge-bul | 27 Aralık 2026 |
 | 23 | Mahalle Koşusu | mahalle-kosusu | 27 Aralık 2026 |
+| 24 | Türkiye Haritası | turkiye-haritasi | 28 Aralık 2026 |
 
 ## İlk oyun: Renk Sıralama
 
@@ -80,7 +81,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece ve Mahalle Koşusu'nda bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası ve Mahalle Koşusu'nda bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -94,8 +95,10 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 - Oyunun ana türü `category`, göründüğü diğer kategoriler `tags` alanındadır. Kategori sayfası `gamesIn` ile ikisini de listeler.
 - Yanlış cevap doğrusunu gösterir. Çarpım Yolu'nda bilinmeyen soru birkaç soru sonra yeniden sorulur.
-- Çarpım Yolu `?tablo=7` veya `?tablo=karisik` bağlantısıyla açılır; öğretmen ve veli bunu gönderir.
-- İki kişilik yarışlar (`/iki-kisilik-carpim-oyunu`, `/iki-kisilik-bayrak-oyunu`, `/iki-kisilik-golge-oyunu`) aynı ekranda iki kişi veya akıllı tahtada iki takım içindir. Ortak kurallar, ekran ve liste `src/games/race/` (`rules.ts`, `RaceBoard.tsx`, `info.ts`), sayfa düzeni `RacePage.tsx`, kartlar `RaceCard.tsx`, görseller `build-race-cover.mts`, test `test-duel.mts`. Oyun yalnızca sorularını (`race.ts`) ve çizimini (`*Race.tsx`) verir. Eski tahtalarda hafif kalsın diye Phaser değil, normal sayfa ögeleri kullanır. Takım adı ve sonuç kaydedilmez.
+- Çarpım Yolu ve Matematik Yarışı aynı düzeyi (`Level`: işlemler, tablo, en büyük sayı) kullanır. Bağlantı `writeLevel` ile yazılır: `?islem=toplama,carpma&sayi=100&tablo=7`. Eski `?tablo=7` bağlantıları çarpma olarak açılmaya devam eder.
+- Can ve soru akışı ortak olan bilgi oyunları (Bayrak Bilmece, Türkiye Haritası) `src/games/quiz.ts` içindeki `QuizSession` sınıfını kullanır.
+- Türkiye Haritası: il bilgileri `provinces.ts`, sınırlar `shapes.ts` içindedir. `shapes.ts` elle değiştirilmez, `build-turkey-map.mts` üretir. Kapak `build-map-cover.mts`, test `test-map.mts`. `/turkiye-haritasi` yazdırılabilir ders sayfasıdır.
+- İki kişilik yarışlar (`/iki-kisilik-carpim-oyunu`, `/iki-kisilik-bayrak-oyunu`, `/iki-kisilik-golge-oyunu`, `/iki-kisilik-harita-oyunu`) aynı ekranda iki kişi veya akıllı tahtada iki takım içindir. Ortak kurallar, ekran ve liste `src/games/race/` (`rules.ts`, `RaceBoard.tsx`, `info.ts`), sayfa düzeni `RacePage.tsx`, kartlar `RaceCard.tsx`, görseller `build-race-cover.mts`, test `test-duel.mts`. Oyun yalnızca sorularını (`race.ts`) ve çizimini (`*Race.tsx`) verir. Eski tahtalarda hafif kalsın diye Phaser değil, normal sayfa ögeleri kullanır. Takım adı ve sonuç kaydedilmez.
 - Boyama resimleri `pictures.ts` içinde SVG yoludur. Yeni resim eklenince bölüm sayısı `meta.ts` içinde de artırılır.
 - Kediyi Yakala'da yalnızca `solve` ile yakalanabilen bahçe yayınlanır.
 
@@ -117,7 +120,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 ## Hazır (açık kaynak) içerik
 
 - Yalnızca lisansı açık (MIT, CC0 vb.), izleme kodu olmayan ve ticari oyun kopyası olmayan içerik alınır. Görsel, ses ve yazı tipinin lisansı ayrıca bakılır.
-- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons ve phaser-catch-the-cat.
+- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat ve Natural Earth (il sınırları, kamu malı).
 
 ## Çöp Adam Krallığı
 
@@ -144,7 +147,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - `sitemap.ts`, `robots.ts` ve `VideoGame` yapılandırılmış verisi eklenir.
 - Yapılandırılmış veri `src/lib/structured.ts` içindedir. Kategori metni ve arama başlığı `src/games/index.ts` içindedir.
 - Arama sonucundaki yazısız kare görseller `public/arama/`, kategori paylaşım görselleri `public/paylasim/kategori-*.png` içindedir. Yeni oyun, kapak veya kategori eklenince `node scripts/build-search-images.mts` çalıştırılır.
-- Öğretmen ve öğrencinin aradığı ders sayfaları (iki kişilik yarışlar, `/carpim-tablosu`, `/ulke-bayraklari`, `/sinif/<n>-sinif`, `/ogretmenler`) `src/lib/guides.ts` listesindedir; sınıf önerileri `src/lib/grades.ts` içindedir. Yeni ders sayfası kendi başına işe yaramalıdır, yalnızca arama kelimesi için sayfa açılmaz.
+- Öğretmen ve öğrencinin aradığı ders sayfaları (iki kişilik yarışlar, `/carpim-tablosu`, `/ulke-bayraklari`, `/turkiye-haritasi`, `/sinif/<n>-sinif`, `/ogretmenler`) `src/lib/guides.ts` listesindedir; sınıf önerileri `src/lib/grades.ts` içindedir. Yeni ders sayfası kendi başına işe yaramalıdır, yalnızca arama kelimesi için sayfa açılmaz.
 - `/veliler` gizlilik sayfasıdır. Analiz, reklam veya başka bir dış hizmet eklenince aynı işte güncellenir.
 - Yeni sayfa yayınlanınca `npm run indexnow` Bing ve Yandex'e haber verir. Google için Search Console kullanılır.
 - Nasıl oynanır, ipuçları ve sık sorulanlar canvas dışında, normal HTML metni olarak yazılır.

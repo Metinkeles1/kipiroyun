@@ -1,18 +1,11 @@
 "use client";
 
 import { HeroIcon } from "@/components/HeroIcon";
-import { RaceBoard, type RaceGame } from "../race/RaceBoard";
-import { SHADOW_LEVELS, shadowDeck, type ShadowLevel, type ShadowQuestion } from "./race";
-
-const names: Record<ShadowLevel, string> = { duz: "Düz", donuk: "Dönük" };
+import { RaceBoard, levelChoice, type RaceGame } from "../race/RaceBoard";
+import { shadowDeck, type ShadowLevel, type ShadowQuestion } from "./race";
 
 const game: RaceGame<ShadowLevel, ShadowQuestion> = {
-  title: "Gölgeler nasıl dursun?",
-  options: SHADOW_LEVELS,
-  label: (level) => names[level],
-  param: "duzey",
-  parse: (value) => SHADOW_LEVELS.find((level) => level === value),
-  write: (level) => level,
+  ...levelChoice<ShadowLevel>("Gölgeler nasıl dursun?", { duz: "Düz", donuk: "Dönük" }),
   deck: shadowDeck,
   layout: () => "picture",
   // Cevaptan sonra gölge aydınlanır ve sahibi görünür. Çapraz duran gölge kutuya sığsın diye küçülür.

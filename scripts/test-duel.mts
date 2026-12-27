@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { FLAG_LEVELS, flagDeck, flagPool } from "../src/games/bayrak-bilmece/race.ts";
-import { multiplyDeck } from "../src/games/carpim-yolu/race.ts";
-import { TABLES } from "../src/games/carpim-yolu/rules.ts";
+import { mathDeck } from "../src/games/carpim-yolu/race.ts";
+import { LIMITS, OPS, TABLES, multiplyLevel, solve } from "../src/games/carpim-yolu/rules.ts";
 import { SHADOW_LEVELS, shadowDeck } from "../src/games/golge-bul/race.ts";
 import { heroes } from "../src/games/heroes.ts";
 import { DECK_SIZE, GOALS, RETRY_AFTER, advance, answer, createRace, type Race, type RaceQuestion, type Side } from "../src/games/race/rules.ts";
+import { MAP_LEVELS, mapDeck, mapPool } from "../src/games/turkiye-haritasi/race.ts";
 import { createRandom } from "../src/lib/random.ts";
 
 type Any = Race<RaceQuestion>;
@@ -66,7 +67,7 @@ function checkRetry(deck: RaceQuestion[], topics: number) {
 
 for (let seed = 0; seed < 40; seed++) {
   for (const table of [null, ...TABLES]) {
-    const deck = multiplyDeck(createRandom(seed), table);
+    const deck = mathDeck(createRandom(seed), multiplyLevel(table));
     for (const { a, b, answers, correct } of deck) {
       assert.equal(answers[correct], a * b);
       if (table !== null) assert.equal(a, table);
@@ -74,6 +75,14 @@ for (let seed = 0; seed < 40; seed++) {
     const topics = table === null ? 81 : 10;
     check(deck, topics);
     checkRetry(deck, topics);
+  }
+  for (const limit of LIMITS) {
+    const ops = OPS.filter((_, i) => (seed % 15) + 1 & (1 << i));
+    const deck = mathDeck(createRandom(seed), { ops, table: seed % 2 ? 7 : null, limit });
+    for (const question of deck) assert.equal(question.answers[question.correct], solve(question));
+    assert.deepEqual(new Set(deck.slice(0, ops.length).map(({ op }) => op)), new Set(ops), "her işlem sırayla gelir");
+    check(deck, 10);
+    checkRetry(deck, 200);
   }
   for (const level of FLAG_LEVELS) {
     const deck = flagDeck(createRandom(seed), level);
@@ -85,6 +94,16 @@ for (let seed = 0; seed < 40; seed++) {
     check(deck, pool.length);
     checkRetry(deck, pool.length);
   }
+  for (const level of MAP_LEVELS) {
+    const deck = mapDeck(createRandom(seed), level);
+    const topics = level === "bolge" ? 7 : mapPool(level).length;
+    for (const { target, kind, answers, correct } of deck) {
+      assert.equal(answers[correct], target);
+      assert.equal(kind === "region", level === "bolge");
+    }
+    check(deck, topics);
+    checkRetry(deck, topics);
+  }
   for (const level of SHADOW_LEVELS) {
     const deck = shadowDeck(createRandom(seed), level);
     for (const { hero, turn, answers, correct } of deck) {
@@ -95,4 +114,4 @@ for (let seed = 0; seed < 40; seed++) {
     checkRetry(deck, heroes.length);
   }
 }
-console.log("İki kişilik yarış: çarpım, bayrak ve gölge soruları denendi.");
+console.log("İki kişilik yarış: matematik, harita, bayrak ve gölge soruları denendi.");

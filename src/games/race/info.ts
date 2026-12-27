@@ -3,7 +3,7 @@ import type { CategorySlug } from "../types";
 /** İki kişilik yarışların adı ve adresi. Oyun listesinde değildirler; kendi kartları ve sayfaları vardır. */
 export type RaceInfo = {
   /** Aynı soruları soran tek kişilik oyun */
-  game: "carpim-yolu" | "bayrak-bilmece" | "golge-bul";
+  game: "carpim-yolu" | "bayrak-bilmece" | "golge-bul" | "turkiye-haritasi";
   path: string;
   name: string;
   tagline: string;
@@ -25,13 +25,13 @@ const race = (image: string, info: Omit<RaceInfo, "image" | "cover" | "shareImag
   shareImage: `/paylasim/${image}.png`,
 });
 
-export const multiplyRace = race("carpim-yarisi", {
+export const mathRace = race("carpim-yarisi", {
   game: "carpim-yolu",
   path: "/iki-kisilik-carpim-oyunu",
-  name: "Çarpım Yarışı",
-  tagline: "Çarpım tablosunda kim daha hızlı?",
-  short: "Çarpım",
-  guide: "İki kişilik çarpım oyunu",
+  name: "Matematik Yarışı",
+  tagline: "Toplama, çıkarma, çarpma, bölme: işlemi sen seç!",
+  short: "İşlem",
+  guide: "İki kişilik matematik oyunu",
   categories: ["egitici", "matematik", "iki-kisilik"],
 });
 
@@ -55,4 +55,14 @@ export const shadowRace = race("golge-yarisi", {
   categories: ["okul-oncesi", "zeka", "iki-kisilik"],
 });
 
-export const races = [multiplyRace, flagRace, shadowRace];
+export const mapRace = race("harita-yarisi", {
+  game: "turkiye-haritasi",
+  path: "/iki-kisilik-harita-oyunu",
+  name: "Harita Yarışı",
+  tagline: "81 ili haritada önce kim bulacak?",
+  short: "Harita",
+  guide: "İki kişilik harita oyunu",
+  categories: ["egitici", "zeka", "iki-kisilik"],
+});
+
+export const races = [mathRace, mapRace, flagRace, shadowRace];

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { multiplyRace, races, type RaceInfo } from "@/games/race/info";
+import { mathRace, races, type RaceInfo } from "@/games/race/info";
 
 const card = "flex h-full overflow-hidden rounded-3xl bg-paper shadow-leaf";
 
@@ -34,14 +34,14 @@ export function RacesCard() {
   return (
     <li className="col-span-2">
       <section className={card}>
-        <Cover src={multiplyRace.cover} />
+        <Cover src={mathRace.cover} />
         <div className="flex min-w-0 grow flex-col justify-center p-3">
           <Note />
           <h2 className="mt-1 font-display text-3xl leading-none">Yarış Zamanı</h2>
-          <ul className="mt-2 grid gap-3">
+          <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-3">
             {races.map(({ path, short, name }) => (
               <li key={path}>
-                <Link href={path} aria-label={name} className="button min-h-11! w-full px-3!">{short}</Link>
+                <Link href={path} aria-label={name} className="button min-h-11! w-full px-1!">{short}</Link>
               </li>
             ))}
           </ul>

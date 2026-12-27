@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRandom } from "../src/lib/random.ts";
-import { HEARTS, TABLES, createQuestion, parseTable, secondsFor } from "../src/games/carpim-yolu/rules.ts";
+import { HEARTS, LIMITS, OPS, TABLES, createQuestion, multiplyLevel, parseLevel, secondsFor, solve, sumText, toggleOp, writeLevel, type Level } from "../src/games/carpim-yolu/rules.ts";
 import { Session } from "../src/games/carpim-yolu/session.ts";
 
 const DAY = "2026-12-28";
@@ -8,7 +8,7 @@ const random = createRandom(1);
 for (const table of [null, ...TABLES]) {
   let last = null;
   for (let i = 0; i < 2000; i++) {
-    const question = createQuestion(random, table, i % 80, last);
+    const question = createQuestion(random, multiplyLevel(table), i % 80, last);
     const { a, b, answers, correct } = question;
     assert.equal(answers.length, 3);
     assert.equal(new Set(answers).size, 3, `${a}×${b}: cevaplar farklı olmalı ${answers}`);
@@ -20,7 +20,37 @@ for (const table of [null, ...TABLES]) {
     last = question;
   }
 }
-assert.deepEqual([parseTable("7"), parseTable("karisik"), parseTable("11"), parseTable(null)], [7, null, undefined, undefined]);
+
+// Her işlem birleşimi ve sayı sınırı
+for (let mask = 1; mask < 16; mask++) {
+  const ops = OPS.filter((_, i) => mask & (1 << i));
+  for (const limit of LIMITS) {
+    const level: Level = { ops, table: mask % 2 === 0 ? 7 : null, limit };
+    const seen = new Set<string>();
+    let last = null;
+    for (let i = 0; i < 400; i++) {
+      const question = createQuestion(random, level, i % 80, last);
+      const { a, b, op, answers, correct } = question;
+      seen.add(op);
+      assert.equal(answers[correct], solve(question));
+      assert.equal(new Set(answers).size, 3, `${sumText(question)}: ${answers}`);
+      assert.ok([a, b, ...answers].every((value) => Number.isInteger(value) && value > 0), sumText(question));
+      if (op === "toplama") assert.ok(a + b <= limit);
+      if (op === "cikarma") assert.ok(a <= limit && a > b);
+      if (op === "bolme" && level.table) assert.equal(b, 7);
+      if (last) assert.notEqual(sumText(question), sumText(last));
+      last = question;
+    }
+    assert.equal(seen.size, ops.length, "seçilen bütün işlemler sorulur");
+    const back = parseLevel(new URLSearchParams(writeLevel(level)))!;
+    assert.deepEqual(back.ops, ops, "bağlantı aynı işlemleri açar");
+    if (ops.includes("toplama") || ops.includes("cikarma")) assert.equal(back.limit, limit);
+    if (ops.includes("carpma") || ops.includes("bolme")) assert.equal(back.table, level.table);
+  }
+}
+const read = (text: string) => parseLevel(new URLSearchParams(text));
+assert.deepEqual([read("tablo=7"), read("tablo=karisik"), read("tablo=11"), read("islem=yok"), read("")], [multiplyLevel(7), multiplyLevel(null), undefined, undefined, undefined]);
+assert.deepEqual([toggleOp(["carpma"], "carpma"), toggleOp(["carpma"], "bolme"), toggleOp(["carpma", "bolme"], "carpma")], [["carpma"], ["carpma", "bolme"], ["bolme"]]);
 assert.ok(secondsFor(0) > secondsFor(30) && secondsFor(1000) >= 3, "hesap yapacak süre kalır");
 
 /** Soruların verilen payını bilen oyuncu */
@@ -33,7 +63,7 @@ function play(seed: number, skill: number, limit = 200) {
     session.steer(luck() < skill ? session.question.correct : (session.question.correct + 1) % 3);
   };
   session.subscribe((event) => event.type === "question" && decide());
-  session.choose(null);
+  session.choose(multiplyLevel(null));
   decide();
   while (session.status.phase === "playing" && asked < limit) session.update(1 / 20);
   return { session, asked };
@@ -50,7 +80,7 @@ assert.ok(scores[0] < scores[1] && scores[1] < scores[2], `bilen çok puan alır
 
 // Bilinmeyen soru yeniden sorulur, on doğruda can gelir.
 const session = new Session(DAY, 5);
-session.choose(7);
+session.choose(multiplyLevel(7));
 const first = session.question;
 session.steer((first.correct + 1) % 3);
 const seen: string[] = [];

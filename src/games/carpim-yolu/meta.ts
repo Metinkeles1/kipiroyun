@@ -6,7 +6,7 @@ export const carpimYolu = {
   title: "Çarpım Tablosu Oyunu: Çarpım Yolu",
   tagline: "Doğru cevabın kapısından geç, arabanı hızlandır.",
   description:
-    "Çarpım tablosunu arabayla öğren: 2’lerden 10’lara tablonu seç, doğru cevabın kapısından geç. 2, 3 ve 4. sınıf için. Üyelik yok, ücretsiz.",
+    "Çarpım tablosunu arabayla öğren: tablonu seç, doğru cevabın kapısından geç. Toplama, çıkarma ve bölme de var. İlkokul için ücretsiz.",
   category: "egitici",
   tags: ["matematik"],
   aim: "Doğru cevabın kapısından geç!",

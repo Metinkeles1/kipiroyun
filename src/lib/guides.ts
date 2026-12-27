@@ -5,6 +5,7 @@ import { gradePath, grades } from "./grades";
 export const guides: { path: string; name: string; image: string }[] = [
   ...races.map(({ path, guide, image }) => ({ path, name: guide, image })),
   { path: "/carpim-tablosu", name: "Çarpım tablosu", image: "carpim-yolu" },
+  { path: "/turkiye-haritasi", name: "Türkiye haritası", image: "turkiye-haritasi" },
   { path: "/ulke-bayraklari", name: "Ülke bayrakları", image: "bayrak-bilmece" },
   ...grades.map((grade) => ({ path: gradePath(grade), name: `${grade.name} oyunları`, image: grade.image })),
   { path: "/ogretmenler", name: "Öğretmenler için", image: "egitici" },

@@ -1,21 +1,15 @@
 "use client";
 
-import { RaceBoard, type RaceGame } from "../race/RaceBoard";
+import { RaceBoard, levelChoice, type RaceGame } from "../race/RaceBoard";
 import type { Country } from "./countries";
-import { FLAG_LEVELS, flagDeck, flagPool, type FlagLevel, type FlagQuestion } from "./race";
+import { flagDeck, flagPool, type FlagLevel, type FlagQuestion } from "./race";
 
-const names: Record<FlagLevel, string> = { kolay: "Kolay", orta: "Orta", zor: "Zor" };
 const source = ({ code }: Country) => `/bayraklar/${code}.svg`;
 /** Yüklenen bayraklar bellekte tutulur; yarış sırasında yeniden istenmez. */
 const loaded = new Map<string, HTMLImageElement>();
 
 const game: RaceGame<FlagLevel, FlagQuestion> = {
-  title: "Hangi düzey?",
-  options: FLAG_LEVELS,
-  label: (level) => names[level],
-  param: "duzey",
-  parse: (value) => FLAG_LEVELS.find((level) => level === value),
-  write: (level) => level,
+  ...levelChoice<FlagLevel>("Hangi düzey?", { kolay: "Kolay", orta: "Orta", zor: "Zor" }),
   deck: flagDeck,
   prepare: (level) =>
     Promise.allSettled(

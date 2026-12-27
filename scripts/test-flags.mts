@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { createRandom } from "../src/lib/random.ts";
 import { countries } from "../src/games/bayrak-bilmece/countries.ts";
-import { HEARTS, createQuestion, tierFor } from "../src/games/bayrak-bilmece/rules.ts";
+import { createQuestion, tierFor } from "../src/games/bayrak-bilmece/rules.ts";
 import { Session } from "../src/games/bayrak-bilmece/session.ts";
+import { HEARTS } from "../src/games/quiz.ts";
 
 for (const key of ["code", "name", "capital"] as const) {
   assert.equal(new Set(countries.map((country) => country[key])).size, countries.length - 0, `${key} yinelenmez`);

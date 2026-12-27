@@ -1,6 +1,5 @@
 import { countries, type Country } from "./countries.ts";
 
-export const HEARTS = 3;
 export const OPTIONS = 4;
 /** name: bayrak görünür, adı seçilir. flag: ad görünür, bayrağı seçilir. */
 export type Question = { kind: "name" | "flag"; options: Country[]; correct: number };

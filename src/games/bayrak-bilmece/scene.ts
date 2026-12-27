@@ -4,8 +4,8 @@ import { playSound, vibrate } from "@/lib/sound";
 import { box } from "../draw";
 import { BoardScene, startGame } from "../kit";
 import { paletteColors } from "../palette";
-import { HEARTS } from "./rules";
-import type { Session, SessionEvent } from "./session";
+import { HEARTS, type QuizEvent } from "../quiz";
+import type { Session } from "./session";
 
 const INK = "#23285c";
 const RIGHT = "#2fa84f";
@@ -130,7 +130,7 @@ class FlagScene extends BoardScene {
     return this.add.image(x, y, key);
   }
 
-  private handleSession = (event: SessionEvent) => {
+  private handleSession = (event: QuizEvent) => {
     this.rebuild();
     if (event.type !== "answer") return;
     this.answeredAt = performance.now();

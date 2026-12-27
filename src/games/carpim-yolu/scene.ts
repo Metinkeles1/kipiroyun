@@ -6,7 +6,7 @@ import { readVehicle } from "@/lib/useStars";
 import { box, circle } from "../draw";
 import { BoardScene, drawShapes, startGame, toNumber } from "../kit";
 import { paletteColors } from "../palette";
-import { HEARTS, LANES } from "./rules";
+import { HEARTS, LANES, solve, sumText } from "./rules";
 import type { Session, SessionEvent } from "./session";
 
 const INK = "#23285c";
@@ -113,7 +113,7 @@ class RoadScene extends BoardScene {
       back.setFillStyle(toNumber(color));
       text.setText(String(question.answers[i])).setColor(color === "#ffffff" ? INK : "#ffffff");
     });
-    this.sum.setText(`${question.a} × ${question.b} = ${answered ? question.a * question.b : "?"}`);
+    this.sum.setText(`${sumText(question)} = ${answered ? solve(question) : "?"}`);
     this.scoreText.setText(formatScore(score));
   }
 

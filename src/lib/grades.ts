@@ -11,6 +11,7 @@ import { otoparktanCik } from "@/games/otoparktan-cik/meta";
 import { renkSiralama } from "@/games/renk-siralama/meta";
 import { sayiBirlestirme } from "@/games/sayi-birlestirme/meta";
 import { tirtilKacisi } from "@/games/tirtil-kacisi/meta";
+import { turkiyeHaritasi } from "@/games/turkiye-haritasi/meta";
 import type { GameMeta } from "@/games/types";
 
 export type Grade = {
@@ -29,11 +30,12 @@ export const grades: Grade[] = [
   {
     slug: "1-sinif",
     name: "1. Sınıf",
-    description: "1. sınıf öğrencileri için ücretsiz oyunlar: büyük ve küçük harf eşleme, boyama, dikkat ve sıralama. İndirmeden, üye olmadan.",
+    description: "1. sınıf öğrencileri için ücretsiz oyunlar: 20’ye kadar toplama çıkarma, harf eşleme, boyama ve sıralama. İndirmeden, üye olmadan.",
     intro:
       "1. sınıfta çocuk harfleri yeni tanır, uzun yazıları okumakta zorlanır. Bu yüzden kuralı bir bakışta anlaşılan, süre baskısı olmayan oyunları seçtik.",
     picks: [
       [hafizaKartlari, "11–20. bölümlerde büyük harfi küçük harfiyle eşler: A ile a, Ğ ile ğ, I ile ı, İ ile i. İlk 10 bölüm yalnızca resimlidir."],
+      [carpimYolu, "+ ve − düğmesini açıp 10’a veya 20’ye kadar toplama ve çıkarma çalışır."],
       [boyama, "Renk seçip resme dokunur. Kaybetmek yoktur, bitince resmini kaydedebilir."],
       [renkSiralama, "Aynı renkleri bir araya toplar; hamle yapmadan önce düşünmeye alışır. Hamlesini geri alabilir."],
       [tirtilKacisi, "Hangi tırtılın önü açık? Bakıp sırayı bulur, tek dokunuşla oynar."],
@@ -75,12 +77,13 @@ export const grades: Grade[] = [
   {
     slug: "4-sinif",
     name: "4. Sınıf",
-    description: "4. sınıf öğrencileri için ücretsiz oyunlar: karışık çarpım tablosu, Türkçe kelime, başkentler, mangala ve dokuz taş. Üyelik yok.",
+    description: "4. sınıf öğrencileri için ücretsiz oyunlar: karışık çarpım tablosu, Türkiye haritası, kelime, başkentler ve mangala. Üyelik yok.",
     intro:
       "4. sınıfta çarpım tablosu uzun çarpma ve bölmede her an gerekir. Burada amaç yeni bir tablo öğrenmek değil, hepsini hızlı ve karışık hatırlamaktır.",
     picks: [
       [carpimYolu, "Karışık seçeneğiyle bütün tablolar arka arkaya gelir."],
       [gununKelimesi, "Beş harfli Türkçe kelimeyi ipuçlarından bulur. Sınıfta herkes aynı gün aynı kelimeyi arar."],
+      [turkiyeHaritasi, "81 ili ve 7 bölgeyi haritada bulur, ilin nesiyle tanındığını öğrenir."],
       [bayrakBilmece, "53 ülkenin bayrağını ayırt eder, başkentlerini görür."],
       [dokuzTas, "Hem kendi üçlüsünü kurar hem rakibininkini engeller. Aynı telefonda iki kişi oynanır."],
       [mangala, "Her hamlede sayar ve karşılaştırır; bilgisayara karşı da oynayabilir."],
