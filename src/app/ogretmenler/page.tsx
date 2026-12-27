@@ -42,6 +42,10 @@ export default function Page() {
         {site.name}’daki oyunlar tarayıcıda açılır. Öğrenciler üye olmaz, uygulama indirmez, bilgi vermez.
       </p>
 
+      <h2>Akıllı tahtada sınıf yarışı</h2>
+      <p className="mb-3">Tahta ikiye bölünür, iki takım aynı anda çarpım sorusu çözer. Yarış bitince yanlış yapılan sorular listelenir.</p>
+      <Link href="/sinif-yarisi" className="button">Sınıf yarışını aç</Link>
+
       <h2>Öğrenciye istediğin çarpım tablosunu gönder</h2>
       <p className="mb-3">Bir tabloya basılı tutup bağlantısını kopyalayın ve sınıf grubuna gönderin. Açan öğrenci doğrudan o tabloyla başlar.</p>
       <ul className="flex! list-none! flex-wrap gap-2.5! p-0!">

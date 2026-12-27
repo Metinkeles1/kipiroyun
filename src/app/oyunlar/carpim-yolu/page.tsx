@@ -28,6 +28,10 @@ export default function Page() {
           "Tabloyu seçip oyunu başlat, sonra “Tabloyu gönder” düğmesine bas. Bağlantıyı açan çocuk doğrudan o tabloyla başlar.",
         ],
         [
+          "Sınıfta iki takım oynayabilir mi?",
+          <Link key="yaris" href="/sinif-yarisi" className="font-bold text-blue underline">Evet, akıllı tahta için sınıf yarışını aç</Link>,
+        ],
+        [
           "Tablonun tamamı nerede?",
           <Link key="tablo" href="/carpim-tablosu" className="font-bold text-blue underline">Çarpım tablosunu gör, ipuçlarını oku ve yazdır</Link>,
         ],

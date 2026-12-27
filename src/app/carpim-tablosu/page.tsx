@@ -127,6 +127,7 @@ export default function Page() {
         </p>
         <h3>Sınıfta nasıl kullanılır?</h3>
         <p>
+          Akıllı tahtada iki takımla <Link href="/sinif-yarisi" className="font-bold text-blue underline">sınıf yarışı</Link> yapabilirsiniz.
           Boş tabloyu yazdırıp dağıtabilir, istediğiniz tablonun oyun bağlantısını gönderebilirsiniz. Eşleme çalışması için{" "}
           <Link href={gamePath(hafizaKartlari)} className="font-bold text-blue underline">Hafıza Kartları</Link>’nın 21–30. bölümleri de uygundur.
         </p>

@@ -1042,6 +1042,62 @@ html:has(.play-area[data-full]) body {
   white-space: nowrap;
 }
 
+/* Sınıf yarışı: sayılar tahtanın arkasından okunacak kadar büyüktür. */
+.class-race {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.race-finish {
+  background: repeating-conic-gradient(#23285c 0 25%, #ffffff 0 50%) 0 0 / 0.75rem 0.75rem;
+}
+
+.race-answer {
+  min-width: 0;
+  min-height: min(26vh, 14rem);
+  border-radius: 1.25rem;
+  background: #ffffff;
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.3);
+  color: #23285c;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: min(7vw, 14vh);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (orientation: portrait) {
+  .race-answer {
+    min-height: min(13vh, 9rem);
+    font-size: min(12vw, 9vh);
+  }
+}
+
+.race-answer[data-state] {
+  cursor: default;
+}
+
+.race-answer[data-state="right"] {
+  background: #7fe08d;
+}
+
+.race-answer[data-state="wrong"] {
+  background: #ffc21a;
+  text-decoration: line-through;
+}
+
+.race-answer[data-state="rest"] {
+  opacity: 0.45;
+}
+
 /* Garaj ve ordu geliştirmeleri tahtanın altında kalır; aşağı kaydırınca görünür. */
 .play-area[data-full] .game-board {
   --around: 7.5rem;
