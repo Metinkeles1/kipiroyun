@@ -3,6 +3,7 @@ import { CategoryNav } from "@/components/CategoryNav";
 import { GameList } from "@/components/GameList";
 import { GuideNav } from "@/components/GuideNav";
 import { JsonLd } from "@/components/JsonLd";
+import { RaceCard } from "@/components/RaceCard";
 import { categories, categoryPath, categorySlugs, gamesIn } from "@/games";
 import type { CategorySlug } from "@/games/types";
 import { pageMetadata } from "@/lib/metadata";
@@ -33,7 +34,7 @@ export default async function Page({ params }: Props) {
       <JsonLd data={gameItems(gamesIn(slug))} />
       <h1 className="font-display text-4xl">{title}</h1>
       <p className="mb-6 mt-1 text-ink-soft">{description}</p>
-      <GameList games={gamesIn(slug)} />
+      <GameList games={gamesIn(slug)}>{(slug === "egitici" || slug === "matematik" || slug === "iki-kisilik") && <RaceCard />}</GameList>
       <p className="mt-8 max-w-[65ch]">{about}</p>
       {(slug === "egitici" || slug === "matematik" || slug === "okul-oncesi") && (
         <section className="mt-8">

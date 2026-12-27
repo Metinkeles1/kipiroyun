@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GamePage, gameMetadata } from "@/components/GamePage";
 import { carpimYolu as game } from "@/games/carpim-yolu/meta";
+import { raceInfo } from "@/games/carpim-yolu/race-info";
 
 export const metadata = gameMetadata(game);
 
@@ -28,8 +29,8 @@ export default function Page() {
           "Tabloyu seçip oyunu başlat, sonra “Tabloyu gönder” düğmesine bas. Bağlantıyı açan çocuk doğrudan o tabloyla başlar.",
         ],
         [
-          "Sınıfta iki takım oynayabilir mi?",
-          <Link key="yaris" href="/sinif-yarisi" className="font-bold text-blue underline">Evet, akıllı tahta için sınıf yarışını aç</Link>,
+          "İki kişi oynayabilir mi?",
+          <Link key="yaris" href={raceInfo.path} className="font-bold text-blue underline">Evet, iki kişilik Çarpım Yarışı’nı aç</Link>,
         ],
         [
           "Tablonun tamamı nerede?",

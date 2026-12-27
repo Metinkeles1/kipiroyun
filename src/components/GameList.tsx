@@ -20,7 +20,7 @@ export function GameList({ games, wide = false, children }: { games: GameMeta[];
   const records = useStoredList(games.map((game) => `${game.slug}:best`)).map(parseBest);
 
   return (
-    <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${wide ? "lg:grid-cols-5" : ""}`}>
+    <ul className={`grid grid-flow-row-dense grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${wide ? "lg:grid-cols-5" : ""}`}>
       {children}
       {games.map((game, index) => (
         <li key={game.slug}>

@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Garage } from "@/components/Garage";
 import { Playing, SessionBoard } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
+import { raceInfo } from "./race-info";
 import { TABLES, parseTable, type Table } from "./rules";
 import { Session } from "./session";
 
@@ -106,6 +108,9 @@ function TablePicker({ session }: { session: Session }) {
       <button type="button" className="button w-full shrink-0" onClick={() => session.choose(null)}>
         Karışık
       </button>
+      <Link href={raceInfo.path} className="button-quiet flex w-full shrink-0 items-center justify-center">
+        İki kişi yarış
+      </Link>
     </section>
   );
 }

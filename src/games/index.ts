@@ -82,15 +82,15 @@ export const categories: Record<
     pageTitle: "Matematik Oyunları: Çarpım Tablosu ve Sayılar",
     description: "İlkokul çocukları için ücretsiz matematik oyunları: çarpım tablosu, işlem ve sonuç eşleme, sayı birleştirme, mangala.",
     about:
-      "Çarpım Yolu’nda 2’lerden 10’lara kadar istediğin tabloyu seçersin; bilemediğin soru birkaç soru sonra yeniden gelir. Hafıza Kartları’nın son 10 bölümünde işlemi sonucuyla eşlersin. Sayı Birleştirme’de sayılar ikiye katlanarak büyür, Mangala’da taşları sayıp hamleni önceden hesaplarsın. Öğretmenler Çarpım Yolu’nun bağlantısını seçtikleri tabloyla sınıfa gönderebilir.",
+      "Çarpım Yolu’nda 2’lerden 10’lara kadar istediğin tabloyu seçersin; bilemediğin soru birkaç soru sonra yeniden gelir. Hafıza Kartları’nın son 10 bölümünde işlemi sonucuyla eşlersin. Sayı Birleştirme’de sayılar ikiye katlanarak büyür, Mangala’da taşları sayıp hamleni önceden hesaplarsın. Öğretmenler Çarpım Yolu’nun bağlantısını seçtikleri tabloyla sınıfa gönderebilir, Çarpım Yarışı’nı akıllı tahtada iki takımla açabilir.",
   },
   "iki-kisilik": {
     name: "İki Kişilik",
     title: "İki Kişilik Oyunlar",
     pageTitle: "İki Kişilik Oyunlar: Aynı Telefonda Oyna",
-    description: "Aynı telefonda sırayla oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş ve Hafıza Kartları.",
+    description: "Aynı ekranda oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş, Hafıza Kartları ve Çarpım Yarışı.",
     about:
-      "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
+      "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. Çarpım Yarışı’nda sıra beklenmez, ikiniz aynı anda oynarsınız. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
   },
   zeka: {
     name: "Zekâ",
