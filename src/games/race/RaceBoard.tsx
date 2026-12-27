@@ -7,6 +7,7 @@ import { SoundToggle } from "@/components/SoundToggle";
 import { buddies, findBuddy } from "@/lib/buddies";
 import { playSound } from "@/lib/sound";
 import { useFullscreen } from "@/lib/useFullscreen";
+import { paletteColors } from "../palette";
 import { GOALS, TEAM_COUNTS, advance, answer, createRace, type Goal, type Race, type RaceQuestion, type Side, type Team, type TeamCount } from "./rules";
 
 /** Bir oyunun yarışa verdiği her şey: ayar, sorular ve soruların çizimi. */
@@ -202,7 +203,7 @@ function Stage<Level, Q extends RaceQuestion>({ game, level, goal, names, replay
       <div className="flex items-center gap-3">
         <div className="race-tracks grid grow gap-x-4 gap-y-1.5">
           {names.map((name, side) => (
-            <Track key={side} side={side} name={name} score={race.teams[side].score} goal={goal} />
+            <Track key={side} side={side} name={name} score={race.teams[side].score} streak={race.teams[side].streak} goal={goal} />
           ))}
         </div>
         <SoundToggle />
@@ -230,19 +231,22 @@ function Stage<Level, Q extends RaceQuestion>({ game, level, goal, names, replay
         )}
       </div>
 
+      {winner !== null && <Confetti />}
       {showResult && winner !== null && <Result game={game} race={race} names={names} winner={winner} replay={replay} close={close} />}
     </div>
   );
 }
 
-function Track({ side, name, score, goal }: { side: Side; name: string; score: number; goal: number }) {
+function Track({ side, name, score, streak, goal }: { side: Side; name: string; score: number; streak: number; goal: number }) {
   return (
     <div className="flex items-center gap-2" role="img" aria-label={`${name}: ${score} / ${goal}`}>
-      <div className="relative h-[clamp(2rem,6vh,4rem)] grow overflow-hidden rounded-full bg-paper">
+      <div className="relative h-[clamp(2rem,6vh,4rem)] grow overflow-hidden rounded-full bg-paper" data-near={score >= goal - 2 || undefined}>
         <div className="race-finish absolute inset-y-0 right-0 w-4" />
         <div className="absolute inset-y-0 left-0 right-[clamp(2rem,6vh,4rem)]">
-          <div className="absolute inset-y-0 transition-[left] duration-250 ease-out" style={{ left: `${(score / goal) * 100}%` }}>
-            <Buddy buddy={TEAMS[side].buddy} className="h-full -translate-y-[12%]" />
+          <div className="absolute inset-y-0 transition-[left] duration-500 ease-out" style={{ left: `${(score / goal) * 100}%` }}>
+            <div key={score} className={`h-full ${score > 0 ? "race-hop" : ""}`}>
+              <Buddy buddy={TEAMS[side].buddy} mood={streak >= 3 ? "wow" : "happy"} className="h-full -translate-y-[12%]" />
+            </div>
           </div>
         </div>
       </div>
@@ -254,7 +258,7 @@ function Track({ side, name, score, goal }: { side: Side; name: string; score: n
 type PanelProps<Q> = { game: Pick<RaceGame<never, Q>, "layout" | "prompt" | "answer">; side: Side; name: string; team: Team<Q>; hidden: boolean; over: boolean; choose: (choice: number) => void; next: () => void };
 
 function Panel<Q extends RaceQuestion>({ game, side, name, team, hidden, over, choose, next }: PanelProps<Q>) {
-  const { question, picked, asked } = team;
+  const { question, picked, asked, streak } = team;
   const right = picked === question.correct;
 
   useEffect(() => {
@@ -266,9 +270,12 @@ function Panel<Q extends RaceQuestion>({ game, side, name, team, hidden, over, c
   }, [asked, picked, over]);
 
   return (
-    <section aria-label={name} className={`flex min-h-0 min-w-0 flex-col items-center justify-between gap-2 rounded-3xl p-2 text-white sm:p-4 ${TEAMS[side].color}`}>
+    <section aria-label={name} data-mood={picked === null ? undefined : right ? "right" : "wrong"} className={`race-panel relative flex min-h-0 min-w-0 flex-col items-center justify-between gap-2 rounded-3xl p-2 text-white sm:p-4 ${TEAMS[side].color}`}>
       <h2 className="m-0! max-w-full truncate font-display text-[clamp(1.5rem,5vh,3.5rem)] leading-none">{name}</h2>
-      <div className="grid min-h-0 w-full grow place-items-center">{!hidden && game.prompt(question, picked !== null)}</div>
+      <div className="grid min-h-0 w-full grow place-items-center">{!hidden && <div key={asked} className="race-enter grid w-full place-items-center">{game.prompt(question, picked !== null)}</div>}</div>
+      {right && !hidden && (
+        <p key={`seri-${asked}`} aria-hidden="true" className="race-cheer">{streak >= 3 ? `${streak} seri!` : "+1"}</p>
+      )}
       <div className="race-answers" data-layout={game.layout(question)}>
         {question.answers.map((_, choice) => (
           <button
@@ -288,6 +295,21 @@ function Panel<Q extends RaceQuestion>({ game, side, name, team, hidden, over, c
     </section>
   );
 }
+
+const SCRAPS = Array.from({ length: 40 }, (_, i) => ({
+  left: `${(i * 37) % 100}%`,
+  background: paletteColors[i % paletteColors.length],
+  animationDelay: `${(i * 83) % 900}ms`,
+  animationDuration: `${1600 + ((i * 131) % 1200)}ms`,
+}));
+
+const Confetti = () => (
+  <div aria-hidden="true" className="race-confetti">
+    {SCRAPS.map((style, i) => (
+      <i key={i} style={style} />
+    ))}
+  </div>
+);
 
 type ResultProps<Q> = { game: Pick<RaceGame<never, Q>, "missed">; race: Race<Q>; names: string[]; winner: Side; replay: () => void; close: () => void };
 

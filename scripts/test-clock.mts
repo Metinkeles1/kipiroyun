@@ -71,3 +71,11 @@ assert.deepEqual(practiced.sort(), wrongTimes);
 assert.deepEqual([learner.status.phase, learner.result(), learner.missed.length], ["practiced", null, HEARTS]);
 learner.restart();
 assert.deepEqual([learner.status.phase, learner.status.left, learner.missed.length], ["asking", 0, 0]);
+
+// Hızlı cevap ek puan verir; süre biterse puan eksilmez, can gitmez.
+const quick = new Session("2026-12-28", 4);
+quick.answer(quick.question.correct, 1);
+assert.equal(quick.score, 20);
+quick.next();
+quick.answer(quick.question.correct, 0);
+assert.deepEqual([quick.score, quick.hearts], [32, HEARTS]);

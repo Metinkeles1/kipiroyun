@@ -1375,6 +1375,105 @@ html:has(.play-area[data-full]) body {
   }
 }
 
+/* Yarışın hareketleri yalnızca transform kullanır; eski tahtalarda da akıcı kalır. */
+.race-enter {
+  animation: race-enter 280ms ease-out;
+}
+
+@keyframes race-enter {
+  from { opacity: 0; transform: translateX(18%) scale(0.85); }
+}
+
+.race-hop {
+  animation: race-hop 500ms ease-out;
+}
+
+@keyframes race-hop {
+  30% { transform: translateY(-28%) rotate(-10deg); }
+  60% { transform: translateY(0) rotate(8deg); }
+}
+
+.race-panel[data-mood="wrong"] {
+  animation: race-shake 320ms linear;
+}
+
+@keyframes race-shake {
+  20%, 60% { transform: translateX(-1.2%); }
+  40%, 80% { transform: translateX(1.2%); }
+}
+
+.race-answer:active:not([data-state]) {
+  transform: translateY(4px);
+}
+
+.race-answer[data-state="right"] {
+  animation: race-right 380ms ease-out;
+}
+
+@keyframes race-right {
+  40% { transform: scale(1.07); }
+}
+
+.race-cheer {
+  position: absolute;
+  z-index: 1;
+  top: 34%;
+  left: 0;
+  width: 100%;
+  color: #ffe14d;
+  font-family: var(--font-display);
+  font-size: min(9vh, calc(26vw / var(--teams)));
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 3px 0 #23285c, 0 0 6px #23285c;
+  animation: race-cheer 700ms both ease-out;
+}
+
+@keyframes race-cheer {
+  0% { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+  25% { opacity: 1; transform: scale(1.15) rotate(3deg); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-90%); }
+}
+
+/* Bitişe iki doğru kala yol yanıp söner. */
+[data-near] {
+  animation: race-near 600ms ease-in-out infinite alternate;
+}
+
+@keyframes race-near {
+  to { background: #ffc928; }
+}
+
+.race-confetti {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.race-confetti i {
+  position: absolute;
+  top: -1.5rem;
+  width: 0.8rem;
+  height: 1.2rem;
+  animation: race-fall 2s both ease-in;
+}
+
+@keyframes race-fall {
+  to { transform: translate(2rem, 110vh) rotate(720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .race-confetti,
+  .race-cheer {
+    display: none;
+  }
+}
+
 /* Üç ve dört takım: sütunlar dar olduğu için cevaplar alt alta durur. --column bir takımın genişliğidir. */
 .class-race[data-crowd] {
   --column: calc(100vw / var(--teams));

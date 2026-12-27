@@ -7,11 +7,13 @@ import { DailySession, type GameResult } from "../lib/session.ts";
 /** Dört seçenekli bilmecelerin ortak oturumu: can, puan, seri ve sıradaki soru. Soruyu oyun verir. */
 export const HEARTS = 3;
 export const HEART_EVERY = 10;
+/** Hızlı cevabın ek puanı. Süre bitince ceza yoktur; art arda bildikçe çubuk daha çabuk boşalır. */
+export const bonusSeconds = (streak: number) => Math.max(5, 12 - streak * 0.5);
 /** Son sorulanlar hemen yeniden gelmez. */
 const MEMORY = 10;
 
 export type QuizQuestion = { options: readonly unknown[]; correct: number };
-export type QuizEvent = { type: "question" } | { type: "answer"; picked: number; points: number; heart: boolean } | { type: "phase" };
+export type QuizEvent = { type: "question" } | { type: "answer"; picked: number; points: number; bonus: number; heart: boolean } | { type: "phase" };
 export type QuizStatus = { phase: "asking" | "shown" | "over" | "practiced"; right: number; streak: number; /** Çalışılacak yanlış sayısı; normal oyunda 0 */ left: number };
 
 export abstract class QuizSession<Q extends QuizQuestion, Id extends string | number> extends DailySession<QuizStatus, QuizEvent> {
@@ -54,16 +56,20 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
     return question;
   }
 
-  answer(option: number) {
+  /** left: süre çubuğunda kalan pay, 0 ile 1 arası */
+  answer(option: number, left = 0) {
     if (this.phase !== "asking" || !(option in this.question.options)) return;
     this.picked = option;
     this.phase = "shown";
     let points = 0;
+    let bonus = 0;
     let heart = false;
     if (option === this.question.correct) {
       this.right++;
       this.streak++;
       points = 10 + Math.min(5, this.streak - 1) * 2;
+      if (this.queue.length === 0) bonus = Math.round(left * 5) * 2;
+      points += bonus;
       this.score += points;
       heart = this.right % HEART_EVERY === 0 && this.hearts < HEARTS;
       if (heart) this.hearts++;
@@ -75,7 +81,7 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
         if (!this.missed.some((question) => this.idOf(question) === id)) this.missed.push(this.question);
       }
     }
-    this.emit({ type: "answer", picked: option, points, heart });
+    this.emit({ type: "answer", picked: option, points, bonus, heart });
   }
 
   /** Cevap gösterildikten sonra sahne çağırır. */

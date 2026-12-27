@@ -14,6 +14,8 @@ export type RaceQuestion<Answer = unknown> = { id: string; answers: Answer[]; co
 
 export type Team<Q> = {
   score: number;
+  /** Art arda doğru sayısı */
+  streak: number;
   question: Q;
   /** Verilen cevap; sıradaki soruya geçilince null olur. */
   picked: number | null;
@@ -52,7 +54,7 @@ export function createDeck<T, Q extends RaceQuestion>(random: () => number, topi
 }
 
 export function createRace<Q extends RaceQuestion>(deck: Q[], goal: number, count: TeamCount = 2): Race<Q> {
-  const team = (): Team<Q> => ({ score: 0, question: deck[0], picked: null, next: 1, asked: 1, retries: [] });
+  const team = (): Team<Q> => ({ score: 0, streak: 0, question: deck[0], picked: null, next: 1, asked: 1, retries: [] });
   return { goal, deck, teams: Array.from({ length: count }, team), missed: [], winner: null };
 }
 
@@ -74,11 +76,11 @@ export function answer<Q extends RaceQuestion>(race: Race<Q>, side: Side, choice
   const { question } = team;
   if (choice === question.correct) {
     const score = team.score + 1;
-    return { ...withTeam(race, side, { ...team, score, picked: choice }), winner: score >= race.goal ? side : null };
+    return { ...withTeam(race, side, { ...team, score, streak: team.streak + 1, picked: choice }), winner: score >= race.goal ? side : null };
   }
   const retries = [...team.retries, { question: turned(question), at: team.asked + RETRY_AFTER }];
   const missed = race.missed.some(({ id }) => id === question.id) ? race.missed : [...race.missed, question];
-  return { ...withTeam(race, side, { ...team, picked: choice, retries }), missed };
+  return { ...withTeam(race, side, { ...team, streak: 0, picked: choice, retries }), missed };
 }
 
 /** Cevap gösterildikten sonra sıradaki soru. */

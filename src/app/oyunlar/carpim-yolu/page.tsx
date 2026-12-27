@@ -38,7 +38,7 @@ export default function Page() {
           "Tablonun tamamı nerede?",
           <Link key="tablo" href="/carpim-tablosu" className="font-bold text-blue underline">Çarpım tablosunu gör, ipuçlarını oku ve yazdır</Link>,
         ],
-        ["Oyun hızlanıyor mu?", "Biraz. Ama her soruda düşünecek en az üç saniye kalır."],
+        ["Oyun hızlanıyor mu?", "Evet. Bildikçe araban hızlanır, yanlışta yavaşlar; böylece hız bilgine göre kalır. Turboyla bilirsen daha çabuk hızlanırsın."],
         ["Arabamı değiştirebilir miyim?", "Evet. Yıldız topladıkça garajda yeni araçlar açılır."],
       ]}
     />

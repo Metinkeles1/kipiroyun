@@ -16,7 +16,7 @@ export default function Page() {
         "Yanlış cevap bir can götürür. Üç canın var, on doğruda bir can geri gelir.",
       ]}
       tips={[
-        "Süre yok, acele etme. Renklere ve şekillere iyi bak.",
+        "Süre çubuğu yalnızca ek puan içindir; bitince can gitmez. Renklere ve şekillere iyi bak.",
         "Kuzey ülkelerinin çoğunun bayrağında yana kaymış bir haç vardır: Danimarka, İsveç, Norveç, Finlandiya, İzlanda.",
         "Art arda bildikçe her soru daha çok puan verir.",
       ]}

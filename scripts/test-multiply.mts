@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRandom } from "../src/lib/random.ts";
-import { HEARTS, LIMITS, OPS, TABLES, createQuestion, multiplyLevel, parseLevel, secondsFor, solve, sumText, toggleOp, writeLevel, type Level } from "../src/games/carpim-yolu/rules.ts";
+import { GEARS, HEARTS, LIMITS, OPS, TABLES, createQuestion, multiplyLevel, parseLevel, secondsFor, solve, sumText, toggleOp, writeLevel, type Level } from "../src/games/carpim-yolu/rules.ts";
 import { Session } from "../src/games/carpim-yolu/session.ts";
 
 const DAY = "2026-12-28";
@@ -51,7 +51,7 @@ for (let mask = 1; mask < 16; mask++) {
 const read = (text: string) => parseLevel(new URLSearchParams(text));
 assert.deepEqual([read("tablo=7"), read("tablo=karisik"), read("tablo=11"), read("islem=yok"), read("")], [multiplyLevel(7), multiplyLevel(null), undefined, undefined, undefined]);
 assert.deepEqual([toggleOp(["carpma"], "carpma"), toggleOp(["carpma"], "bolme"), toggleOp(["carpma", "bolme"], "carpma")], [["carpma"], ["carpma", "bolme"], ["bolme"]]);
-assert.ok(secondsFor(0) > secondsFor(30) && secondsFor(1000) >= 3, "hesap yapacak süre kalır");
+assert.ok(secondsFor(1) > secondsFor(GEARS) && secondsFor(GEARS) >= 2.4, "hesap yapacak süre kalır");
 
 /** Soruların verilen payını bilen oyuncu */
 function play(seed: number, skill: number, limit = 200) {
@@ -69,6 +69,8 @@ function play(seed: number, skill: number, limit = 200) {
   return { session, asked };
 }
 assert.equal(play(1, 1).session.hearts, HEARTS, "hepsini bilen can kaybetmez");
+assert.equal(play(1, 1).session.gear, GEARS, "hepsini bilen en yüksek hıza çıkar");
+assert.equal(play(2, 0).session.gear, 1, "bilemeyen hızlanmaz");
 const zero = play(2, 0);
 assert.equal(zero.asked, 3);
 assert.equal(zero.session.result()?.points, 0);

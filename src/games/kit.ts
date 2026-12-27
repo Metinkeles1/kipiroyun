@@ -212,16 +212,16 @@ export abstract class BoardScene extends Phaser.Scene {
     });
   }
 
-  /** Can sırası. Dönen işlev kalan canı gösterir; eksilen kalp sallanıp solar. */
-  protected addHearts(x: number, y: number, size: number, max: number) {
+  /** Can sırası; `before` önceki can sayısıdır. Dönen işlev kalan canı gösterir; eksilen kalp sallanıp solar. */
+  protected addHearts(x: number, y: number, size: number, max: number, before = max) {
     const key = (full: boolean) =>
       this.unitTexture(`heart-${full}`, size, 1.2, 1.2, 0.6, 0.6, (ctx) => {
         path(ctx, heart(0, 0, 0.46), full ? "#ff4d6a" : "#23285c", 0);
         path(ctx, heart(0, 0, 0.46), "#ffffff", 0.09);
         if (full) path(ctx, "M-.36 -.12Q-.34 -.28 -.2 -.3", "#ffc4cf", 0.09);
       });
-    const images = Array.from({ length: max }, (_, i) => this.add.image(x + i * size * 1.12, y, key(true)).setDepth(60));
-    let shown = max;
+    const images = Array.from({ length: max }, (_, i) => this.add.image(x + i * size * 1.12, y, key(i < before)).setAlpha(i < before ? 1 : 0.6).setDepth(60));
+    let shown = before;
     return (count: number) => {
       images.forEach((image, i) => {
         const full = i < count;
@@ -282,6 +282,21 @@ export abstract class BoardScene extends Phaser.Scene {
       ctx.translate(1.5, 2.1);
       drawShapes(ctx, buddyShapes(buddy, mood));
     });
+  }
+
+  /** Oyuncunun arkadaşı köşeden oyunu izler; react ile sevinir veya üzülür. */
+  protected addFriend(x: number, y: number, radius: number, mood: Mood = "happy") {
+    const image = this.add.image(x, y, this.buddyTexture(radius, mood)).setOrigin(...BUDDY_ORIGIN).setDepth(29);
+    return {
+      react: (next: Mood, jump = true) => {
+        image.setTexture(this.buddyTexture(radius, next));
+        if (this.calm || !jump) return;
+        this.tweens.killTweensOf(image);
+        image.setPosition(x, y).setAngle(0);
+        if (next === "sad") this.tweens.add({ targets: image, angle: { from: -14, to: 14 }, duration: 110, yoyo: true, repeat: 2, onComplete: () => image.setAngle(0) });
+        else this.tweens.add({ targets: image, y: y - radius * 0.7, duration: 150, yoyo: true, repeat: 1, ease: "Quad.easeOut" });
+      },
+    };
   }
 
   /** Oyun gökyüzünde geçiyorsa arka plan: gök, güneş ve yavaş kayan bulutlar. */

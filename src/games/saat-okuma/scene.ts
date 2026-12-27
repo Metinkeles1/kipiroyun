@@ -1,55 +1,31 @@
 import type * as Phaser from "phaser";
 import type { Shape } from "@/lib/buddies";
-import { formatScore } from "@/lib/score";
-import { playSound, vibrate } from "@/lib/sound";
-import { box } from "../draw";
-import { BoardScene, drawShapes, startGame } from "../kit";
-import { paletteColors } from "../palette";
-import { HEARTS, type QuizEvent } from "../quiz";
+import { drawShapes, startGame } from "../kit";
+import { QuizScene } from "../QuizScene";
 import { FACE, HOUR_HAND, MINUTE_HAND, NUMBERS, NUMBER_SIZE, PIN, hourAngle, minuteAngle } from "./dial";
+import type { Question } from "./rules";
 import type { Session } from "./session";
 import { DAY, digital, spoken } from "./time";
 
-const RIGHT = "#2fa84f";
-const WRONG = "#d8343c";
-const RIGHT_MS = 1300;
-const WRONG_MS = 2800;
-
-class ClockScene extends BoardScene {
-  private session: Session;
-  private keys: { x: number; y: number; w: number; h: number }[] = [];
-  private scoreText!: Phaser.GameObjects.Text;
-  private answeredAt = 0;
+class ClockScene extends QuizScene<Question, number> {
   /** Büyük saatin kolları; yeni soruda önceki saatten döner. */
   private hands: { hour: Phaser.GameObjects.Image; minute: Phaser.GameObjects.Image } | null = null;
   private shownTime = 0;
+  private lastTime = 0;
 
   constructor(session: Session) {
-    super("saat-okuma");
-    this.session = session;
-  }
-
-  protected start() {
-    this.onCleanUp(this.session.subscribe(this.handleSession));
-    this.listen("click", ({ x, y }) => {
-      // Cevabı okuyan oyuncu beklemeden geçebilir.
-      if (this.session.status.phase === "shown" && performance.now() - this.answeredAt > 500) return this.session.next();
-      this.session.answer(this.keys.findIndex((key) => Math.abs(key.x - x) < key.w / 2 && Math.abs(key.y - y) < key.h / 2));
-    });
-    this.listenKeys(({ key }) => /^[1-4]$/.test(key) && this.session.answer(Number(key) - 1));
+    super("saat-okuma", session, { right: 1300, wrong: 2800 });
   }
 
   protected build() {
     const { width, height } = this.scale;
-    const { session } = this;
-    const { question: { kind, options, correct }, picked } = session;
+    const { unit, session: { question: { kind, options, correct }, picked } } = this;
     const time = options[correct];
-    const unit = Math.min(width, height * 0.75);
+    this.lastTime = this.shownTime;
+    this.hands = null;
+    this.addTop();
 
-    this.addHearts(unit * 0.07, unit * 0.06, unit * 0.078, HEARTS)(session.hearts);
-    this.scoreText = this.label(width - unit * 0.03, unit * 0.06, formatScore(session.score), unit * 0.1).setOrigin(1, 0.5);
-
-    const top = unit * 0.13;
+    const top = unit * 0.14;
     const isWide = width > height * 1.15;
     const area = isWide
       ? { x: width * 0.5, y: top, w: width * 0.48, h: height - top - unit * 0.04 }
@@ -58,36 +34,23 @@ class ClockScene extends BoardScene {
 
     const isShown = picked !== null;
     this.hands = null;
-    if (kind === "read") {
-      const size = Math.min(stage.w, stage.h * 0.8);
-      const y = stage.y - stage.h * 0.08;
-      this.hands = this.addClock(stage.x, y, size, time);
-      this.fit(this.label(stage.x, y + size / 2 + unit * 0.06, isShown ? spoken(time) : "Saat kaç?", unit * 0.085, { color: isShown ? "#ffe14d" : this.theme.ink }), stage.w);
-      this.shownTime = time;
-    } else {
-      this.label(stage.x, stage.y - unit * 0.14, "Hangisi?", unit * 0.08, { color: this.theme.inkSoft });
-      this.fit(this.label(stage.x, stage.y, spoken(time), unit * 0.14), stage.w);
-      if (isShown) this.label(stage.x, stage.y + unit * 0.15, digital(time), unit * 0.12, { color: "#ffe14d" });
-    }
-
-    const [cw, ch] = [area.w / 2, area.h / 2];
-    this.keys = options.map((_, i) => ({ x: area.x + cw * ((i % 2) + 0.5), y: area.y + ch * (Math.floor(i / 2) + 0.5), w: cw * 0.95, h: ch * 0.92 }));
-    options.forEach((option, i) => {
-      const { x, y, w, h } = this.keys[i];
-      const color = !isShown ? this.theme.paperUnder : i === correct ? RIGHT : i === picked ? WRONG : this.theme.paperUnder;
-      const isColored = color === RIGHT || color === WRONG;
-      const back = this.texture(`cevap-${color}-${Math.round(w)}-${Math.round(h)}`, w, h, (ctx) => {
-        box(ctx, 0, 0, w, h, unit * 0.045, "rgb(35 40 92 / 0.3)");
-        box(ctx, 0, 0, w, h - unit * 0.014, unit * 0.045, color);
-      });
-      const alpha = isShown && !isColored ? 0.55 : 1;
-      this.add.image(x, y, back).setAlpha(alpha);
-      if (kind === "find") this.addClock(x, y - unit * 0.007, Math.min(w * 0.86, h * 0.86), option, alpha);
-      else this.label(x, y - unit * 0.007, digital(option), unit * 0.125, { color: isColored ? "#ffffff" : this.theme.ink });
+    this.addStage(() => {
+      if (kind === "read") {
+        const size = Math.min(stage.w, stage.h * 0.8);
+        const y = stage.y - stage.h * 0.08;
+        this.hands = this.addClock(stage.x, y, size, time);
+        this.fit(this.label(stage.x, y + size / 2 + unit * 0.06, isShown ? spoken(time) : "Saat kaç?", unit * 0.085, { color: isShown ? "#ffe14d" : this.theme.ink }), stage.w);
+        this.shownTime = time;
+      } else {
+        this.label(stage.x, stage.y - unit * 0.14, "Hangisi?", unit * 0.08, { color: this.theme.inkSoft });
+        this.fit(this.label(stage.x, stage.y, spoken(time), unit * 0.14), stage.w);
+        if (isShown) this.label(stage.x, stage.y + unit * 0.15, digital(time), unit * 0.12, { color: "#ffe14d" });
+      }
     });
-    if (isShown && session.status.phase === "shown") {
-      this.time.delayedCall(picked === correct ? RIGHT_MS : WRONG_MS, () => session.next());
-    }
+    this.addKeys(area, 2, (i, { x, y, w, h }, alpha) => {
+      if (kind === "find") this.addClock(x, y, Math.min(w, h) * 0.86, options[i], alpha);
+      else this.label(x, y, digital(options[i]), unit * 0.125, { color: "#ffffff" }).setAlpha(alpha);
+    });
   }
 
   private addClock(x: number, y: number, size: number, time: number, alpha = 1) {
@@ -120,9 +83,10 @@ class ClockScene extends BoardScene {
   }
 
   /** Kollar önceki saatten yeni saate kısa yoldan ilerler; dakika kolu saat koluyla birlikte döner. */
-  private spin(from: number) {
-    const { hands, shownTime } = this;
-    if (!hands || this.calm || from === shownTime) return;
+  protected enter() {
+    const { hands, shownTime, lastTime: from } = this;
+    if (!hands) return super.enter();
+    if (this.calm || from === shownTime) return;
     const way = ((shownTime - from + DAY * 1.5) % DAY) - DAY / 2;
     this.tweens.addCounter({
       from: shownTime - way,
@@ -137,29 +101,6 @@ class ClockScene extends BoardScene {
     });
   }
 
-  private fit(text: Phaser.GameObjects.Text, width: number) {
-    return text.width > width ? text.setScale(width / text.width) : text;
-  }
-
-  private handleSession = (event: QuizEvent) => {
-    const before = this.shownTime;
-    this.rebuild();
-    if (event.type === "question") this.spin(before);
-    if (event.type !== "answer") return;
-    this.answeredAt = performance.now();
-    const { x, y } = this.keys[event.picked];
-    const unit = Math.min(this.scale.width, this.scale.height * 0.75);
-    if (event.points === 0) {
-      playSound("wrong");
-      vibrate(40);
-      return;
-    }
-    playSound("complete");
-    const { streak } = this.session.status;
-    this.floatText(x, y - unit * 0.05, event.heart ? "Bir can!" : streak >= 3 && streak % 3 === 0 ? `${streak} doğru!` : `+${event.points}`, unit * 0.1, "#ffe14d");
-    this.burst(x, y, paletteColors, 16, unit * 0.02);
-    if (!this.calm) this.tweens.add({ targets: this.scoreText, scale: 1.25, duration: 120, yoyo: true });
-  };
 }
 
 export const createGame = (parent: HTMLElement, session: Session) => startGame(parent, new ClockScene(session));

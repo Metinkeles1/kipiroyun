@@ -53,7 +53,7 @@ function Board({ day }: { day: DayKey }) {
           {phase !== "choosing" && <ShareLevel key={writeLevel(level)} level={level} />}
         </>
       )}
-      message={({ phase, level, solved, left }) => (phase === "choosing" ? "Sorunu seç!" : left > 0 ? `Yanlışlarım: ${left} kaldı` : `${levelName(level)} · ${solved} doğru`)}
+      message={({ phase, solved, gear, left }) => (phase === "choosing" ? "Sorunu seç!" : left > 0 ? `Yanlışlarım: ${left} kaldı` : `${solved} doğru · Hız ${gear}`)}
       review={() => ({ items: session.wrongs.map((sum) => `${sumText(sum)} = ${solve(sum)}`), practice: () => session.practice() })}
       notice={({ phase }) => (phase === "practiced" ? practicedNotice(() => session.restart()) : null)}
     />

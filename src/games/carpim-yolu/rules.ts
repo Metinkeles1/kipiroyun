@@ -55,10 +55,11 @@ export function writeLevel(level: Level): string {
   return parts.join("&");
 }
 
-/** Kapının arabaya ulaşma süresi. Çocuk hesap yapabilsin diye hiçbir zaman çok kısalmaz; büyük sayılarda uzar. */
-export const secondsFor = (solved: number, { op, a }: Pick<Sum, "op" | "a"> = { op: "carpma", a: 2 }) => {
+export const GEARS = 10;
+/** Kapının arabaya ulaşma süresi. Vites bilenle yükselir, yanlışta düşer; büyük sayılarda süre uzar. */
+export const secondsFor = (gear: number, { op, a }: Pick<Sum, "op" | "a"> = { op: "carpma", a: 2 }) => {
   const extra = op === "carpma" || op === "bolme" ? 1 : a > 100 ? 2.2 : a > 20 ? 1.5 : 1;
-  return Math.max(3.4, 7.5 - solved * 0.07) * extra;
+  return 7.5 * 0.885 ** (gear - 1) * extra;
 };
 
 const between = (random: () => number, low: number, high: number) => low + Math.floor(random() * (high - low + 1));

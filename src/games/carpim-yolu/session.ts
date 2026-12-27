@@ -2,13 +2,17 @@ import type { DayKey } from "../../lib/day.ts";
 import { createRandom } from "../../lib/random.ts";
 import { newSeed, scoreResult } from "../../lib/score.ts";
 import { DailySession, type GameResult } from "../../lib/session.ts";
-import { HEARTS, LANES, createQuestion, sumText, secondsFor, multiplyLevel, withAnswers, type Level, type Question, type Sum } from "./rules.ts";
+import { GEARS, HEARTS, LANES, createQuestion, sumText, secondsFor, multiplyLevel, withAnswers, type Level, type Question, type Sum } from "./rules.ts";
 
 /** Kaç doğruda bir can geri gelir. */
 export const HEART_EVERY = 10;
 /** Bilinmeyen soru bu kadar soru sonra yeniden sorulur. */
 const REPEAT_AFTER = 3;
 const TURBO = 4;
+/** Kaç doğruda bir vites yükselir; turboyla bilinen soru iki sayılır. */
+const CLIMB = 2;
+/** Yanlışta kaç vites düşer. */
+const SLIP = 2;
 
 export type Phase = "choosing" | "playing" | "over" | "practiced";
 export type SessionEvent =
@@ -16,9 +20,9 @@ export type SessionEvent =
   | { type: "question" }
   | { type: "lane" }
   | { type: "turbo" }
-  | { type: "right"; points: number; heart: boolean }
+  | { type: "right"; points: number; heart: boolean; faster: boolean }
   | { type: "wrong" };
-export type SessionStatus = { phase: Phase; level: Level; solved: number; streak: number; /** Çalışılacak yanlış sayısı; normal oyunda 0 */ left: number };
+export type SessionStatus = { phase: Phase; level: Level; gear: number; solved: number; streak: number; /** Çalışılacak yanlış sayısı; normal oyunda 0 */ left: number };
 
 export class Session extends DailySession<SessionStatus, SessionEvent> {
   question: Question;
@@ -28,10 +32,13 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   /** Kapının yolu: 0 ekranın üstü, 1 araba. */
   progress = 0;
   turbo = false;
+  /** Hız, 1 ile GEARS arası */
+  gear = 1;
+  private climb = 0;
   /** Cevaptan sonraki bekleme ve cevabın sonucu */
   hold = 0;
   answered: "right" | "wrong" | null = null;
-  status: SessionStatus = { phase: "choosing", level: multiplyLevel(null), solved: 0, streak: 0, left: 0 };
+  status: SessionStatus = { phase: "choosing", level: multiplyLevel(null), gear: 1, solved: 0, streak: 0, left: 0 };
   /** Bu oyunda yanlış bilinen işlemler; her biri bir kez yazılır. */
   wrongs: Sum[] = [];
   private queue: Sum[] = [];
@@ -85,12 +92,13 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       this.ask();
       return this.emit({ type: "question" });
     }
-    this.progress += (step / secondsFor(this.solved, this.question)) * (this.turbo ? TURBO : 1);
+    this.progress += (step / secondsFor(this.gear, this.question)) * (this.turbo ? TURBO : 1);
     if (this.progress >= 1) this.answer();
   }
 
   private answer() {
     this.progress = 1;
+    const climb = this.turbo ? CLIMB : 1;
     this.turbo = false;
     if (this.lane === this.question.correct) {
       this.answered = "right";
@@ -98,16 +106,22 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       this.solved++;
       this.queue.shift();
       this.streak++;
-      const points = 10 + Math.min(5, this.streak - 1) * 2;
+      const points = 10 + Math.min(5, this.streak - 1) * 2 + this.gear - 1;
       this.score += points;
       const heart = this.solved % HEART_EVERY === 0 && this.hearts < HEARTS;
       if (heart) this.hearts++;
-      return this.emit({ type: "right", points, heart });
+      this.climb += climb;
+      const faster = this.climb >= CLIMB && this.gear < GEARS;
+      if (this.climb >= CLIMB) this.climb = 0;
+      if (faster) this.gear++;
+      return this.emit({ type: "right", points, heart, faster });
     }
     // Doğru cevap okunabilsin diye yanlışta daha uzun beklenir.
     this.answered = "wrong";
     this.hold = 2.4;
     this.streak = 0;
+    this.climb = 0;
+    this.gear = Math.max(1, this.gear - SLIP);
     const { a, b, op } = this.question;
     if (this.left > 0) {
       // Çalışmada can gitmez; bilinemeyen işlem sıranın sonuna geçer.
@@ -136,7 +150,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   /** Yalnızca yanlış bilinen işlemler, hepsi bilinene kadar. Can gitmez, rekora yazılmaz. */
   practice() {
     if (this.wrongs.length === 0) return;
-    Object.assign(this, { score: 0, hearts: HEARTS, lane: 1, phase: "playing", solved: 0, streak: 0, asked: 0, missed: [], queue: [...this.wrongs], left: this.wrongs.length });
+    Object.assign(this, { score: 0, hearts: HEARTS, lane: 1, gear: 1, climb: 0, phase: "playing", solved: 0, streak: 0, asked: 0, missed: [], queue: [...this.wrongs], left: this.wrongs.length });
     this.ask();
     this.emit({ type: "phase" });
   }
@@ -144,7 +158,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   restart(seed = newSeed()) {
     this.random = createRandom(seed);
     Object.assign(this, {
-      score: 0, hearts: HEARTS, lane: 1, progress: 0, turbo: false, hold: 0, answered: null,
+      score: 0, hearts: HEARTS, lane: 1, gear: 1, climb: 0, progress: 0, turbo: false, hold: 0, answered: null,
       phase: "choosing", solved: 0, streak: 0, asked: 0, missed: [], wrongs: [], queue: [], left: 0,
     });
     this.emit({ type: "phase" });
@@ -163,6 +177,6 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   }
 
   protected computeStatus(): SessionStatus {
-    return { phase: this.phase, level: this.level, solved: this.solved, streak: this.streak, left: this.left };
+    return { phase: this.phase, level: this.level, gear: this.gear, solved: this.solved, streak: this.streak, left: this.left };
   }
 }

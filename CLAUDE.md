@@ -98,6 +98,8 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Yanlış cevap doğrusunu gösterir. Çarpım Yolu'nda bilinmeyen soru birkaç soru sonra yeniden sorulur.
 - Çarpım Yolu ve Matematik Yarışı aynı düzeyi (`Level`: işlemler, tablo, en büyük sayı) kullanır. Bağlantı `writeLevel` ile yazılır: `?islem=toplama,carpma&sayi=100&tablo=7`. Eski `?tablo=7` bağlantıları çarpma olarak açılmaya devam eder.
 - Can ve soru akışı ortak olan bilgi oyunları (Bayrak Bilmece, Türkiye Haritası, Saat Kaç?) `src/games/quiz.ts` içindeki `QuizSession` sınıfını, `QuizBoard.tsx` tahtasını kullanır. Bunlarda ve Çarpım Yolu'nda oyun bitince "Yanlışlarım" listesi çıkar; `practice` yalnızca o soruları sorar, can götürmez, rekora yazılmaz.
+- Bu üç oyunun ortak sahnesi `src/games/QuizScene.ts`: renkli cevaplar, tepkiler ve hızlı cevap çubuğu (ek puan verir, süre bitince ceza yoktur). Oyun yalnızca sorusunu çizer.
+- Çarpım Yolu'nda vites (`gear`, 1–10) art arda bilince yükselir, yanlışta iki düşer. Her 8 doğruda yol yeni yere varır: `places.ts`.
 - `/calisma-kagidi` yazdırılabilir kâğıt hazırlar. Sorular yarışların destelerinden (`mathDeck`, `clockDeck`) gelir, ayrıca soru üretici yazılmaz.
 - Türkiye Haritası: il bilgileri `provinces.ts`, sınırlar `shapes.ts` içindedir. `shapes.ts` elle değiştirilmez, `build-turkey-map.mts` üretir. Kapak `build-map-cover.mts`, test `test-map.mts`. `/turkiye-haritasi` ders sayfasıdır; `public/indir` içindeki A4 PDF’leri `build-map-pdf.mts` üretir (Chrome gerekir).
 - Saat Kaç?: okunuşlar ve sık yanlışlar `time.ts`, saatin çizimi `dial.ts` içindedir. Kapak `build-clock-cover.mts`, test `test-clock.mts`. Kısa kırmızı kol saat, uzun mavi kol dakikadır; her yerde aynı kalır.
