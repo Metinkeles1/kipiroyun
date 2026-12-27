@@ -17,7 +17,7 @@ export default function Page() {
       title={title}
       heading="İki Kişilik Türkiye Haritası Oyunu"
       description={description}
-      intro="Ekran ikiye bölünür. İki kişi veya iki takım aynı haritayı görür, hedefe önce varan kazanır."
+      intro="İki kişi veya akıllı tahtada dört takıma kadar herkes aynı haritayı görür, hedefe önce varan kazanır."
       choose="Kolay illeri, 81 ili veya yalnızca 7 bölgeyi seçin."
       play="Boyalı ilin adına dokunun; bazı sorularda ilin adı yazar, haritadaki numarasını bulursunuz."
       classTips={[

@@ -38,6 +38,21 @@ function check(deck: RaceQuestion[], topics: number) {
   }
 }
 
+/** Üç ve dört takımda son sütundaki takım da kazanabilir; bir takımın cevabı ötekileri değiştirmez. */
+function checkCrowd(deck: RaceQuestion[]) {
+  for (const count of [3, 4] as const) {
+    const last = count - 1;
+    let race = createRace(deck, 10, count);
+    assert.equal(race.teams.length, count);
+    while (race.winner === null) {
+      const others = race.teams.slice(0, last);
+      race = advance(answer(race, last, right(race, last)), last);
+      race.teams.slice(0, last).forEach((team, i) => assert.equal(team, others[i]));
+    }
+    assert.deepEqual([race.winner, race.teams.map(({ score }) => score)], [last, [...Array(last).fill(0), 10]]);
+  }
+}
+
 /** Yanlış soru yeri değişmiş cevaplarla geri gelir, öteki tarafı etkilemez, sorular hiç bitmez. */
 function checkRetry(deck: RaceQuestion[], topics: number) {
   let race = createRace(deck, 15);
@@ -66,6 +81,7 @@ function checkRetry(deck: RaceQuestion[], topics: number) {
   assert.ok(race.missed.length <= topics);
 }
 
+checkCrowd(mathDeck(createRandom(1), multiplyLevel(null)));
 for (let seed = 0; seed < 40; seed++) {
   for (const table of [null, ...TABLES]) {
     const deck = mathDeck(createRandom(seed), multiplyLevel(table));

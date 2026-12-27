@@ -28,6 +28,8 @@ export function Playing({ children }: { children: (key: DayKey) => ReactNode }) 
 }
 
 export type StartScene = (parent: HTMLElement) => () => void;
+/** Oyun bitince gösterilen yanlışlar ve yalnızca onlarla oynama */
+export type Review = { items: ReactNode[]; practice: () => void };
 export type Notice = { title: string; text: string; action?: { label: string; run: () => void } };
 
 type Props<Status, Event> = {
@@ -52,10 +54,11 @@ type Props<Status, Event> = {
   overlay?: (status: Status) => ReactNode;
   /** Oyun kaybedilince tahtanın üstünde çıkan kutu. */
   notice?: (status: Status) => Notice | null;
+  review?: () => Review;
 };
 
 export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
-  const { slug, session, label, drag, tall, resultDelay = 2200, replay, message, controls, dock, notice, overlay } = props;
+  const { slug, session, label, drag, tall, resultDelay = 2200, replay, message, controls, dock, notice, overlay, review } = props;
   const parentRef = useRef<HTMLDivElement>(null);
   const [load] = useState(() => props.load);
   const [loading, setLoading] = useState<"waiting" | "ready" | "failed">("waiting");
@@ -120,7 +123,7 @@ export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
         )}
         {loading === "ready" && showResult && result &&
           (milestones && replay ? (
-            <ScorePanel result={result} milestones={milestones} replay={replay} onClose={() => setShowResult(false)} />
+            <ScorePanel result={result} milestones={milestones} replay={replay} review={review?.()} onClose={() => setShowResult(false)} />
           ) : (
             <ResultPanel result={result} goals={session.goals} replay={replay} onClose={() => setShowResult(false)} />
           ))}

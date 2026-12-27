@@ -95,3 +95,22 @@ assert.equal(session.hearts, HEARTS);
 session.restart();
 assert.equal(session.status.phase, "choosing");
 console.log(`Çarpım Yolu: %60, %80 ve %95 bilen oyuncunun orta skoru ${scores.join(", ")}.`);
+
+// Yanlışlarım: yalnızca yanlış bilinen işlemler gelir, hepsi bilinince biter.
+const learner = play(2, 0).session;
+const wrongs = learner.wrongs.map(({ a, b }) => `${a}×${b}`).sort();
+assert.ok(wrongs.length > 0);
+learner.practice();
+assert.deepEqual([learner.status.phase, learner.status.left, learner.result()], ["playing", wrongs.length, null]);
+const practiced = new Set<string>();
+let failed = false;
+while (learner.status.phase === "playing") {
+  if (!learner.answered) {
+    practiced.add(`${learner.question.a}×${learner.question.b}`);
+    // İlk soru bir kez yanlış bilinir; can gitmez, soru yeniden gelir.
+    learner.lane = failed ? learner.question.correct : (learner.question.correct + 1) % 3;
+  } else if (learner.answered === "wrong") failed = true;
+  learner.update(1 / 20);
+}
+assert.deepEqual([...practiced].sort(), wrongs);
+assert.deepEqual([learner.status.phase, learner.hearts, learner.result()], ["practiced", HEARTS, null]);

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Buddy } from "@/components/Buddy";
 import { Choice } from "@/components/Choice";
 import { SoundToggle } from "@/components/SoundToggle";
-import { buddies } from "@/lib/buddies";
+import { buddies, findBuddy } from "@/lib/buddies";
 import { playSound } from "@/lib/sound";
 import { useFullscreen } from "@/lib/useFullscreen";
-import { GOALS, advance, answer, createRace, type Goal, type Race, type RaceQuestion, type Side, type Team } from "./rules";
+import { GOALS, TEAM_COUNTS, advance, answer, createRace, type Goal, type Race, type RaceQuestion, type Side, type Team, type TeamCount } from "./rules";
 
 /** Bir oyunun yarışa verdiği her şey: ayar, sorular ve soruların çizimi. */
 export type RaceGame<Level, Q> = {
@@ -40,10 +40,16 @@ export function levelChoice<Level extends string>(title: string, names: Record<L
 }
 
 const TEAMS = [
-  { name: "Kırmızı", buddy: buddies[0], color: "bg-[#c22a31]", keys: ["a", "s", "d"] },
-  { name: "Mavi", buddy: buddies[1], color: "bg-[#1b5fd0]", keys: ["j", "k", "l"] },
-] as const;
-const SIDES = [0, 1] as const;
+  { name: "Kırmızı", buddy: buddies[0], color: "bg-[#c22a31]" },
+  { name: "Mavi", buddy: buddies[1], color: "bg-[#1b5fd0]" },
+  { name: "Yeşil", buddy: findBuddy("fistik"), color: "bg-[#1a7a45]" },
+  { name: "Mor", buddy: findBuddy("sihir"), color: "bg-[#7440b8]" },
+];
+/** Takım sayısına göre soldan sağa klavye tuşları */
+const KEYS: Record<TeamCount, string[]> = { 2: ["asd", "jkl"], 3: ["asd", "fgh", "jkl"], 4: ["123", "asd", "jkl", "890"] };
+/** Daha dar ekranda ikiden çok takım sığmaz; seçim de orada görünmez (sm). */
+const WIDE = 640;
+const POSITIONS: Record<TeamCount, string[]> = { 2: ["Sol takım", "Sağ takım"], 3: ["Sol takım", "Orta takım", "Sağ takım"], 4: ["1. takım", "2. takım", "3. takım", "4. takım"] };
 const COUNTDOWN = 3;
 /** Resimler bu sürede gelmezse yarış yine de başlar. */
 const LONGEST_WAIT = 6000;
@@ -52,21 +58,25 @@ const PAUSE = { right: 450, wrong: 2500 };
 
 const subscribeNever = () => () => {};
 
-/** İki kişinin veya iki takımın yan yana yarıştığı ekran. Ayarlar sayfada, yarış tam ekrandadır. */
+/** İki, üç veya dört takımın yan yana yarıştığı ekran. Ayarlar sayfada, yarış tam ekrandadır. */
 export function RaceBoard<Level, Q extends RaceQuestion>({ game }: { game: RaceGame<Level, Q> }) {
   const search = useSyncExternalStore(subscribeNever, () => window.location.search, () => "");
   const [chosen, setChosen] = useState<Level>();
   const [goal, setGoal] = useState<Goal>(10);
-  const [names, setNames] = useState<[string, string]>(["", ""]);
+  const [names, setNames] = useState(["", "", "", ""]);
+  const [askedCount, setAskedCount] = useState<TeamCount>();
+  const [count, setCount] = useState<TeamCount>(2);
   const [round, setRound] = useState(0);
   const [note, setNote] = useState("");
   const { full, areaRef, enter, exit } = useFullscreen();
-  const level = chosen ?? game.read(new URLSearchParams(search)) ?? game.initial;
-  const teamNames = SIDES.map((side) => names[side].trim() || TEAMS[side].name);
+  const params = new URLSearchParams(search);
+  const level = chosen ?? game.read(params) ?? game.initial;
+  const teamCount = askedCount ?? TEAM_COUNTS.find((option) => String(option) === params.get("takim")) ?? 2;
+  const teamNames = names.map((name, side) => name.trim() || TEAMS[side].name);
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?${game.write(level)}`);
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?${game.write(level)}${teamCount > 2 ? `&takim=${teamCount}` : ""}`);
       setNote("Kopyalandı");
     } catch {
       setNote("Kopyalanamadı");
@@ -79,6 +89,7 @@ export function RaceBoard<Level, Q extends RaceQuestion>({ game }: { game: RaceG
         className="grid gap-5 rounded-3xl bg-paper p-4 shadow-leaf sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
+          setCount(window.innerWidth < WIDE ? 2 : teamCount);
           enter();
         }}
       >
@@ -87,17 +98,29 @@ export function RaceBoard<Level, Q extends RaceQuestion>({ game }: { game: RaceG
           setNote("");
         })}
         <Choice title="Kaç doğru yapan kazanır?" options={GOALS} value={goal} label={String} onChange={setGoal} />
+        <div className="max-sm:hidden">
+          <Choice
+            title="Kaç takım?"
+            options={TEAM_COUNTS}
+            value={teamCount}
+            label={(option) => `${option} takım`}
+            onChange={(option) => {
+              setAskedCount(option);
+              setNote("");
+            }}
+          />
+        </div>
         <div className="grid grid-cols-2 gap-3">
-          {SIDES.map((side) => (
-            <label key={side} className="grid gap-1 font-bold">
-              {side === 0 ? "Sol takım" : "Sağ takım"}
+          {POSITIONS[teamCount].map((position, side) => (
+            <label key={side} className={`grid gap-1 font-bold ${side > 1 ? "max-sm:hidden" : ""}`}>
+              {position}
               <input
                 type="text"
                 maxLength={14}
                 autoComplete="off"
                 placeholder={TEAMS[side].name}
                 value={names[side]}
-                onChange={(event) => setNames(side === 0 ? [event.target.value, names[1]] : [names[0], event.target.value])}
+                onChange={(event) => setNames(names.map((name, i) => (i === side ? event.target.value : name)))}
                 className="min-h-12 w-full min-w-0 rounded-2xl bg-paper-under px-3 placeholder:text-ink-soft"
               />
             </label>
@@ -112,7 +135,7 @@ export function RaceBoard<Level, Q extends RaceQuestion>({ game }: { game: RaceG
       </form>
 
       <div ref={areaRef} tabIndex={-1} className="play-area" data-full={full || undefined}>
-        {full && <Stage key={round} game={game} level={level} goal={goal} names={teamNames} replay={() => setRound((value) => value + 1)} close={exit} />}
+        {full && <Stage key={round} game={game} level={level} goal={goal} names={teamNames.slice(0, count)} replay={() => setRound((value) => value + 1)} close={exit} />}
       </div>
     </>
   );
@@ -121,7 +144,8 @@ export function RaceBoard<Level, Q extends RaceQuestion>({ game }: { game: RaceG
 type StageProps<Level, Q> = { game: RaceGame<Level, Q>; level: Level; goal: number; names: string[]; replay: () => void; close: () => void };
 
 function Stage<Level, Q extends RaceQuestion>({ game, level, goal, names, replay, close }: StageProps<Level, Q>) {
-  const [race, setRace] = useState(() => createRace(game.deck(Math.random, level), goal));
+  const [race, setRace] = useState(() => createRace(game.deck(Math.random, level), goal, names.length as TeamCount));
+  const teams = names.length as TeamCount;
   const [ready, setReady] = useState(!game.prepare);
   const [count, setCount] = useState(COUNTDOWN);
   const [showResult, setShowResult] = useState(false);
@@ -163,34 +187,35 @@ function Stage<Level, Q extends RaceQuestion>({ game, level, goal, names, replay
   useEffect(() => {
     function press(event: KeyboardEvent) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      for (const side of SIDES) {
-        const choice = TEAMS[side].keys.findIndex((key) => key === event.key.toLowerCase());
+      if (event.key.length !== 1) return;
+      KEYS[teams].forEach((keys, side) => {
+        const choice = keys.indexOf(event.key.toLowerCase());
         if (choice >= 0) choose(side, choice);
-      }
+      });
     }
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
   });
 
   return (
-    <div className="class-race" onContextMenu={(event) => event.preventDefault()}>
+    <div className="class-race" data-crowd={teams > 2 || undefined} style={{ "--teams": teams } as CSSProperties} onContextMenu={(event) => event.preventDefault()}>
       <div className="flex items-center gap-3">
-        <div className="grid grow gap-1.5">
-          {SIDES.map((side) => (
-            <Track key={side} side={side} name={names[side]} score={race.teams[side].score} goal={goal} />
+        <div className="race-tracks grid grow gap-x-4 gap-y-1.5">
+          {names.map((name, side) => (
+            <Track key={side} side={side} name={name} score={race.teams[side].score} goal={goal} />
           ))}
         </div>
         <SoundToggle />
         <button type="button" className="button-quiet" onClick={close}>Kapat</button>
       </div>
 
-      <div className="relative grid min-h-0 grow grid-cols-2 gap-2 sm:gap-4">
-        {SIDES.map((side) => (
+      <div className="relative grid min-h-0 grow gap-2 sm:gap-4" style={{ gridTemplateColumns: `repeat(${teams}, minmax(0, 1fr))` }}>
+        {names.map((name, side) => (
           <Panel
             key={side}
             game={game}
             side={side}
-            name={names[side]}
+            name={name}
             team={race.teams[side]}
             hidden={count > 0}
             over={winner !== null}
@@ -272,9 +297,16 @@ function Result<Q extends RaceQuestion>({ game, race, names, winner, replay, clo
       <section aria-label="Sonuç" className="grid w-full max-w-2xl justify-items-center gap-3 rounded-3xl bg-paper p-5 text-center">
         <Buddy buddy={TEAMS[winner].buddy} mood="wow" className="buddy-hop h-[clamp(5rem,20vh,10rem)]" />
         <h2 role="status" className="m-0! font-display text-[clamp(2rem,7vh,4rem)] leading-none">{names[winner]} kazandı!</h2>
-        <p className="text-xl font-bold">
-          {names[0]} {race.teams[0].score} – {race.teams[1].score} {names[1]}
-        </p>
+        <ol className="flex! list-none! flex-wrap justify-center gap-x-6! gap-y-1! p-0! text-2xl font-bold tabular-nums">
+          {names
+            .map((name, side) => ({ name, side, score: race.teams[side].score }))
+            .sort((a, b) => b.score - a.score)
+            .map(({ name, side, score }) => (
+              <li key={side} className="flex items-center gap-1.5">
+                <Buddy buddy={TEAMS[side].buddy} className="size-8" /> {name} {score}
+              </li>
+            ))}
+        </ol>
         {race.missed.length > 0 ? (
           <div className="w-full rounded-2xl bg-paper-under p-3">
             <h3 className="m-0! font-bold">Birlikte tekrar edelim</h3>
@@ -285,7 +317,7 @@ function Result<Q extends RaceQuestion>({ game, race, names, winner, replay, clo
             </ul>
           </div>
         ) : (
-          <p>İki takım da hiç yanlış yapmadı!</p>
+          <p>Hiçbir takım yanlış yapmadı!</p>
         )}
         <div className="flex flex-wrap justify-center gap-3">
           <button type="button" className="button" onClick={replay}>Rövanş</button>

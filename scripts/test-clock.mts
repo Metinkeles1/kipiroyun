@@ -46,3 +46,28 @@ for (let i = 0; i < 80; i++) {
 }
 assert.deepEqual([session.status.right, session.hearts], [80, HEARTS]);
 console.log("Saat Kaç: 144 saatin okunuşu ve yanlış seçenekleri denendi.");
+
+// Yanlışlarım: yalnızca yanlış bilinenler gelir, hepsi bilinince biter; can ve rekor etkilenmez.
+const learner = new Session("2026-12-28", 9);
+const wrongAnswer = () => (learner.question.correct + 1) % 4;
+while (learner.result() === null) {
+  learner.answer(wrongAnswer());
+  learner.next();
+}
+const wrongTimes = learner.missed.map(({ options, correct }) => options[correct]).sort();
+assert.equal(wrongTimes.length, HEARTS);
+learner.practice();
+assert.deepEqual([learner.status.left, learner.hearts, learner.result()], [HEARTS, HEARTS, null]);
+learner.answer(wrongAnswer());
+learner.next();
+assert.deepEqual([learner.status.left, learner.hearts], [HEARTS, HEARTS], "yanlış soru sıranın sonuna geçer");
+const practiced: number[] = [];
+while (learner.status.phase === "asking") {
+  practiced.push(learner.question.options[learner.question.correct]);
+  learner.answer(learner.question.correct);
+  learner.next();
+}
+assert.deepEqual(practiced.sort(), wrongTimes);
+assert.deepEqual([learner.status.phase, learner.result(), learner.missed.length], ["practiced", null, HEARTS]);
+learner.restart();
+assert.deepEqual([learner.status.phase, learner.status.left, learner.missed.length], ["asking", 0, 0]);

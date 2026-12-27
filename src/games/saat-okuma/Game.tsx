@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Playing, SessionBoard } from "@/components/SessionBoard";
+import { Playing } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
+import { QuizBoard } from "../QuizBoard";
+import { Clock } from "./Clock";
 import { Session } from "./session";
+import { digital, spoken } from "./time";
 
 export default function Game() {
   return <Playing>{(day) => <Board day={day} />}</Playing>;
@@ -13,23 +16,22 @@ function Board({ day }: { day: DayKey }) {
   const [session] = useState(() => new Session(day));
 
   return (
-    <SessionBoard
+    <QuizBoard
       slug="saat-okuma"
       session={session}
-      tall
-      resultDelay={300}
-      replay={() => session.restart()}
       label="Bir saat sorusu ve dört seçenek"
-      load={async () => {
+      start={async () => {
         const { createGame } = await import("./scene");
         return (parent) => createGame(parent, session);
       }}
-      controls={({ right, phase }) => (
-        <button type="button" className="button-quiet" onClick={() => session.restart()} disabled={right === 0 && phase === "asking"}>
-          Yeniden
-        </button>
+      missed={({ options, correct }) => (
+        <>
+          <Clock time={options[correct]} label="" className="size-9 shrink-0" />
+          <span>
+            {digital(options[correct])} <span className="font-normal">· {spoken(options[correct])}</span>
+          </span>
+        </>
       )}
-      message={({ right, streak }) => (streak >= 3 ? `Art arda ${streak} doğru!` : `${right} doğru`)}
     />
   );
 }

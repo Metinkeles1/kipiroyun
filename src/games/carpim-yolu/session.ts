@@ -2,7 +2,7 @@ import type { DayKey } from "../../lib/day.ts";
 import { createRandom } from "../../lib/random.ts";
 import { newSeed, scoreResult } from "../../lib/score.ts";
 import { DailySession, type GameResult } from "../../lib/session.ts";
-import { HEARTS, LANES, createQuestion, secondsFor, multiplyLevel, withAnswers, type Level, type Question, type Sum } from "./rules.ts";
+import { HEARTS, LANES, createQuestion, sumText, secondsFor, multiplyLevel, withAnswers, type Level, type Question, type Sum } from "./rules.ts";
 
 /** Kaç doğruda bir can geri gelir. */
 export const HEART_EVERY = 10;
@@ -10,7 +10,7 @@ export const HEART_EVERY = 10;
 const REPEAT_AFTER = 3;
 const TURBO = 4;
 
-export type Phase = "choosing" | "playing" | "over";
+export type Phase = "choosing" | "playing" | "over" | "practiced";
 export type SessionEvent =
   | { type: "phase" }
   | { type: "question" }
@@ -18,7 +18,7 @@ export type SessionEvent =
   | { type: "turbo" }
   | { type: "right"; points: number; heart: boolean }
   | { type: "wrong" };
-export type SessionStatus = { phase: Phase; level: Level; solved: number; streak: number };
+export type SessionStatus = { phase: Phase; level: Level; solved: number; streak: number; /** Çalışılacak yanlış sayısı; normal oyunda 0 */ left: number };
 
 export class Session extends DailySession<SessionStatus, SessionEvent> {
   question: Question;
@@ -31,13 +31,17 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   /** Cevaptan sonraki bekleme ve cevabın sonucu */
   hold = 0;
   answered: "right" | "wrong" | null = null;
-  status: SessionStatus = { phase: "choosing", level: multiplyLevel(null), solved: 0, streak: 0 };
+  status: SessionStatus = { phase: "choosing", level: multiplyLevel(null), solved: 0, streak: 0, left: 0 };
+  /** Bu oyunda yanlış bilinen işlemler; her biri bir kez yazılır. */
+  wrongs: Sum[] = [];
+  private queue: Sum[] = [];
   private phase: Phase = "choosing";
   private level = multiplyLevel(null);
   private random: () => number;
   private solved = 0;
   private streak = 0;
   private asked = 0;
+  private left = 0;
   private missed: (Sum & { at: number })[] = [];
 
   constructor(day: DayKey, seed = newSeed()) {
@@ -72,8 +76,10 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     if (this.answered) {
       this.hold -= step;
       if (this.hold > 0) return;
-      if (this.hearts <= 0) {
-        this.phase = "over";
+      const practiced = this.left > 0 && this.queue.length === 0;
+      this.left = this.queue.length;
+      if (this.hearts <= 0 || practiced) {
+        this.phase = practiced ? "practiced" : "over";
         return this.emit({ type: "phase" });
       }
       this.ask();
@@ -90,6 +96,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       this.answered = "right";
       this.hold = 0.55;
       this.solved++;
+      this.queue.shift();
       this.streak++;
       const points = 10 + Math.min(5, this.streak - 1) * 2;
       this.score += points;
@@ -101,8 +108,14 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     this.answered = "wrong";
     this.hold = 2.4;
     this.streak = 0;
-    this.hearts--;
     const { a, b, op } = this.question;
+    if (this.left > 0) {
+      // Çalışmada can gitmez; bilinemeyen işlem sıranın sonuna geçer.
+      this.queue.push(this.queue.shift()!);
+      return this.emit({ type: "wrong" });
+    }
+    this.hearts--;
+    if (!this.wrongs.some((sum) => sumText(sum) === sumText(this.question))) this.wrongs.push({ a, b, op });
     this.missed.push({ a, b, op, at: this.asked + REPEAT_AFTER });
     this.emit({ type: "wrong" });
   }
@@ -110,8 +123,9 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   private ask() {
     this.asked++;
     const again = this.missed.findIndex(({ at }) => at <= this.asked);
-    this.question =
-      again === -1
+    this.question = this.queue.length > 0
+      ? withAnswers(this.random, this.queue[0])
+      : again === -1
         ? createQuestion(this.random, this.level, this.solved, this.asked > 1 ? this.question : null)
         : withAnswers(this.random, this.missed.splice(again, 1)[0]);
     this.answered = null;
@@ -119,11 +133,19 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     this.turbo = false;
   }
 
+  /** Yalnızca yanlış bilinen işlemler, hepsi bilinene kadar. Can gitmez, rekora yazılmaz. */
+  practice() {
+    if (this.wrongs.length === 0) return;
+    Object.assign(this, { score: 0, hearts: HEARTS, lane: 1, phase: "playing", solved: 0, streak: 0, asked: 0, missed: [], queue: [...this.wrongs], left: this.wrongs.length });
+    this.ask();
+    this.emit({ type: "phase" });
+  }
+
   restart(seed = newSeed()) {
     this.random = createRandom(seed);
     Object.assign(this, {
       score: 0, hearts: HEARTS, lane: 1, progress: 0, turbo: false, hold: 0, answered: null,
-      phase: "choosing", solved: 0, streak: 0, asked: 0, missed: [],
+      phase: "choosing", solved: 0, streak: 0, asked: 0, missed: [], wrongs: [], queue: [], left: 0,
     });
     this.emit({ type: "phase" });
   }
@@ -141,6 +163,6 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   }
 
   protected computeStatus(): SessionStatus {
-    return { phase: this.phase, level: this.level, solved: this.solved, streak: this.streak };
+    return { phase: this.phase, level: this.level, solved: this.solved, streak: this.streak, left: this.left };
   }
 }

@@ -70,7 +70,7 @@ export const categories: Record<
     pageTitle: "Eğitici Oyunlar: Çocuklar İçin Ücretsiz",
     description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, dört işlem, saat okuma, Türkiye haritası, bayraklar ve boyama. Üyelik yok.",
     about:
-      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları ve saat okuma, 2, 3 ve 4. sınıfta Çarpım Yolu, 4. sınıfta Türkiye Haritası iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri işlemi ve tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o soruları oynar. Matematik, Saat, Harita ve Bayrak Yarışı akıllı tahtada iki takımla oynanır.",
+      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları ve saat okuma, 2, 3 ve 4. sınıfta Çarpım Yolu, 4. sınıfta Türkiye Haritası iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri işlemi ve tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o soruları oynar. Matematik, Saat, Harita ve Bayrak Yarışı akıllı tahtada iki, üç veya dört takımla oynanır.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",
@@ -86,7 +86,7 @@ export const categories: Record<
     pageTitle: "Matematik Oyunları: Toplama, Çıkarma, Çarpım",
     description: "İlkokul çocukları için ücretsiz matematik oyunları: toplama, çıkarma, çarpma, bölme, saat okuma, sayı birleştirme, mangala.",
     about:
-      "Çarpım Yolu’nda 2’lerden 10’lara kadar istediğin tabloyu, istersen toplama, çıkarma ve bölmeyi de seçersin; bilemediğin soru birkaç soru sonra yeniden gelir. Hafıza Kartları’nın son 10 bölümünde işlemi sonucuyla eşlersin. Sayı Birleştirme’de sayılar ikiye katlanarak büyür, Mangala’da taşları sayıp hamleni önceden hesaplarsın. Öğretmenler Çarpım Yolu’nun bağlantısını seçtikleri sorularla sınıfa gönderebilir, Matematik Yarışı’nı akıllı tahtada iki takımla açabilir.",
+      "Çarpım Yolu’nda 2’lerden 10’lara kadar istediğin tabloyu, istersen toplama, çıkarma ve bölmeyi de seçersin; bilemediğin soru birkaç soru sonra yeniden gelir. Hafıza Kartları’nın son 10 bölümünde işlemi sonucuyla eşlersin. Sayı Birleştirme’de sayılar ikiye katlanarak büyür, Mangala’da taşları sayıp hamleni önceden hesaplarsın. Öğretmenler Çarpım Yolu’nun bağlantısını seçtikleri sorularla sınıfa gönderebilir, Matematik Yarışı’nı akıllı tahtada iki, üç veya dört takımla açabilir.",
   },
   "iki-kisilik": {
     name: "İki Kişilik",

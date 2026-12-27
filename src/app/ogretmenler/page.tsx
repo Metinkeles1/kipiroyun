@@ -23,7 +23,7 @@ const title = "Öğretmenler İçin Eğitici Oyunlar: Sınıfta Kullan";
 
 export const metadata = pageMetadata({
   title,
-  description: "Sınıf öğretmenleri için ücretsiz oyunlar: akıllı tahtada iki takım yarışı, dört işlem, Türkiye haritası ve yazdırılabilir sayfalar. Üyelik yok.",
+  description: "Sınıf öğretmenleri için ücretsiz oyunlar: akıllı tahtada takım yarışı, dört işlem, Türkiye haritası ve yazdırılabilir sayfalar. Üyelik yok.",
   path,
   shareImage: "/paylasim/kategori-egitici.png",
 });
@@ -58,8 +58,8 @@ export default function Page() {
         {site.name}’daki oyunlar tarayıcıda açılır. Öğrenciler üye olmaz, uygulama indirmez, bilgi vermez.
       </p>
 
-      <h2>Akıllı tahtada iki takım yarışı</h2>
-      <p className="mb-3">Tahta ikiye bölünür, iki takım aynı soruları aynı anda çözer. Matematikte işlemleri siz seçersiniz: yalnızca toplama, toplama ve çarpma veya hepsi karışık. Yarış bitince yanlış yapılan sorular listelenir.</p>
+      <h2>Akıllı tahtada takım yarışı</h2>
+      <p className="mb-3">İki, üç veya dört takım aynı soruları aynı anda çözer. Matematikte işlemleri siz seçersiniz: yalnızca toplama, toplama ve çarpma veya hepsi karışık. Yarış bitince yanlış yapılan sorular listelenir.</p>
       <ul className="auto-rows-fr grid-cols-2 gap-3! list-none! p-0! sm:grid-cols-4">
         {races.map((race) => (
           <RaceCard key={race.path} race={race} />
@@ -92,7 +92,8 @@ export default function Page() {
         </li>
       </ul>
       <p className="mt-4">
-        Kâğıtla çalışmak için <Link href="/carpim-tablosu" className="font-bold text-blue underline">dolu ve boş çarpım tablosunu</Link> veya{" "}
+        Kâğıtla çalışmak için <Link href="/calisma-kagidi" className="font-bold text-blue underline">kendi çalışma kâğıdınızı hazırlayın</Link> veya{" "}
+        <Link href="/carpim-tablosu" className="font-bold text-blue underline">dolu ve boş çarpım tablosunu</Link>,{" "}
         <Link href="/turkiye-haritasi" className="font-bold text-blue underline">numaralı ve boş Türkiye haritasını</Link> yazdırabilirsiniz.
       </p>
 

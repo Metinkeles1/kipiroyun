@@ -86,13 +86,16 @@ export function RacePage({ race, title, heading, description, intro, choose, pla
       ))}
       <h3>Hangi cihazda oynanır?</h3>
       <p>Akıllı tahta, tablet ve bilgisayar en rahatıdır. Telefonda da açılır; iki kişi ekranın iki yanından dokunur.</p>
-      <h3>İki kişi aynı anda dokunabilir mi?</h3>
+      <h3>Üç veya dört takım yarışabilir mi?</h3>
+      <p>Evet. Tablette, bilgisayarda ve akıllı tahtada başlamadan önce 2, 3 veya 4 takım seçin. Telefonda ekran dar olduğu için iki takım vardır.</p>
+      <h3>Aynı anda dokunabilir miyiz?</h3>
       <p>
         Cihazınız çoklu dokunmayı destekliyorsa evet. Desteklemiyorsa dokunuşlardan biri algılanmayabilir. O zaman
-        klavye kullanın: sol takım A, S, D; sağ takım J, K, L tuşlarına basar.
+        klavye kullanın: iki takımda soldaki A, S, D; sağdaki J, K, L tuşlarına basar. Üç takımda ortadaki F, G, H kullanır. Dört takımda tuşlar soldan
+        sağa 1 2 3, A S D, J K L ve 8 9 0’dır.
       </p>
       <h3>İki ayrı bilgisayardan yarışabilir miyiz?</h3>
-      <p>Hayır. İki taraf da aynı ekranda oynar.</p>
+      <p>Hayır. Bütün takımlar aynı ekranda oynar.</p>
       <h3>Tahtada internet yavaşsa ne olur?</h3>
       <p>Geri sayım başladıktan sonra yarış internet istemez. Sayfayı teneffüste açıp bekletebilirsiniz.</p>
       <h3>Yazdığımız adlar kaydedilir mi?</h3>

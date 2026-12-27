@@ -16,7 +16,7 @@ export default function Page() {
       title={title}
       heading="İki Kişilik Gölge Bulma Oyunu"
       description={description}
-      intro="Ekran ikiye bölünür. İki çocuk veya iki takım aynı gölgeleri görür, hedefe önce varan kazanır."
+      intro="İki çocuk veya akıllı tahtada dört takıma kadar herkes aynı gölgeleri görür, hedefe önce varan kazanır."
       choose="Gölgelerin düz mü, dönük mü duracağını seçin."
       play="Gölgenin sahibine dokunun."
       classTips={[

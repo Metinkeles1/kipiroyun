@@ -5,7 +5,8 @@ const Line = ({ shape: { d, fill = "none", stroke, width }, turn }: { shape: Sha
   <path d={d} fill={fill} stroke={stroke} strokeWidth={width} strokeLinecap="round" transform={turn === undefined ? undefined : `rotate(${turn})`} />
 );
 
-export function Clock({ time, label, className }: { time: number; label: string; className?: string }) {
+/** time null ise kollar çizilmez; öğrenci kâğıtta kendisi çizer. */
+export function Clock({ time, label, className }: { time: number | null; label: string; className?: string }) {
   return (
     <svg viewBox="-50 -50 100 100" className={className} role="img" aria-label={label}>
       {FACE.map((shape) => (
@@ -16,8 +17,12 @@ export function Clock({ time, label, className }: { time: number; label: string;
           <text key={text} x={x} y={y + NUMBER_SIZE * 0.36}>{text}</text>
         ))}
       </g>
-      <Line shape={MINUTE_HAND} turn={minuteAngle(time)} />
-      <Line shape={HOUR_HAND} turn={hourAngle(time)} />
+      {time !== null && (
+        <>
+          <Line shape={MINUTE_HAND} turn={minuteAngle(time)} />
+          <Line shape={HOUR_HAND} turn={hourAngle(time)} />
+        </>
+      )}
       <Line shape={PIN} />
     </svg>
   );

@@ -131,12 +131,12 @@ export default function Page() {
         <ol>
           <li>Oyunu teneffüste bir kez açın. Sayfa açılmıyorsa tahtadaki başka bir tarayıcıyı deneyin.</li>
           <li>Klavye varsa F11 tuşu, tek kişilik oyunlarda da oyunun üstündeki düğme tam ekran yapar.</li>
-          <li>İki öğrenci aynı anda dokunup birini deneyin. Tahta tek dokunuş alıyorsa sıra ile oynatın veya klavyeyi kullanın.</li>
+          <li>Takım sayısı kadar öğrenci aynı anda dokunup denesin. Tahta hepsini algılamıyorsa sıra ile oynatın veya klavyeyi kullanın.</li>
           <li>Ses kapalı başlar. İsterseniz hoparlör simgesinden açın.</li>
         </ol>
         <h2>30 kişilik sınıfta nasıl oynanır?</h2>
         <p>
-          Sınıfı iki takıma bölün. Tahtaya her takımdan bir öğrenci gelsin, her üç soruda bir değişsin. Yerindekiler cevabı söylemesin, kâğıda
+          Sınıfı iki, üç veya dört takıma bölün; yarıştan önce takım sayısını seçin. Tahtaya her takımdan bir öğrenci gelsin, her üç soruda bir değişsin. Yerindekiler cevabı söylemesin, kâğıda
           yazsın. Yarış bitince ekranda yanlış yapılan sorular listelenir; onları birlikte çözün.
         </p>
         <h2>Sık sorulanlar</h2>

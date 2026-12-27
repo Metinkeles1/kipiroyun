@@ -17,7 +17,7 @@ export default function Page() {
       title={title}
       heading="İki Kişilik Matematik Oyunu"
       description={description}
-      intro="Çarpım tablosu ve dört işlem yarışması. Ekran ikiye bölünür. İki kişi veya iki takım aynı soruları çözer, hedefe önce varan kazanır."
+      intro="Çarpım tablosu ve dört işlem yarışması. İki kişi veya akıllı tahtada dört takıma kadar herkes aynı soruları çözer, hedefe önce varan kazanır."
       choose="İşlemi seçin: yalnızca toplama, toplama ve çarpma birlikte veya dört işlem karışık. Çarpma ve bölmede tabloyu, toplama ve çıkarmada en büyük sayıyı belirleyin."
       play="Doğru sonuca dokunun."
       classTips={[

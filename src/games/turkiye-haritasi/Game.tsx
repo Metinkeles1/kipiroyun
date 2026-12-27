@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Playing, SessionBoard } from "@/components/SessionBoard";
+import { Playing } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
+import { QuizBoard } from "../QuizBoard";
+import { REGIONS, provinceOf } from "./provinces";
+import { answerName } from "./rules";
 import { Session } from "./session";
 
 export default function Game() {
@@ -13,23 +16,20 @@ function Board({ day }: { day: DayKey }) {
   const [session] = useState(() => new Session(day));
 
   return (
-    <SessionBoard
+    <QuizBoard
       slug="turkiye-haritasi"
       session={session}
-      tall
-      resultDelay={300}
-      replay={() => session.restart()}
       label="Türkiye haritası ve dört seçenek"
-      load={async () => {
+      start={async () => {
         const { createGame } = await import("./scene");
         return (parent) => createGame(parent, session);
       }}
-      controls={({ right, phase }) => (
-        <button type="button" className="button-quiet" onClick={() => session.restart()} disabled={right === 0 && phase === "asking"}>
-          Yeniden
-        </button>
+      missed={(question) => (
+        <span>
+          {answerName(question)}
+          {question.kind !== "region" && <span className="font-normal"> · {REGIONS[provinceOf(question.options[question.correct]).region]}</span>}
+        </span>
       )}
-      message={({ right, streak }) => (streak >= 3 ? `Art arda ${streak} doğru!` : `${right} doğru`)}
     />
   );
 }

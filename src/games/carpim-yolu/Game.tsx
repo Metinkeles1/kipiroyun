@@ -5,8 +5,9 @@ import { Garage } from "@/components/Garage";
 import { Playing, SessionBoard } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
 import { tableName } from "@/lib/tableName";
-import { LIMITS, LIMIT_NAMES, OPS, OP_NAMES, SIGNS, TABLES, parseLevel, toggleOp, usesLimit, writeLevel, type Level, type Op } from "./rules";
+import { LIMITS, LIMIT_NAMES, OPS, OP_NAMES, SIGNS, TABLES, parseLevel, solve, sumText, toggleOp, usesLimit, writeLevel, type Level, type Op } from "./rules";
 import { Session } from "./session";
+import { practicedNotice } from "../practiced";
 
 /** "7’ler", "Toplama ve Çarpma" veya "Dört işlem" */
 function levelName({ ops, table }: Level) {
@@ -52,7 +53,9 @@ function Board({ day }: { day: DayKey }) {
           {phase !== "choosing" && <ShareLevel key={writeLevel(level)} level={level} />}
         </>
       )}
-      message={({ phase, level, solved }) => (phase === "choosing" ? "Sorunu seç!" : `${levelName(level)} · ${solved} doğru`)}
+      message={({ phase, level, solved, left }) => (phase === "choosing" ? "Sorunu seç!" : left > 0 ? `Yanlışlarım: ${left} kaldı` : `${levelName(level)} · ${solved} doğru`)}
+      review={() => ({ items: session.wrongs.map((sum) => `${sumText(sum)} = ${solve(sum)}`), practice: () => session.practice() })}
+      notice={({ phase }) => (phase === "practiced" ? practicedNotice(() => session.restart()) : null)}
     />
   );
 }

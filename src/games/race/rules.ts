@@ -1,10 +1,13 @@
-/** İki kişilik yarış: iki taraf aynı soruları aynı sırayla çözer, hedefe önce varan kazanır. Soruyu her oyun kendi verir. */
+/** Yarış: iki, üç veya dört taraf aynı soruları aynı sırayla çözer, hedefe önce varan kazanır. Soruyu her oyun kendi verir. */
 export const GOALS = [10, 15, 20] as const;
 export type Goal = (typeof GOALS)[number];
 /** Yanlış cevaplanan soru, o tarafa en az bu kadar soru sonra yeniden gelir. */
 export const RETRY_AFTER = 3;
 export const DECK_SIZE = 90;
-export type Side = 0 | 1;
+export const TEAM_COUNTS = [2, 3, 4] as const;
+export type TeamCount = (typeof TEAM_COUNTS)[number];
+/** Tarafın soldan sırası */
+export type Side = number;
 
 /** id aynıysa soru aynıdır. Her soruda üç cevap vardır. */
 export type RaceQuestion<Answer = unknown> = { id: string; answers: Answer[]; correct: number };
@@ -20,7 +23,7 @@ export type Team<Q> = {
   asked: number;
   retries: { question: Q; at: number }[];
 };
-export type Race<Q> = { goal: number; deck: Q[]; teams: [Team<Q>, Team<Q>]; missed: Q[]; winner: Side | null };
+export type Race<Q> = { goal: number; deck: Q[]; teams: Team<Q>[]; missed: Q[]; winner: Side | null };
 
 export function shuffle<T>(random: () => number, items: T[]): T[] {
   for (let i = items.length - 1; i > 0; i--) {
@@ -48,14 +51,14 @@ export function createDeck<T, Q extends RaceQuestion>(random: () => number, topi
   return order.map(ask);
 }
 
-export function createRace<Q extends RaceQuestion>(deck: Q[], goal: number): Race<Q> {
+export function createRace<Q extends RaceQuestion>(deck: Q[], goal: number, count: TeamCount = 2): Race<Q> {
   const team = (): Team<Q> => ({ score: 0, question: deck[0], picked: null, next: 1, asked: 1, retries: [] });
-  return { goal, deck, teams: [team(), team()], missed: [], winner: null };
+  return { goal, deck, teams: Array.from({ length: count }, team), missed: [], winner: null };
 }
 
 const withTeam = <Q>(race: Race<Q>, side: Side, team: Team<Q>): Race<Q> => ({
   ...race,
-  teams: side === 0 ? [team, race.teams[1]] : [race.teams[0], team],
+  teams: race.teams.map((other, i) => (i === side ? team : other)),
 });
 
 /** Yeniden sorulan soruda cevapların yeri değişir; yeri ezberleyen değil, cevabı bilen kazanır. */

@@ -18,7 +18,7 @@ export default function Page() {
       title={title}
       heading="İki Kişilik Bayrak Oyunu"
       description={description}
-      intro="Ekran ikiye bölünür. İki kişi veya iki takım aynı bayrakları görür, hedefe önce varan kazanır."
+      intro="İki kişi veya akıllı tahtada dört takıma kadar herkes aynı bayrakları görür, hedefe önce varan kazanır."
       choose="Düzeyi seçin: kolayda çok tanınan ülkeler, zorda listedeki bütün ülkeler vardır."
       play="Bayrağın ülkesine dokunun; bazı sorularda ülkenin adı yazar, bayrağını bulursunuz."
       classTips={[

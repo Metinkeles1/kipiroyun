@@ -1,6 +1,7 @@
 import type { DayKey } from "../lib/day.ts";
 import { newSeed, scoreResult } from "../lib/score.ts";
 import { createRandom } from "../lib/random.ts";
+import { shuffle } from "./race/rules.ts";
 import { DailySession, type GameResult } from "../lib/session.ts";
 
 /** Dört seçenekli bilmecelerin ortak oturumu: can, puan, seri ve sıradaki soru. Soruyu oyun verir. */
@@ -11,7 +12,7 @@ const MEMORY = 10;
 
 export type QuizQuestion = { options: readonly unknown[]; correct: number };
 export type QuizEvent = { type: "question" } | { type: "answer"; picked: number; points: number; heart: boolean } | { type: "phase" };
-export type QuizStatus = { phase: "asking" | "shown" | "over"; right: number; streak: number };
+export type QuizStatus = { phase: "asking" | "shown" | "over" | "practiced"; right: number; streak: number; /** Çalışılacak yanlış sayısı; normal oyunda 0 */ left: number };
 
 export abstract class QuizSession<Q extends QuizQuestion, Id extends string | number> extends DailySession<QuizStatus, QuizEvent> {
   question!: Q;
@@ -20,7 +21,10 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
   score = 0;
   hearts = HEARTS;
   picked: number | null = null;
-  status: QuizStatus = { phase: "asking", right: 0, streak: 0 };
+  status: QuizStatus = { phase: "asking", right: 0, streak: 0, left: 0 };
+  /** Bu oyunda yanlış bilinen sorular; aynı konu bir kez yazılır. */
+  missed: Q[] = [];
+  private queue: Q[] = [];
   private phase: QuizStatus["phase"] = "asking";
   private random!: () => number;
   private right = 0;
@@ -39,7 +43,7 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
 
   private begin(seed: number) {
     this.random = createRandom(seed);
-    Object.assign(this, { score: 0, hearts: HEARTS, picked: null, phase: "asking", right: 0, streak: 0, index: 0, recent: [] });
+    Object.assign(this, { score: 0, hearts: HEARTS, picked: null, phase: "asking", right: 0, streak: 0, index: 0, recent: [], missed: [], queue: [] });
     this.question = this.create();
     this.following = this.create();
   }
@@ -65,7 +69,11 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
       if (heart) this.hearts++;
     } else {
       this.streak = 0;
-      this.hearts--;
+      if (this.queue.length === 0) {
+        this.hearts--;
+        const id = this.idOf(this.question);
+        if (!this.missed.some((question) => this.idOf(question) === id)) this.missed.push(this.question);
+      }
     }
     this.emit({ type: "answer", picked: option, points, heart });
   }
@@ -77,11 +85,41 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
       this.phase = "over";
       return this.emit({ type: "phase" });
     }
-    this.question = this.following;
-    this.following = this.create();
+    if (this.queue.length > 0) {
+      const done = this.queue.shift()!;
+      if (this.picked !== done.correct) this.queue.push(this.mixed(done));
+      if (this.queue.length === 0) {
+        this.phase = "practiced";
+        return this.emit({ type: "phase" });
+      }
+      this.line();
+    } else {
+      this.question = this.following;
+      this.following = this.create();
+    }
     this.picked = null;
     this.phase = "asking";
     this.emit({ type: "question" });
+  }
+
+  /** Yalnızca yanlış bilinen sorular, hepsi bilinene kadar. Can gitmez, rekora yazılmaz. */
+  practice() {
+    if (this.missed.length === 0) return;
+    this.queue = this.missed.map((question) => this.mixed(question));
+    Object.assign(this, { score: 0, hearts: HEARTS, picked: null, phase: "asking", right: 0, streak: 0 });
+    this.line();
+    this.emit({ type: "question" });
+  }
+
+  private line() {
+    this.question = this.queue[0];
+    this.following = this.queue[1] ?? this.queue[0];
+  }
+
+  /** Cevapların yeri değişir; yeri ezberleyen değil, cevabı bilen geçer. */
+  private mixed(question: Q): Q {
+    const order = shuffle(this.random, question.options.map((_, i) => i));
+    return { ...question, options: order.map((i) => question.options[i]), correct: order.indexOf(question.correct) };
   }
 
   restart(seed = newSeed()) {
@@ -102,6 +140,6 @@ export abstract class QuizSession<Q extends QuizQuestion, Id extends string | nu
   }
 
   protected computeStatus(): QuizStatus {
-    return { phase: this.phase, right: this.right, streak: this.streak };
+    return { phase: this.phase, right: this.right, streak: this.streak, left: this.queue.length };
   }
 }

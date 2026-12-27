@@ -16,7 +16,7 @@ export default function Page() {
       title={title}
       heading="İki Kişilik Saat Okuma Oyunu"
       description={description}
-      intro="Ekran ikiye bölünür. İki kişi veya iki takım aynı saatleri okur, hedefe önce varan kazanır."
+      intro="İki kişi veya akıllı tahtada dört takıma kadar herkes aynı saatleri okur, hedefe önce varan kazanır."
       choose="Saatleri seçin: tam, yarım, çeyrek veya beşer dakika."
       play="Saatin kaçı gösterdiğine dokunun; bazı sorularda okunuşu yazar, saati bulursunuz."
       classTips={[
