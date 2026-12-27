@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -46,7 +47,8 @@ export default function Page() {
       <h2>Öğretmenler için</h2>
       <p>
         Çarpım Yolu’nda bir tablo seçip bağlantısını sınıfa gönderebilirsiniz. Öğrenci bağlantıya dokununca üye olmadan
-        doğrudan o tabloyla oynar.
+        doğrudan o tabloyla oynar.{" "}
+        <Link href="/ogretmenler" className="font-bold text-blue underline">Sınıf etkinlikleri ve hazır bağlantılar</Link>
       </p>
     </div>
   );

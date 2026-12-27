@@ -4,6 +4,7 @@ import { CalendarLeaf } from "@/components/CalendarLeaf";
 import { CategoryNav } from "@/components/CategoryNav";
 import { Greeting } from "@/components/Greeting";
 import { GameList } from "@/components/GameList";
+import { GuideNav } from "@/components/GuideNav";
 import { JsonLd } from "@/components/JsonLd";
 import { WeekStrip } from "@/components/WeekStrip";
 import { categories, categoryPath, gamePath, games } from "@/games";
@@ -64,6 +65,10 @@ export default function Page() {
           <p>
             Anne, baba veya öğretmen misin? <TextLink href="/veliler">Güvenlik ve gizlilik bilgilerini oku.</TextLink>
           </p>
+        </section>
+        <section>
+          <h2 className="mb-3 font-display text-3xl leading-none">Dersler ve sınıflar</h2>
+          <GuideNav />
         </section>
       </div>
     </div>

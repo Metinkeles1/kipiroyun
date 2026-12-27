@@ -5,6 +5,7 @@ import { Buddy } from "@/components/Buddy";
 import { Clouds, Hills } from "@/components/Scenery";
 import { categories, categoryPath, categorySlugs } from "@/games";
 import { buddies } from "@/lib/buddies";
+import { guides } from "@/lib/guides";
 import { site } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -37,10 +38,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main className="relative grow">{children}</main>
         <Hills />
         <footer className="bg-grass text-grass-ink">
-          <nav aria-label="Kategoriler" className="mx-auto flex w-full max-w-5xl flex-wrap gap-x-5 px-4 pb-6">
+          <nav aria-label="Bütün sayfalar" className="mx-auto flex w-full max-w-5xl flex-wrap gap-x-5 px-4 pb-6">
             {categorySlugs.map((slug) => (
               <Link key={slug} href={categoryPath(slug)} className="inline-flex min-h-11 items-center font-bold underline">
                 {categories[slug].title}
+              </Link>
+            ))}
+            {guides.map(({ path, name }) => (
+              <Link key={path} href={path} className="inline-flex min-h-11 items-center font-bold underline">
+                {name}
               </Link>
             ))}
             <Link href="/arkadaslar" className="inline-flex min-h-11 items-center font-bold underline">

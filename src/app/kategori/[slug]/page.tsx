@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CategoryNav } from "@/components/CategoryNav";
 import { GameList } from "@/components/GameList";
+import { GuideNav } from "@/components/GuideNav";
 import { JsonLd } from "@/components/JsonLd";
 import { categories, categoryPath, categorySlugs, gamesIn } from "@/games";
 import type { CategorySlug } from "@/games/types";
@@ -34,6 +35,12 @@ export default async function Page({ params }: Props) {
       <p className="mb-6 mt-1 text-ink-soft">{description}</p>
       <GameList games={gamesIn(slug)} />
       <p className="mt-8 max-w-[65ch]">{about}</p>
+      {(slug === "egitici" || slug === "matematik" || slug === "okul-oncesi") && (
+        <section className="mt-8">
+          <h2 className="mb-3 font-display text-2xl leading-none">Dersler ve sınıflar</h2>
+          <GuideNav />
+        </section>
+      )}
       <section className="mt-8">
         <h2 className="mb-3 font-display text-2xl leading-none">Başka oyun türleri</h2>
         <CategoryNav current={slug} />

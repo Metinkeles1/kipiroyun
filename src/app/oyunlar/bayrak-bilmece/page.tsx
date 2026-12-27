@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GamePage, gameMetadata } from "@/components/GamePage";
 import { bayrakBilmece as game } from "@/games/bayrak-bilmece/meta";
 
@@ -20,6 +21,10 @@ export default function Page() {
       ]}
       questions={[
         ["Kaç bayrak var?", "53 ülkenin bayrağı var. Önce en tanınanlar gelir, ilerledikçe yenileri eklenir."],
+        [
+          "Bayrakları oynamadan önce görebilir miyim?",
+          <Link key="liste" href="/ulke-bayraklari" className="font-bold text-blue underline">53 ülkenin bayrağı ve başkenti listede</Link>,
+        ],
         ["Bayraklar nereden alındı?", "Açık kaynaklı flag-icons setinden. Lisansı sayfanın altındaki bağlantıda yazar."],
         ["Başkentler de soruluyor mu?", "Sorulmaz ama her cevaptan sonra gösterilir; böylece oynarken öğrenirsin."],
       ]}

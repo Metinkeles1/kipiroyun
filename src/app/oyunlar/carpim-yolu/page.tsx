@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GamePage, gameMetadata } from "@/components/GamePage";
 import { carpimYolu as game } from "@/games/carpim-yolu/meta";
 
@@ -25,6 +26,10 @@ export default function Page() {
         [
           "Öğrencime belli bir tabloyu nasıl gönderirim?",
           "Tabloyu seçip oyunu başlat, sonra “Tabloyu gönder” düğmesine bas. Bağlantıyı açan çocuk doğrudan o tabloyla başlar.",
+        ],
+        [
+          "Tablonun tamamı nerede?",
+          <Link key="tablo" href="/carpim-tablosu" className="font-bold text-blue underline">Çarpım tablosunu gör, ipuçlarını oku ve yazdır</Link>,
         ],
         ["Oyun hızlanıyor mu?", "Biraz. Ama her soruda düşünecek en az üç saniye kalır."],
         ["Arabamı değiştirebilir miyim?", "Evet. Yıldız topladıkça garajda yeni araçlar açılır."],
