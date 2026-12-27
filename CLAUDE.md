@@ -13,6 +13,7 @@
 - Site arayüzü: Tailwind CSS 4.
 - Bütün oyunlar: **Phaser 4** + TypeScript.
 - Kayıt: `localStorage` (her erişim `try/catch` içinde). Sunucu yok.
+- GitHub deposu: `Metinkeles1/kipiroyun` (eski adı `oynabi`). Eski adla yeni depo açılmaz; açılırsa eski adresin yönlendirmesi bozulur.
 - Yayın: Cloudflare, `out/` klasörü, `kipiroyun` worker'ı. `www` ve eski `workers.dev` adresini `redirect/` klasöründeki `oynabi` worker'ı yönlendirir.
 - `main` dalına gönderilen her commit `kipiroyun` worker'ında kendiliğinden derlenir ve canlıya çıkar. `oynabi` worker'ı GitHub'a bağlanmaz; bağlanırsa yönlendirme bozulur.
 - Analiz: Cloudflare Web Analytics. Kodu Cloudflare sayfaya kendisi ekler; projeye ayrıca eklenmez.
