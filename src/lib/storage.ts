@@ -4,7 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 
 // Gizli sekmede veya depolama doluyken localStorage hata verebilir; oyun yine de çalışmalı.
 // Yazılamayan değerler sayfa açık kaldığı sürece bellekte tutulur.
-const PREFIX = "oynabi:v1:";
+const PREFIX = "kipiroyun:v1:";
 const fallback = new Map<string, string>();
 const listeners = new Set<() => void>();
 
