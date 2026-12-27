@@ -10,7 +10,8 @@ import { useToday } from "@/lib/useToday";
 import { formatScore, parseBest } from "@/lib/score";
 import { StarIcon } from "./Stars";
 
-export function GameList({ games }: { games: GameMeta[] }) {
+/** `wide`: sayfanın tam genişliğini kullanan liste, büyük ekranda beş sütun olur. */
+export function GameList({ games, wide = false }: { games: GameMeta[]; wide?: boolean }) {
   const today = useToday();
   const { byGame } = useStars();
   const histories = useStoredList(games.map((game) => `${game.slug}:history`)).map(parseHistory);
@@ -18,7 +19,7 @@ export function GameList({ games }: { games: GameMeta[] }) {
   const records = useStoredList(games.map((game) => `${game.slug}:best`)).map(parseBest);
 
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+    <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${wide ? "lg:grid-cols-5" : ""}`}>
       {games.map((game, index) => (
         <li key={game.slug}>
           <Link
@@ -26,7 +27,7 @@ export function GameList({ games }: { games: GameMeta[] }) {
             className="flex h-full flex-col overflow-hidden rounded-3xl bg-paper shadow-leaf transition-transform duration-150 hover:-translate-y-1"
           >
             {/* İlk sıradaki kapaklar ekranda hemen görünür. */}
-            <img src={game.cover} alt="" width={240} height={240} className="aspect-square w-full" loading={index < 4 ? "eager" : "lazy"} />
+            <img src={game.cover} alt="" width={240} height={240} className="aspect-square w-full" loading={index < (wide ? 5 : 4) ? "eager" : "lazy"} />
             <span className="flex grow flex-col p-3">
               <span className="font-display text-2xl leading-none">{game.name}</span>
               <span className="mt-1 leading-tight text-ink-soft">{game.aim}</span>
