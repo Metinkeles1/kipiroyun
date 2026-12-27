@@ -66,6 +66,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 20 | Kahramanını Yap | kahramanini-yap | 27 Aralık 2026 |
 | 21 | Kahraman Boyama | kahraman-boyama | 27 Aralık 2026 |
 | 22 | Gölge Bul | golge-bul | 27 Aralık 2026 |
+| 23 | Mahalle Koşusu | mahalle-kosusu | 27 Aralık 2026 |
 
 ## İlk oyun: Renk Sıralama
 
@@ -79,7 +80,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu ve Bayrak Bilmece'de bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece ve Mahalle Koşusu'nda bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -104,6 +105,13 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Boyama parçasının üstü başka parçayla tamamen örtülmez; dokunulamayan parça bölümü bitirilemez yapar.
 - Boyama tahtası ortaktır: `boyama/PaintBoard.tsx`. Kahramanını Yap parçaları `kahramanini-yap/parts.ts` içindedir. Hepsinin testi `test-heroes.mts`.
 - Gölge Bul skor oyunudur; Kahramanını Yap 20 bölümdür, "Kendin yap" düğmesi serbest oyunu açar.
+
+## Mahalle Koşusu
+
+- Üç şeritli sonsuz koşu; Kıpır Ekibi arkadan görünür, Terlik Nine kovalar. Tren, ray, polis gibi benzer oyunların tanınan ögeleri eklenmez.
+- `rules.ts` yol ve engeller, `session.ts` koşu, `view.ts` üç boyutlu görünüm, `art.ts` mahalle çizimleri, `runners.ts` kahramanların arkadan çizimi ve açılma yıldızları.
+- Kahramanlar yalnızca görünüşte farklıdır, hızları aynıdır. Yeni kahramanın arkadan çizimi `runners.ts` içine eklenir.
+- Engel dizilişi veya hız değişince `test-street.mts` çalıştırılır; dikkatli bot hiç çarpmamalıdır.
 
 ## Hazır (açık kaynak) içerik
 

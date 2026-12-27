@@ -24,6 +24,7 @@ const loaders = {
   "meyve-dilimle": dynamic(() => import("@/games/meyve-dilimle/Game"), { ssr: false, loading: BoardLoading }),
   "bayrak-bilmece": dynamic(() => import("@/games/bayrak-bilmece/Game"), { ssr: false, loading: BoardLoading }),
   boyama: dynamic(() => import("@/games/boyama/Game"), { ssr: false, loading: BoardLoading }),
+  "mahalle-kosusu": dynamic(() => import("@/games/mahalle-kosusu/Game"), { ssr: false, loading: BoardLoading }),
   "kahraman-boyama": dynamic(() => import("@/games/kahraman-boyama/Game"), { ssr: false, loading: BoardLoading }),
   "golge-bul": dynamic(() => import("@/games/golge-bul/Game"), { ssr: false, loading: BoardLoading }),
   "kahramanini-yap": dynamic(() => import("@/games/kahramanini-yap/Game"), { ssr: false, loading: BoardLoading }),

@@ -13,6 +13,7 @@ import { hafizaKartlari } from "./hafiza-kartlari/meta";
 import { kahramanBoyama } from "./kahraman-boyama/meta";
 import { kahramaniniYap } from "./kahramanini-yap/meta";
 import { kediyiYakala } from "./kediyi-yakala/meta";
+import { mahalleKosusu } from "./mahalle-kosusu/meta";
 import { mangala } from "./mangala/meta";
 import { meyveDilimle } from "./meyve-dilimle/meta";
 import { otoparktanCik } from "./otoparktan-cik/meta";
@@ -27,6 +28,7 @@ import type { CategorySlug, GameMeta } from "./types";
 
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
+  mahalleKosusu,
   kahramaniniYap,
   kahramanBoyama,
   golgeBul,
@@ -126,7 +128,7 @@ export const categories: Record<
     name: "Refleks",
     title: "Refleks Oyunları",
     pageTitle: "Refleks Oyunları: Tek Dokunuşla Oyna",
-    description: "Koş, zıpla, meyve dilimle, canavarlara pompayla vur. Tek dokunuşla oynanan ücretsiz refleks oyunları. İndirmeden, üye olmadan.",
+    description: "Terlik Nine’den kaç, zıpla, meyve dilimle, canavarlara pompayla vur. Tek dokunuşla oynanan ücretsiz refleks oyunları. İndirmeden, üye olmadan.",
     about:
       "Bu oyunlarda bölüm yoktur: oyun giderek hızlanır, sen de kendi rekorunu geçmeye çalışırsın. Bir tur birkaç dakika sürer, tek parmak yeter. Aştığın her skor hedefi yıldız kazandırır.",
   },
