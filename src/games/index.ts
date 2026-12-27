@@ -66,7 +66,7 @@ export const categories: Record<
     pageTitle: "Eğitici Oyunlar: Çocuklar İçin Ücretsiz",
     description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, bayraklar, harfler, kelimeler ve boyama. Üyelik yok.",
     about:
-      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o tabloyu oynar.",
+      "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o tabloyu oynar. Çarpım ve Bayrak Yarışı akıllı tahtada iki takımla oynanır.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",
@@ -88,9 +88,9 @@ export const categories: Record<
     name: "İki Kişilik",
     title: "İki Kişilik Oyunlar",
     pageTitle: "İki Kişilik Oyunlar: Aynı Telefonda Oyna",
-    description: "Aynı ekranda oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş, Hafıza Kartları ve Çarpım Yarışı.",
+    description: "Aynı ekranda oynanan ücretsiz iki kişilik oyunlar: Dörtlü, Mangala, Dokuz Taş, Hafıza Kartları; çarpım, bayrak ve gölge yarışları.",
     about:
-      "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. Çarpım Yarışı’nda sıra beklenmez, ikiniz aynı anda oynarsınız. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
+      "Oyunu aç, “İki kişi oyna” düğmesine bas ve telefonu aranıza koy. Sıra sende mi, arkadaşında mı ekranda yazar. Çarpım, Bayrak ve Gölge Yarışı’nda sıra beklenmez, ikiniz aynı anda oynarsınız. İnternetten yabancı biriyle oynanmaz, sohbet yoktur. Arkadaşın yoksa Dörtlü, Mangala ve Dokuz Taş’ta bilgisayara karşı oynayabilirsin.",
   },
   zeka: {
     name: "Zekâ",

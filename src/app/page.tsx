@@ -6,7 +6,7 @@ import { Greeting } from "@/components/Greeting";
 import { GameList } from "@/components/GameList";
 import { GuideNav } from "@/components/GuideNav";
 import { JsonLd } from "@/components/JsonLd";
-import { RaceCard } from "@/components/RaceCard";
+import { RacesCard } from "@/components/RaceCard";
 import { WeekStrip } from "@/components/WeekStrip";
 import { categories, categoryPath, gamePath, games } from "@/games";
 import { pageMetadata } from "@/lib/metadata";
@@ -41,7 +41,7 @@ export default function Page() {
         </div>
         <GameList games={games} wide>
           <DailyCard games={games.map((game) => ({ name: game.name, cover: game.cover, href: `${gamePath(game)}#gunun` }))} />
-          <RaceCard />
+          <RacesCard />
         </GameList>
       </section>
       <Greeting />

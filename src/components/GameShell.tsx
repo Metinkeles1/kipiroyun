@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { races } from "@/games/race/info";
 import type { CategorySlug } from "@/games/types";
 import { unlockedBetween, type Buddy as BuddyData } from "@/lib/buddies";
 import { dayKey, describeDay, type DayKey } from "@/lib/day";
@@ -105,6 +107,7 @@ export function GameShell({ slug, name, category, aim, levelCount, chapters, mil
   const level = playing ? levelOf(playing) : null;
   const upcoming = nextLevel(levels, levelCount);
   const isScore = milestones !== undefined;
+  const race = races.find(({ game }) => game === slug);
 
   // Nereden devam edileceği tarayıcıdaki kayıttan bilinir; sayfa üretilirken belli değildir.
   useEffect(() => {
@@ -237,7 +240,12 @@ export function GameShell({ slug, name, category, aim, levelCount, chapters, mil
             <div className="mb-2 flex items-center gap-2">
               <Buddy buddy={buddy} className="-my-2 size-12 shrink-0" />
               <p className="bubble">{aim}</p>
-              <button type="button" className="tab ml-auto shrink-0 px-3!" onClick={enter}>
+              {race && (
+                <Link href={race.path} aria-label={`İki kişi yarış: ${race.name}`} className="tab ml-auto shrink-0 whitespace-nowrap px-3!">
+                  2 kişi
+                </Link>
+              )}
+              <button type="button" className={`tab shrink-0 px-3! ${race ? "" : "ml-auto"}`} onClick={enter}>
                 <FullscreenIcon />
                 <span className="max-sm:sr-only">Tam ekran</span>
               </button>

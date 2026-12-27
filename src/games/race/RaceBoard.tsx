@@ -1,14 +1,32 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Buddy } from "@/components/Buddy";
 import { SoundToggle } from "@/components/SoundToggle";
 import { buddies } from "@/lib/buddies";
 import { playSound } from "@/lib/sound";
-import { tableName } from "@/lib/tableName";
 import { useFullscreen } from "@/lib/useFullscreen";
-import { GOALS, advance, answer, createRace, type Goal, type Race, type Team, type TeamIndex } from "./class-race";
-import { TABLES, parseTable, type Table } from "./rules";
+import { GOALS, advance, answer, createRace, type Goal, type Race, type RaceQuestion, type Side, type Team } from "./rules";
+
+/** Bir oyunun yarışa verdiği her şey: ayar, sorular ve soruların çizimi. */
+export type RaceGame<Level, Q> = {
+  title: string;
+  options: readonly Level[];
+  label: (level: Level) => string;
+  /** Bağlantıda ayarın adı; ?tablo=7 gibi */
+  param: string;
+  parse: (value: string | null) => Level | undefined;
+  write: (level: Level) => string;
+  deck: (random: () => number, level: Level) => Q[];
+  /** Resimler hazır olmadan geri sayım başlamaz. */
+  prepare?: (level: Level) => Promise<unknown>;
+  /** Cevap düğmelerinin düzeni */
+  layout: (question: Q) => "number" | "word" | "picture";
+  /** open: cevap verildi, doğrusu görünür. */
+  prompt: (question: Q, open: boolean) => ReactNode;
+  answer: (question: Q, choice: number) => ReactNode;
+  missed: (question: Q) => ReactNode;
+};
 
 const TEAMS = [
   { name: "Kırmızı", buddy: buddies[0], color: "bg-[#c22a31]", keys: ["a", "s", "d"] },
@@ -16,27 +34,29 @@ const TEAMS = [
 ] as const;
 const SIDES = [0, 1] as const;
 const COUNTDOWN = 3;
+/** Resimler bu sürede gelmezse yarış yine de başlar. */
+const LONGEST_WAIT = 6000;
 /** Doğru cevaptan sonra yeni soru hemen gelir; yanlışta sınıf doğrusunu okuyacak kadar beklenir. */
 const PAUSE = { right: 450, wrong: 2500 };
 
-const label = (table: Table) => (table === null ? "Karışık" : tableName(table));
 const subscribeNever = () => () => {};
 
-/** Akıllı tahtada iki takımın yan yana yarıştığı çarpım oyunu. Ayarlar sayfada, yarış tam ekrandadır. */
-export function ClassRace() {
+/** İki kişinin veya iki takımın yan yana yarıştığı ekran. Ayarlar sayfada, yarış tam ekrandadır. */
+export function RaceBoard<Level extends string | number | null, Q extends RaceQuestion>({ game }: { game: RaceGame<Level, Q> }) {
   const search = useSyncExternalStore(subscribeNever, () => window.location.search, () => "");
-  const [chosen, setChosen] = useState<Table>();
+  const [chosen, setChosen] = useState<Level>();
   const [goal, setGoal] = useState<Goal>(10);
   const [names, setNames] = useState<[string, string]>(["", ""]);
   const [round, setRound] = useState(0);
   const [note, setNote] = useState("");
   const { full, areaRef, enter, exit } = useFullscreen();
-  const table = chosen !== undefined ? chosen : (parseTable(new URLSearchParams(search).get("tablo")) ?? null);
+  const asked = game.parse(new URLSearchParams(search).get(game.param));
+  const level = chosen !== undefined ? chosen : asked !== undefined ? asked : game.options[0];
   const teamNames = SIDES.map((side) => names[side].trim() || TEAMS[side].name);
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?tablo=${table ?? "karisik"}`);
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?${game.param}=${game.write(level)}`);
       setNote("Kopyalandı");
     } catch {
       setNote("Kopyalanamadı");
@@ -53,10 +73,10 @@ export function ClassRace() {
         }}
       >
         <Choice
-          title="Hangi tablo?"
-          options={[null, ...TABLES]}
-          value={table}
-          label={label}
+          title={game.title}
+          options={game.options}
+          value={level}
+          label={game.label}
           onChange={(value) => {
             setChosen(value);
             setNote("");
@@ -82,13 +102,13 @@ export function ClassRace() {
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" className="button grow sm:grow-0">Yarışı başlat</button>
           <button type="button" className="text-link cursor-pointer" onClick={copyLink}>
-            {note || "Bu tablonun bağlantısını kopyala"}
+            {note || "Bu ayarın bağlantısını kopyala"}
           </button>
         </div>
       </form>
 
       <div ref={areaRef} tabIndex={-1} className="play-area" data-full={full || undefined}>
-        {full && <Stage key={round} table={table} goal={goal} names={teamNames} replay={() => setRound((value) => value + 1)} close={exit} />}
+        {full && <Stage key={round} game={game} level={level} goal={goal} names={teamNames} replay={() => setRound((value) => value + 1)} close={exit} />}
       </div>
     </>
   );
@@ -111,19 +131,32 @@ function Choice<T extends string | number | null>({ title, options, value, label
   );
 }
 
-type StageProps = { table: Table; goal: number; names: string[]; replay: () => void; close: () => void };
+type StageProps<Level, Q> = { game: RaceGame<Level, Q>; level: Level; goal: number; names: string[]; replay: () => void; close: () => void };
 
-function Stage({ table, goal, names, replay, close }: StageProps) {
-  const [race, setRace] = useState(() => createRace(Math.random, table, goal));
+function Stage<Level, Q extends RaceQuestion>({ game, level, goal, names, replay, close }: StageProps<Level, Q>) {
+  const [race, setRace] = useState(() => createRace(game.deck(Math.random, level), goal));
+  const [ready, setReady] = useState(!game.prepare);
   const [count, setCount] = useState(COUNTDOWN);
   const [showResult, setShowResult] = useState(false);
   const { winner } = race;
 
   useEffect(() => {
-    if (count === 0) return;
+    if (!game.prepare) return;
+    let open = true;
+    const start = () => open && setReady(true);
+    const timer = window.setTimeout(start, LONGEST_WAIT);
+    game.prepare(level).then(start);
+    return () => {
+      open = false;
+      window.clearTimeout(timer);
+    };
+  }, [game, level]);
+
+  useEffect(() => {
+    if (!ready || count === 0) return;
     const timer = window.setTimeout(() => setCount(count - 1), 900);
     return () => window.clearTimeout(timer);
-  }, [count]);
+  }, [count, ready]);
 
   // Son doğru cevap görülsün ve tahtaya basan eller düğmeye denk gelmesin diye sonuç biraz sonra açılır.
   useEffect(() => {
@@ -133,7 +166,7 @@ function Stage({ table, goal, names, replay, close }: StageProps) {
     return () => window.clearTimeout(timer);
   }, [winner]);
 
-  function choose(side: TeamIndex, choice: number) {
+  function choose(side: Side, choice: number) {
     if (count > 0) return;
     const { picked, question } = race.teams[side];
     if (picked === null && winner === null) playSound(choice === question.correct ? "complete" : "wrong");
@@ -168,6 +201,7 @@ function Stage({ table, goal, names, replay, close }: StageProps) {
         {SIDES.map((side) => (
           <Panel
             key={side}
+            game={game}
             side={side}
             name={names[side]}
             team={race.teams[side]}
@@ -179,17 +213,17 @@ function Stage({ table, goal, names, replay, close }: StageProps) {
         ))}
         {count > 0 && (
           <p key={count} role="status" className="score-pop pointer-events-none absolute inset-0 grid place-items-center font-display text-[40vh] leading-none text-white">
-            {count}
+            {ready ? count : "…"}
           </p>
         )}
       </div>
 
-      {showResult && winner !== null && <Result race={race} names={names} winner={winner} replay={replay} close={close} />}
+      {showResult && winner !== null && <Result game={game} race={race} names={names} winner={winner} replay={replay} close={close} />}
     </div>
   );
 }
 
-function Track({ side, name, score, goal }: { side: TeamIndex; name: string; score: number; goal: number }) {
+function Track({ side, name, score, goal }: { side: Side; name: string; score: number; goal: number }) {
   return (
     <div className="flex items-center gap-2" role="img" aria-label={`${name}: ${score} / ${goal}`}>
       <div className="relative h-[clamp(2rem,6vh,4rem)] grow overflow-hidden rounded-full bg-paper">
@@ -205,9 +239,9 @@ function Track({ side, name, score, goal }: { side: TeamIndex; name: string; sco
   );
 }
 
-type PanelProps = { side: TeamIndex; name: string; team: Team; hidden: boolean; over: boolean; choose: (choice: number) => void; next: () => void };
+type PanelProps<Q> = { game: Pick<RaceGame<never, Q>, "layout" | "prompt" | "answer">; side: Side; name: string; team: Team<Q>; hidden: boolean; over: boolean; choose: (choice: number) => void; next: () => void };
 
-function Panel({ side, name, team, hidden, over, choose, next }: PanelProps) {
+function Panel<Q extends RaceQuestion>({ game, side, name, team, hidden, over, choose, next }: PanelProps<Q>) {
   const { question, picked, asked } = team;
   const right = picked === question.correct;
 
@@ -222,11 +256,9 @@ function Panel({ side, name, team, hidden, over, choose, next }: PanelProps) {
   return (
     <section aria-label={name} className={`flex min-h-0 min-w-0 flex-col items-center justify-between gap-2 rounded-3xl p-2 text-white sm:p-4 ${TEAMS[side].color}`}>
       <h2 className="m-0! max-w-full truncate font-display text-[clamp(1.5rem,5vh,3.5rem)] leading-none">{name}</h2>
-      <p className="whitespace-nowrap font-display text-[min(10.5vw,30vh)] leading-none portrait:text-[9vw] tabular-nums">
-        {hidden ? " " : `${question.a} × ${question.b} = ${picked === null ? "?" : question.answers[question.correct]}`}
-      </p>
-      <div className="grid w-full gap-2 sm:gap-3 landscape:grid-cols-3">
-        {question.answers.map((value, choice) => (
+      <div className="grid min-h-0 w-full grow place-items-center">{!hidden && game.prompt(question, picked !== null)}</div>
+      <div className="race-answers" data-layout={game.layout(question)}>
+        {question.answers.map((_, choice) => (
           <button
             key={`${asked}-${choice}`}
             type="button"
@@ -237,7 +269,7 @@ function Panel({ side, name, team, hidden, over, choose, next }: PanelProps) {
             onPointerDown={(event) => event.button === 0 && choose(choice)}
             onClick={(event) => event.detail === 0 && choose(choice)}
           >
-            {hidden ? " " : value}
+            {!hidden && game.answer(question, choice)}
           </button>
         ))}
       </div>
@@ -245,9 +277,9 @@ function Panel({ side, name, team, hidden, over, choose, next }: PanelProps) {
   );
 }
 
-type ResultProps = { race: Race; names: string[]; winner: TeamIndex; replay: () => void; close: () => void };
+type ResultProps<Q> = { game: Pick<RaceGame<never, Q>, "missed">; race: Race<Q>; names: string[]; winner: Side; replay: () => void; close: () => void };
 
-function Result({ race, names, winner, replay, close }: ResultProps) {
+function Result<Q extends RaceQuestion>({ game, race, names, winner, replay, close }: ResultProps<Q>) {
   return (
     <div className="absolute inset-0 z-10 grid place-items-center overflow-y-auto bg-[#141a44]/75 p-4">
       <section aria-label="Sonuç" className="grid w-full max-w-2xl justify-items-center gap-3 rounded-3xl bg-paper p-5 text-center">
@@ -259,9 +291,9 @@ function Result({ race, names, winner, replay, close }: ResultProps) {
         {race.missed.length > 0 ? (
           <div className="w-full rounded-2xl bg-paper-under p-3">
             <h3 className="m-0! font-bold">Birlikte tekrar edelim</h3>
-            <ul className="mt-1 flex! list-none! flex-wrap p-0! justify-center gap-x-5 gap-y-1 text-2xl font-bold tabular-nums">
-              {race.missed.map(({ a, b }) => (
-                <li key={`${a}-${b}`}>{a} × {b} = {a * b}</li>
+            <ul className="mt-1 flex! list-none! flex-wrap p-0! justify-center gap-x-5 gap-y-2 text-2xl font-bold tabular-nums">
+              {race.missed.map((question) => (
+                <li key={question.id} className="flex items-center gap-2">{game.missed(question)}</li>
               ))}
             </ul>
           </div>

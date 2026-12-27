@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { FLAG_LEVELS, flagDeck, flagPool } from "../src/games/bayrak-bilmece/race.ts";
+import { multiplyDeck } from "../src/games/carpim-yolu/race.ts";
+import { TABLES } from "../src/games/carpim-yolu/rules.ts";
+import { SHADOW_LEVELS, shadowDeck } from "../src/games/golge-bul/race.ts";
+import { heroes } from "../src/games/heroes.ts";
+import { DECK_SIZE, GOALS, RETRY_AFTER, advance, answer, createRace, type Race, type RaceQuestion, type Side } from "../src/games/race/rules.ts";
+import { createRandom } from "../src/lib/random.ts";
+
+type Any = Race<RaceQuestion>;
+const right = (race: Any, side: Side) => race.teams[side].question.correct;
+const wrong = (race: Any, side: Side) => (right(race, side) + 1) % 3;
+
+/** Listenin genel kuralları ve iki tarafın da hep bildiği yarış */
+function check(deck: RaceQuestion[], topics: number) {
+  assert.ok(deck.length >= DECK_SIZE);
+  deck.forEach(({ id, answers, correct }, i) => {
+    assert.equal(answers.length, 3);
+    assert.equal(new Set(answers).size, 3, `${id}: cevaplar farklı olmalı`);
+    assert.ok(correct >= 0 && correct < 3);
+    if (i > 0) assert.notEqual(deck[i - 1].id, id, "aynı soru art arda gelmez");
+  });
+  assert.equal(new Set(deck.slice(0, topics).map(({ id }) => id)).size, topics, "bütün sorular sorulmadan yineleme olmaz");
+  for (const goal of GOALS) {
+    let race = createRace(deck, goal);
+    while (race.winner === null) {
+      assert.equal(race.teams[0].question, race.teams[1].question, "iki taraf aynı soruları görür");
+      race = answer(race, 0, right(race, 0));
+      if (race.winner !== null) break;
+      race = answer(race, 1, right(race, 1));
+      race = advance(advance(race, 0), 1);
+    }
+    assert.deepEqual([race.winner, race.teams[0].score, race.teams[1].score], [0, goal, goal - 1]);
+    assert.equal(answer(race, 1, right(race, 1)), race, "yarış bitince cevap sayılmaz");
+    assert.equal(advance(race, 1), race);
+  }
+}
+
+/** Yanlış soru yeri değişmiş cevaplarla geri gelir, öteki tarafı etkilemez, sorular hiç bitmez. */
+function checkRetry(deck: RaceQuestion[], topics: number) {
+  let race = createRace(deck, 15);
+  const first = race.teams[0].question;
+  const rival = race.teams[1];
+  race = answer(race, 0, wrong(race, 0));
+  assert.equal(race.teams[0].score, 0);
+  assert.equal(answer(race, 0, first.correct), race, "ikinci dokunuş sayılmaz");
+  race = advance(race, 0);
+  for (let i = 0; i < RETRY_AFTER; i++) {
+    assert.notEqual(race.teams[0].question.id, first.id, "hemen geri gelmez");
+    race = advance(answer(race, 0, right(race, 0)), 0);
+  }
+  const again = race.teams[0].question;
+  assert.equal(again.id, first.id);
+  assert.notEqual(again.correct, first.correct);
+  assert.equal(again.answers[again.correct], first.answers[first.correct]);
+  assert.equal(race.teams[1], rival);
+  assert.deepEqual(race.missed.map(({ id }) => id), [first.id]);
+  for (let i = 0; i < 500; i++) {
+    const before = race.teams[0].question.id;
+    race = advance(answer(race, 0, wrong(race, 0)), 0);
+    assert.notEqual(race.teams[0].question.id, before);
+  }
+  assert.equal(race.winner, null);
+  assert.ok(race.missed.length <= topics);
+}
+
+for (let seed = 0; seed < 40; seed++) {
+  for (const table of [null, ...TABLES]) {
+    const deck = multiplyDeck(createRandom(seed), table);
+    for (const { a, b, answers, correct } of deck) {
+      assert.equal(answers[correct], a * b);
+      if (table !== null) assert.equal(a, table);
+    }
+    const topics = table === null ? 81 : 10;
+    check(deck, topics);
+    checkRetry(deck, topics);
+  }
+  for (const level of FLAG_LEVELS) {
+    const deck = flagDeck(createRandom(seed), level);
+    const pool = flagPool(level);
+    for (const { country, answers, correct } of deck) {
+      assert.equal(answers[correct], country);
+      assert.ok(answers.every((other) => pool.includes(other)), "seçenekler aynı düzeydendir");
+    }
+    check(deck, pool.length);
+    checkRetry(deck, pool.length);
+  }
+  for (const level of SHADOW_LEVELS) {
+    const deck = shadowDeck(createRandom(seed), level);
+    for (const { hero, turn, answers, correct } of deck) {
+      assert.equal(answers[correct], hero);
+      assert.equal(turn !== 0, level === "donuk");
+    }
+    check(deck, heroes.length);
+    checkRetry(deck, heroes.length);
+  }
+}
+console.log("İki kişilik yarış: çarpım, bayrak ve gölge soruları denendi.");

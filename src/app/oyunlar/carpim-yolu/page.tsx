@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GamePage, gameMetadata } from "@/components/GamePage";
 import { carpimYolu as game } from "@/games/carpim-yolu/meta";
-import { raceInfo } from "@/games/carpim-yolu/race-info";
+import { multiplyRace } from "@/games/race/info";
 
 export const metadata = gameMetadata(game);
 
@@ -30,7 +30,7 @@ export default function Page() {
         ],
         [
           "İki kişi oynayabilir mi?",
-          <Link key="yaris" href={raceInfo.path} className="font-bold text-blue underline">Evet, iki kişilik Çarpım Yarışı’nı aç</Link>,
+          <Link key="yaris" href={multiplyRace.path} className="font-bold text-blue underline">Evet, iki kişilik Çarpım Yarışı’nı aç</Link>,
         ],
         [
           "Tablonun tamamı nerede?",

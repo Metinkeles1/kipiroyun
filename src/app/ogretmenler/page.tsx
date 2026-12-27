@@ -4,11 +4,11 @@ import { JsonLd } from "@/components/JsonLd";
 import { gamePath } from "@/games";
 import { bayrakBilmece } from "@/games/bayrak-bilmece/meta";
 import { carpimYolu } from "@/games/carpim-yolu/meta";
-import { raceInfo } from "@/games/carpim-yolu/race-info";
 import { TABLES } from "@/games/carpim-yolu/rules";
 import { gununKelimesi } from "@/games/gunun-kelimesi/meta";
 import { hafizaKartlari } from "@/games/hafiza-kartlari/meta";
 import { mangala } from "@/games/mangala/meta";
+import { races } from "@/games/race/info";
 import type { GameMeta } from "@/games/types";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -43,9 +43,13 @@ export default function Page() {
         {site.name}’daki oyunlar tarayıcıda açılır. Öğrenciler üye olmaz, uygulama indirmez, bilgi vermez.
       </p>
 
-      <h2>Akıllı tahtada çarpım yarışı</h2>
-      <p className="mb-3">Tahta ikiye bölünür, iki takım aynı anda çarpım sorusu çözer. Yarış bitince yanlış yapılan sorular listelenir.</p>
-      <Link href={raceInfo.path} className="button">Çarpım yarışını aç</Link>
+      <h2>Akıllı tahtada iki takım yarışı</h2>
+      <p className="mb-3">Tahta ikiye bölünür, iki takım aynı soruları aynı anda çözer. Çarpım, bayrak ve gölge yarışı var. Yarış bitince yanlış yapılan sorular listelenir.</p>
+      <div className="flex flex-wrap gap-3">
+        {races.map(({ path, name }) => (
+          <Link key={path} href={path} className="button">{name}</Link>
+        ))}
+      </div>
 
       <h2>Öğrenciye istediğin çarpım tablosunu gönder</h2>
       <p className="mb-3">Bir tabloya basılı tutup bağlantısını kopyalayın ve sınıf grubuna gönderin. Açan öğrenci doğrudan o tabloyla başlar.</p>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GamePage, gameMetadata } from "@/components/GamePage";
 import { bayrakBilmece as game } from "@/games/bayrak-bilmece/meta";
+import { flagRace } from "@/games/race/info";
 
 export const metadata = gameMetadata(game);
 
@@ -24,6 +25,10 @@ export default function Page() {
         [
           "Bayrakları oynamadan önce görebilir miyim?",
           <Link key="liste" href="/ulke-bayraklari" className="font-bold text-blue underline">53 ülkenin bayrağı ve başkenti listede</Link>,
+        ],
+        [
+          "İki kişi oynanır mı?",
+          <Link key="yaris" href={flagRace.path} className="font-bold text-blue underline">Evet, iki kişilik Bayrak Yarışı’nı aç</Link>,
         ],
         ["Bayraklar nereden alındı?", "Açık kaynaklı flag-icons setinden. Lisansı sayfanın altındaki bağlantıda yazar."],
         ["Başkentler de soruluyor mu?", "Sorulmaz ama her cevaptan sonra gösterilir; böylece oynarken öğrenirsin."],

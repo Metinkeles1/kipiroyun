@@ -95,7 +95,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Oyunun ana türü `category`, göründüğü diğer kategoriler `tags` alanındadır. Kategori sayfası `gamesIn` ile ikisini de listeler.
 - Yanlış cevap doğrusunu gösterir. Çarpım Yolu'nda bilinmeyen soru birkaç soru sonra yeniden sorulur.
 - Çarpım Yolu `?tablo=7` veya `?tablo=karisik` bağlantısıyla açılır; öğretmen ve veli bunu gönderir.
-- Çarpım Yarışı (`/iki-kisilik-carpim-oyunu`) iki kişi veya akıllı tahtada iki takım içindir. Adı ve adresi `race-info.ts`, görselleri `build-race-cover.mts`, listedeki kartı `RaceCard.tsx`. Kurallar `carpim-yolu/class-race.ts`, ekran `ClassRace.tsx`, test `test-class-race.mts`. Eski tahtalarda hafif kalsın diye Phaser değil, normal sayfa ögeleri kullanır. Takım adı ve sonuç kaydedilmez.
+- İki kişilik yarışlar (`/iki-kisilik-carpim-oyunu`, `/iki-kisilik-bayrak-oyunu`, `/iki-kisilik-golge-oyunu`) aynı ekranda iki kişi veya akıllı tahtada iki takım içindir. Ortak kurallar, ekran ve liste `src/games/race/` (`rules.ts`, `RaceBoard.tsx`, `info.ts`), sayfa düzeni `RacePage.tsx`, kartlar `RaceCard.tsx`, görseller `build-race-cover.mts`, test `test-duel.mts`. Oyun yalnızca sorularını (`race.ts`) ve çizimini (`*Race.tsx`) verir. Eski tahtalarda hafif kalsın diye Phaser değil, normal sayfa ögeleri kullanır. Takım adı ve sonuç kaydedilmez.
 - Boyama resimleri `pictures.ts` içinde SVG yoludur. Yeni resim eklenince bölüm sayısı `meta.ts` içinde de artırılır.
 - Kediyi Yakala'da yalnızca `solve` ile yakalanabilen bahçe yayınlanır.
 
@@ -144,7 +144,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - `sitemap.ts`, `robots.ts` ve `VideoGame` yapılandırılmış verisi eklenir.
 - Yapılandırılmış veri `src/lib/structured.ts` içindedir. Kategori metni ve arama başlığı `src/games/index.ts` içindedir.
 - Arama sonucundaki yazısız kare görseller `public/arama/`, kategori paylaşım görselleri `public/paylasim/kategori-*.png` içindedir. Yeni oyun, kapak veya kategori eklenince `node scripts/build-search-images.mts` çalıştırılır.
-- Öğretmen ve öğrencinin aradığı ders sayfaları (`/iki-kisilik-carpim-oyunu`, `/carpim-tablosu`, `/ulke-bayraklari`, `/sinif/<n>-sinif`, `/ogretmenler`) `src/lib/guides.ts` listesindedir; sınıf önerileri `src/lib/grades.ts` içindedir. Yeni ders sayfası kendi başına işe yaramalıdır, yalnızca arama kelimesi için sayfa açılmaz.
+- Öğretmen ve öğrencinin aradığı ders sayfaları (iki kişilik yarışlar, `/carpim-tablosu`, `/ulke-bayraklari`, `/sinif/<n>-sinif`, `/ogretmenler`) `src/lib/guides.ts` listesindedir; sınıf önerileri `src/lib/grades.ts` içindedir. Yeni ders sayfası kendi başına işe yaramalıdır, yalnızca arama kelimesi için sayfa açılmaz.
 - `/veliler` gizlilik sayfasıdır. Analiz, reklam veya başka bir dış hizmet eklenince aynı işte güncellenir.
 - Yeni sayfa yayınlanınca `npm run indexnow` Bing ve Yandex'e haber verir. Google için Search Console kullanılır.
 - Nasıl oynanır, ipuçları ve sık sorulanlar canvas dışında, normal HTML metni olarak yazılır.

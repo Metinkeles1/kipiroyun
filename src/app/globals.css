@@ -1059,6 +1059,54 @@ html:has(.play-area[data-full]) body {
   background: repeating-conic-gradient(#23285c 0 25%, #ffffff 0 50%) 0 0 / 0.75rem 0.75rem;
 }
 
+.race-sum {
+  font-family: var(--font-display);
+  font-size: min(10.5vw, 30vh);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.race-word {
+  font-family: var(--font-display);
+  font-size: min(5vw, 11vh);
+  line-height: 1;
+  text-align: center;
+}
+
+.race-picture {
+  height: min(27vh, 20vw);
+}
+
+.race-answers {
+  display: grid;
+  width: 100%;
+  flex: none;
+  gap: 0.5rem;
+}
+
+@media (orientation: landscape) {
+  .race-answers:not([data-layout="word"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .race-answers[data-layout="word"] .race-answer {
+    min-height: 12.5vh;
+    font-size: min(3vw, 6vh);
+  }
+}
+
+.race-answers[data-layout="picture"] .race-answer {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+}
+
+.race-answers[data-layout="picture"] .race-answer > :first-child {
+  width: 100%;
+  max-width: min(20vh, 12rem);
+}
+
 .race-answer {
   min-width: 0;
   min-height: min(26vh, 14rem);
@@ -1078,6 +1126,26 @@ html:has(.play-area[data-full]) body {
   .race-answer {
     min-height: min(13vh, 9rem);
     font-size: min(12vw, 9vh);
+  }
+
+  .race-sum {
+    font-size: 9vw;
+  }
+
+  .race-word {
+    font-size: 7vw;
+  }
+
+  .race-picture {
+    height: min(18vh, 30vw);
+  }
+
+  .race-answers[data-layout="word"] .race-answer {
+    font-size: 6vw;
+  }
+
+  .race-answers[data-layout="picture"] .race-answer > :first-child {
+    max-width: min(11.5vh, 32vw);
   }
 }
 

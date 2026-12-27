@@ -5,6 +5,7 @@ import { PrintButton } from "@/components/PrintButton";
 import { gamePath } from "@/games";
 import { countries } from "@/games/bayrak-bilmece/countries";
 import { bayrakBilmece } from "@/games/bayrak-bilmece/meta";
+import { flagRace } from "@/games/race/info";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbs, webPage } from "@/lib/structured";
 
@@ -33,6 +34,7 @@ export default function Page() {
         <Link href={gamePath(bayrakBilmece)} className="button">
           Bayrak oyununu oyna
         </Link>
+        <Link href={flagRace.path} className="button-quiet inline-flex items-center">İki kişi yarış</Link>
         <PrintButton sheet="bayraklar">Listeyi yazdır</PrintButton>
       </div>
       <div data-sheet="bayraklar">
