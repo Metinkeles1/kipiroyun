@@ -8,7 +8,7 @@ export const sayiBirlestirme = {
   description:
     "Bilyeleri kaydır, aynı sayıları birleştir ve en yüksek skoru yap. Yer kalana kadar oyun bitmez. Üyelik yok, ücretsiz.",
   category: "bulmaca",
-  tags: ["egitici", "zeka"],
+  tags: ["matematik", "egitici", "zeka"],
   aim: "Aynı sayıları birleştir!",
   levels: 0,
   milestones: [100, 300, 700, 1500, 3000, 6000, 10000, 16000, 25000, 40000],

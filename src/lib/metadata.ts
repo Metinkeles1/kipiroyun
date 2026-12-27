@@ -19,6 +19,8 @@ export function pageMetadata(page: Page): Metadata {
       type: "website",
       images: [image],
     },
+    // Google'ın sonuçta görselin büyük hâlini göstermesine izin verir.
+    robots: { index: true, follow: true, "max-image-preview": "large" },
     twitter: { card: "summary_large_image", images: [image.url] },
   };
 }

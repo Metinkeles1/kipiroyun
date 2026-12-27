@@ -60,6 +60,22 @@ export const categories: Record<
     about:
       "Okul öncesi için Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları, 2, 3 ve 4. sınıfta Çarpım Yolu iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o tabloyu oynar.",
   },
+  "okul-oncesi": {
+    name: "Okul Öncesi",
+    title: "Okul Öncesi Oyunlar",
+    pageTitle: "Okul Öncesi Oyunlar: Okuma Bilmeden Oyna",
+    description: "Okul öncesi çocuklar için ücretsiz oyunlar: boyama, eş kartları bulma, renk ayırma ve müzik. İndirmeden, üye olmadan.",
+    about:
+      "Bu oyunlar dokunarak oynanır, okuma bilmek gerekmez. Boyama ile başlayabilirsiniz: çocuk rengini seçer, resme dokunur, kaybetmek yoktur. Hafıza Kartları’nın ilk 10 bölümünde yalnızca resimler vardır ve ilk bölüm üç çift kartla başlar. Renk Sıralama’da her rengin kendi işareti de bulunur. İlk oyunlarda yanında olmanız kuralları anlamasını kolaylaştırır.",
+  },
+  matematik: {
+    name: "Matematik",
+    title: "Matematik Oyunları",
+    pageTitle: "Matematik Oyunları: Çarpım Tablosu ve Sayılar",
+    description: "İlkokul çocukları için ücretsiz matematik oyunları: çarpım tablosu, işlem ve sonuç eşleme, sayı birleştirme, mangala.",
+    about:
+      "Çarpım Yolu’nda 2’lerden 10’lara kadar istediğin tabloyu seçersin; bilemediğin soru birkaç soru sonra yeniden gelir. Hafıza Kartları’nın son 10 bölümünde işlemi sonucuyla eşlersin. Sayı Birleştirme’de sayılar ikiye katlanarak büyür, Mangala’da taşları sayıp hamleni önceden hesaplarsın. Öğretmenler Çarpım Yolu’nun bağlantısını seçtikleri tabloyla sınıfa gönderebilir.",
+  },
   "iki-kisilik": {
     name: "İki Kişilik",
     title: "İki Kişilik Oyunlar",
@@ -138,3 +154,6 @@ export const categorySlugs = (Object.keys(categories) as CategorySlug[]).filter(
 
 export const gamePath = (game: GameMeta) => `/oyunlar/${game.slug}`;
 export const categoryPath = (slug: CategorySlug) => `/kategori/${slug}`;
+
+/** Arama sonucundaki yazısız kare görsel. scripts/build-search-images.mts üretir. */
+export const searchImage = (slug: string) => `/arama/${slug}.png`;

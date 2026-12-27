@@ -1,4 +1,4 @@
-import { gamePath } from "@/games";
+import { gamePath, searchImage } from "@/games";
 import type { GameMeta } from "@/games/types";
 import { site } from "./site";
 
@@ -12,6 +12,7 @@ export const publisher = { "@type": "Organization", "@id": `${home}#yayinci`, na
 export const website = {
   "@context": context,
   "@type": "WebSite",
+  "@id": `${home}#site`,
   name: site.name,
   alternateName: ["Kıpıroyun", "kipiroyun.com"],
   url: home,
@@ -19,6 +20,17 @@ export const website = {
   inLanguage: "tr",
   publisher: { "@id": publisher["@id"] },
 };
+
+/** Google, sonucun yanındaki küçük görseli primaryImageOfPage alanından seçer. */
+export const webPage = (name: string, path: string, image: string) => ({
+  "@context": context,
+  "@type": "WebPage",
+  name,
+  url: site.url + path,
+  inLanguage: "tr",
+  isPartOf: { "@id": website["@id"] },
+  primaryImageOfPage: { "@type": "ImageObject", url: site.url + searchImage(image), width: 1200, height: 1200 },
+});
 
 /** Ana sayfadan bu sayfaya giden yol. */
 export const breadcrumbs = (...trail: [name: string, path: string][]) => ({
@@ -39,6 +51,7 @@ export const gameItems = (games: GameMeta[]) => ({
     "@type": "ListItem",
     position: index + 1,
     name: game.name,
+    image: site.url + searchImage(game.slug),
     url: site.url + gamePath(game),
   })),
 });

@@ -8,7 +8,7 @@ export const mangala = {
   description:
     "Mangalayı Türk kurallarıyla bilgisayara karşı veya aynı telefonda iki kişi oyna. Zorluk her gün değişir. Üyelik yok, ücretsiz.",
   category: "strateji",
-  tags: ["iki-kisilik", "zeka"],
+  tags: ["matematik", "iki-kisilik", "zeka"],
   aim: "Rakibinden çok taş topla!",
   levels: 12,
   cover: "/kapaklar/mangala.svg",

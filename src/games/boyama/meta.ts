@@ -8,6 +8,7 @@ export const boyama = {
   description:
     "Çocuklar için ücretsiz boyama oyunu: balık, kedi, dinozor, roket ve daha fazlası. Dokun, boya, resmini kaydet. Okuma bilmeyenler de oynar.",
   category: "egitici",
+  tags: ["okul-oncesi"],
   aim: "Bütün resmi rengârenk boya!",
   levels: 12,
   cover: "/kapaklar/boyama.svg",

@@ -8,6 +8,7 @@ export const ritimTuslari = {
   description:
     "Düşen renkli tuşlara sırayla dokun, bilinen ezgileri kendin çal. Uzun tuşları basılı tut, her turda hızlan. Üyelik yok, ücretsiz.",
   category: "muzik",
+  tags: ["okul-oncesi"],
   aim: "Tuşu kaçırma, ezgiyi çal!",
   levels: 0,
   milestones: [50, 120, 250, 450, 700, 1000, 1500, 2200, 3200, 4500],

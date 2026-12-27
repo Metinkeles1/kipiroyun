@@ -8,7 +8,7 @@ export const renkSiralama = {
   description:
     "Bilyeleri tüpler arasında taşı, her tüpte tek renk bırak. Her gün herkese aynı yeni bölüm. Üyelik yok, ücretsiz.",
   category: "bulmaca",
-  tags: ["zeka"],
+  tags: ["okul-oncesi", "zeka"],
   aim: "Her tüpte tek renk topla!",
   levels: 30,
   cover: "/kapaklar/renk-siralama.svg",

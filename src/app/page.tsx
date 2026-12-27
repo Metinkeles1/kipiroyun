@@ -9,7 +9,7 @@ import { WeekStrip } from "@/components/WeekStrip";
 import { categories, categoryPath, gamePath, games } from "@/games";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
-import { gameItems, publisher, website } from "@/lib/structured";
+import { gameItems, publisher, webPage, website } from "@/lib/structured";
 
 export const metadata = {
   ...pageMetadata({ title: site.name, description: site.description, path: "/" }),
@@ -29,6 +29,7 @@ export default function Page() {
     <div className="mx-auto grid w-full max-w-5xl gap-x-12 gap-y-10 px-4 pb-12 pt-2 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pt-6">
       <JsonLd data={website} />
       <JsonLd data={{ "@context": "https://schema.org", ...publisher }} />
+      <JsonLd data={webPage(site.name, "/", "site")} />
       <JsonLd data={gameItems(games)} />
       <div className="max-lg:order-2">
         <CalendarLeaf games={games.map((game) => ({ name: game.name, tagline: game.tagline, href: `${gamePath(game)}#gunun` }))} />
@@ -55,7 +56,8 @@ export default function Page() {
           </p>
           <p>
             Ders çalışırken <TextLink href={categoryPath("egitici")}>{categories.egitici.title.toLocaleLowerCase("tr")}</TextLink>,
-            kardeşinle <TextLink href={categoryPath("iki-kisilik")}>{categories["iki-kisilik"].title.toLocaleLowerCase("tr")}</TextLink>,
+            daha küçük kardeşin için <TextLink href={categoryPath("okul-oncesi")}>{categories["okul-oncesi"].title.toLocaleLowerCase("tr")}</TextLink>,
+            arkadaşınla <TextLink href={categoryPath("iki-kisilik")}>{categories["iki-kisilik"].title.toLocaleLowerCase("tr")}</TextLink>,
             tek başına <TextLink href={categoryPath("bulmaca")}>{categories.bulmaca.title.toLocaleLowerCase("tr")}</TextLink> ve{" "}
             <TextLink href={categoryPath("araba")}>{categories.araba.title.toLocaleLowerCase("tr")}</TextLink> seni bekliyor.
           </p>

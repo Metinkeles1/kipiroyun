@@ -8,7 +8,7 @@ export const hafizaKartlari = {
   description:
     "Eş kartları bulma oyunu: arkadaşlar, büyük ve küçük harfler, çarpım tablosu. 30 bölüm, tek başına veya iki kişi. Üyelik yok, ücretsiz.",
   category: "zeka",
-  tags: ["egitici", "iki-kisilik"],
+  tags: ["okul-oncesi", "matematik", "egitici", "iki-kisilik"],
   aim: "Aynı kartları bul!",
   levels: 30,
   chapters: ["Arkadaşlar", "Büyük ve küçük harfler", "Çarpım tablosu"],

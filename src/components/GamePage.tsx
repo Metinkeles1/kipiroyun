@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { categories, categoryPath, gamePath } from "@/games";
+import { categories, categoryPath, gamePath, searchImage } from "@/games";
 import type { GameMeta } from "@/games/types";
 import { pageMetadata } from "@/lib/metadata";
 import { MILESTONE_STARS, formatScore } from "@/lib/score";
 import { site } from "@/lib/site";
-import { breadcrumbs, publisher } from "@/lib/structured";
+import { breadcrumbs, publisher, webPage } from "@/lib/structured";
 import { GameLoader, type PlayableSlug } from "./GameLoader";
 import { GameShell } from "./GameShell";
 import { JsonLd } from "./JsonLd";
@@ -37,7 +37,7 @@ export function GamePage({ game, rules, tips, questions }: Props) {
           name: game.name,
           description: game.description,
           url: site.url + gamePath(game),
-          image: site.url + game.shareImage,
+          image: [site.url + searchImage(game.slug), site.url + game.shareImage],
           inLanguage: "tr",
           genre: categories[game.category].name,
           gamePlatform: "Web tarayıcısı",
@@ -45,6 +45,7 @@ export function GamePage({ game, rules, tips, questions }: Props) {
           publisher,
         }}
       />
+      <JsonLd data={webPage(game.title, gamePath(game), game.slug)} />
       <JsonLd data={breadcrumbs([categories[game.category].title, categoryPath(game.category)], [game.name, gamePath(game)])} />
       <GameShell
         slug={game.slug}

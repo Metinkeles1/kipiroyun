@@ -8,7 +8,7 @@ export const tirtilKacisi = {
   description:
     "Önü açık tırtıla dokun, bahçeden çıkıp kelebek olsun. Tek dokunuşla oynanan ücretsiz kaçış bulmacası: 30 bölüm ve her gün yeni bahçe. Üyelik yok.",
   category: "bulmaca",
-  tags: ["zeka"],
+  tags: ["okul-oncesi", "zeka"],
   aim: "Önü açık tırtıla dokun!",
   levels: 30,
   cover: "/kapaklar/tirtil-kacisi.svg",
