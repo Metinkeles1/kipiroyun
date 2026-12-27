@@ -2,7 +2,7 @@
  * Boyama resimleri 100x100 birimdir. regions arkadan öne boyanan parçalardır; ink üstte kalan, boyanmayan çizgiler
  * ve ink dolgulu ayrıntılardır (width 0).
  */
-export type Picture = { name: string; regions: string[]; ink: { d: string; width: number }[] };
+export type Picture = { name: string; regions: string[]; ink: { d: string; width: number; color?: string }[] };
 
 const o = (x: number, y: number, rx: number, ry = rx) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
 const r = (x: number, y: number, w: number, h: number, c = 2) =>

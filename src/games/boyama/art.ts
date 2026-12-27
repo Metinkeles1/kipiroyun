@@ -13,7 +13,7 @@ export function drawPicture(ctx: Ctx, { regions, ink }: Picture, fills: readonly
     path(ctx, d, paints[fills[i]]?.color ?? PAPER);
     path(ctx, d, INK, 1.1);
   });
-  for (const { d, width } of ink) path(ctx, d, INK, width);
+  for (const { d, width, color = INK } of ink) path(ctx, d, color, width);
   ctx.restore();
 }
 

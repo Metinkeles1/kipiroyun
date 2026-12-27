@@ -63,6 +63,9 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 17 | Dörtlü | dortlu | 26 Aralık 2026 |
 | 18 | Kediyi Yakala | kediyi-yakala | 26 Aralık 2026 |
 | 19 | Bayrak Bilmece | bayrak-bilmece | 26 Aralık 2026 |
+| 20 | Kahramanını Yap | kahramanini-yap | 27 Aralık 2026 |
+| 21 | Kahraman Boyama | kahraman-boyama | 27 Aralık 2026 |
+| 22 | Gölge Bul | golge-bul | 27 Aralık 2026 |
 
 ## İlk oyun: Renk Sıralama
 
@@ -93,6 +96,14 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Çarpım Yolu `?tablo=7` veya `?tablo=karisik` bağlantısıyla açılır; öğretmen ve veli bunu gönderir.
 - Boyama resimleri `pictures.ts` içinde SVG yoludur. Yeni resim eklenince bölüm sayısı `meta.ts` içinde de artırılır.
 - Kediyi Yakala'da yalnızca `solve` ile yakalanabilen bahçe yayınlanır.
+
+## Kıpır Ekibi (kendi kahramanlarımız)
+
+- On özgün kahraman `src/games/heroes.ts` içindedir; Kahraman Boyama, Gölge Bul ve kapaklar aynı çizimi kullanır. Başka oyunun karakteri çizilmez.
+- Yeni kahraman eklenince `kahraman-boyama/meta.ts` bölüm sayısı ve `golge-bul/rules.ts` içindeki `SPOTS` de güncellenir.
+- Boyama parçasının üstü başka parçayla tamamen örtülmez; dokunulamayan parça bölümü bitirilemez yapar.
+- Boyama tahtası ortaktır: `boyama/PaintBoard.tsx`. Kahramanını Yap parçaları `kahramanini-yap/parts.ts` içindedir. Hepsinin testi `test-heroes.mts`.
+- Gölge Bul skor oyunudur; Kahramanını Yap 20 bölümdür, "Kendin yap" düğmesi serbest oyunu açar.
 
 ## Hazır (açık kaynak) içerik
 

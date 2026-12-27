@@ -6,7 +6,7 @@ import { paints, pictures, type Picture } from "./pictures.ts";
 export type SessionEvent = { type: "paint"; region: number } | { type: "tool" } | { type: "reset" } | { type: "done" };
 export type SessionStatus = { paint: number; left: number; started: boolean; done: boolean };
 
-export const pictureFor = (day: DayKey): Picture => pictures[((levelOf(day) ?? dayNumber(day)) - 1) % pictures.length];
+export const pictureFor = (day: DayKey, album: readonly Picture[] = pictures): Picture => album[((levelOf(day) ?? dayNumber(day)) - 1) % album.length];
 
 export class Session extends DailySession<SessionStatus, SessionEvent> {
   readonly picture: Picture;
@@ -17,9 +17,9 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   private done = false;
   private past: { region: number; before: number }[] = [];
 
-  constructor(day: DayKey, saved: unknown = null) {
+  constructor(day: DayKey, saved: unknown = null, album: readonly Picture[] = pictures) {
     super(day);
-    this.picture = pictureFor(day);
+    this.picture = pictureFor(day, album);
     this.fills = this.picture.regions.map(() => -1);
     const old = (saved ?? {}) as { day?: DayKey; fills?: unknown; done?: unknown };
     if (old.day === day && Array.isArray(old.fills)) {
