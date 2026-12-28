@@ -858,6 +858,203 @@
     }
   }
 
+  .game-board:has(.slime-dock) {
+    --dock: 10.5rem;
+  }
+
+  .slime-dock {
+    display: grid;
+    height: 100%;
+    grid-template-rows: 2.75rem minmax(0, 1fr);
+    gap: 0.375rem;
+    padding: 0.375rem 0.125rem 0.125rem;
+  }
+
+  .slime-steps,
+  .slime-tools {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.375rem;
+  }
+
+  .slime-step {
+    border-radius: 0.875rem;
+    background: rgb(255 255 255 / 0.1);
+    color: #ffffff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .slime-step[aria-pressed="true"] {
+    background: #ffffff;
+    color: #23285c;
+  }
+
+  .slime-deliver {
+    background: rgb(255 211 61 / 0.3);
+  }
+
+  .slime-deliver[data-ready]:not(:disabled) {
+    background: #ffd33d;
+    color: #23285c;
+  }
+
+  .slime-step:disabled {
+    background: rgb(255 255 255 / 0.1);
+    color: rgb(255 255 255 / 0.45);
+    cursor: default;
+  }
+
+  .slime-tool {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    padding: 0.375rem 0 0.25rem;
+    border-radius: 0.875rem;
+    background: linear-gradient(#5a5fb4, #3f4491);
+    box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.2);
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 150ms ease-out;
+  }
+
+  .slime-tool:active {
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  .slime-tool svg {
+    height: 100%;
+    min-height: 0;
+    pointer-events: none;
+  }
+
+  .slime-tool[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .slime-tool[aria-disabled="true"] svg {
+    filter: brightness(0) opacity(0.45);
+  }
+
+  .slime-order {
+    position: absolute;
+    inset: 0.5rem 0.5rem auto;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem 0.5rem 0.375rem;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.93);
+    box-shadow: 0 4px 0 rgb(60 30 120 / 0.22);
+    color: #23285c;
+    pointer-events: none;
+  }
+
+  .slime-order[data-free] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0.75rem;
+  }
+
+  .slime-wishes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .slime-wish {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .slime-wish > span:first-child,
+  .slime-wish > svg:first-child {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+  }
+
+  .slime-wish[data-met] {
+    color: #1b7a3a;
+  }
+
+  .slime-gauge-bar {
+    position: relative;
+    height: 0.75rem;
+    margin: 0.5rem 0.375rem 0.125rem;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, #45b8ff, #ff6fae 50%, #f0ab2e);
+  }
+
+  .slime-gauge-zone {
+    position: absolute;
+    inset: -0.1875rem auto;
+    border: 0.1875rem solid #23285c;
+    border-radius: 1rem;
+    background: rgb(255 255 255 / 0.45);
+  }
+
+  .slime-gauge-zone[data-met] {
+    border-color: #23a455;
+  }
+
+  .slime-gauge-mark {
+    position: absolute;
+    top: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0.25rem solid #23285c;
+    border-radius: 50%;
+    background: #ffffff;
+    translate: -50% -50%;
+    transition: left 200ms linear;
+  }
+
+  /* Yan tutulan telefon: kart kabın üstünde kalır, malzemeler iki sıra olur. */
+  @media (orientation: landscape) and (max-height: 32rem) {
+    .slime-order {
+      right: calc(var(--side) + 0.5rem);
+      padding-block: 0.125rem 0.25rem;
+    }
+
+    .slime-order .size-16 {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .slime-dock {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .slime-steps {
+      grid-auto-flow: row;
+      grid-auto-rows: 2.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .slime-tools {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .hero-grid {
     display: grid;
     min-height: 0;

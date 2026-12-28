@@ -69,6 +69,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 23 | Mahalle Koşusu | mahalle-kosusu | 27 Aralık 2026 |
 | 24 | Türkiye Haritası | turkiye-haritasi | 28 Aralık 2026 |
 | 25 | Saat Kaç? | saat-okuma | 28 Aralık 2026 |
+| 26 | Slime Atölyesi | slime-atolyesi | 28 Aralık 2026 |
 
 ## İlk oyun: Renk Sıralama
 
@@ -126,6 +127,13 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 - Yalnızca lisansı açık (MIT, CC0 vb.), izleme kodu olmayan ve ticari oyun kopyası olmayan içerik alınır. Görsel, ses ve yazı tipinin lisansı ayrıca bakılır.
 - Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat ve Natural Earth (il sınırları, kamu malı).
+
+## Slime Atölyesi
+
+- 30 sipariş ve serbest oyun. `slime.ts` tanecik fiziği (`firm` 0 sıvı, 1 hamur), `gloss.ts` slime'ın ışığı ve rengi, `room.ts` oda ile cam kap, `shelf.ts` malzemeler, `orders.ts` siparişler, `session.ts` oyun.
+- Malzeme düğmeden tutulup kabın üstüne sürüklenir; kısa dokunuş ve klavye kendiliğinden döker.
+- Sipariş, o bölümde kilitli olan malzemeyi istemez; günün siparişi yalnızca baştan açık malzemeleri ister.
+- Fizik, renk veya sipariş değişince `test-slime.mts` çalıştırılır; bot 30 siparişin hepsini yapabilmelidir. Kapak `build-slime-cover.mts`.
 
 ## Çöp Adam Krallığı
 

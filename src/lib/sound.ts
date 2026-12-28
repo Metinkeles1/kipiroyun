@@ -2,7 +2,7 @@ import { readStored } from "./storage";
 
 export const SOUND_KEY = "settings:sound";
 
-export type SoundName = "pick" | "drop" | "wrong" | "complete" | "win" | "boing" | "splash" | "slice" | "smash" | "turbo";
+export type SoundName = "pick" | "drop" | "wrong" | "complete" | "win" | "boing" | "splash" | "slice" | "smash" | "turbo" | "squish" | "pop";
 
 type Note = {
   from: number;
@@ -33,6 +33,11 @@ const SOUNDS: Record<SoundName, Note[]> = {
   slice: [{ from: 1800, to: 5200, length: 0.1, volume: 0.26, type: "noise" }, { from: 900, to: 300, length: 0.09, volume: 0.07 }],
   smash: [{ from: 900, to: 160, length: 0.22, volume: 0.5, type: "noise" }, { from: 170, to: 60, length: 0.18, volume: 0.24 }],
   turbo: [{ from: 300, to: 2400, length: 0.6, volume: 0.3, type: "noise" }, { from: 120, to: 420, length: 0.5, volume: 0.06, type: "sawtooth" }],
+  squish: [
+    { from: 420, to: 1300, length: 0.16, volume: 0.22, type: "noise" },
+    { from: 190, to: 110, at: 0.02, length: 0.14, volume: 0.1 },
+  ],
+  pop: [{ from: 380, to: 1250, length: 0.07, volume: 0.24 }, { from: 2400, to: 900, length: 0.05, volume: 0.16, type: "noise" }],
   win: [523, 659, 784, 1047, 1319].map((from, i) => ({
     from,
     at: i * 0.11,

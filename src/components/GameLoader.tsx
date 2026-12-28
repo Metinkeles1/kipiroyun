@@ -33,6 +33,7 @@ const loaders = {
   "carpim-yolu": dynamic(() => import("@/games/carpim-yolu/Game"), { ssr: false, loading: BoardLoading }),
   dortlu: dynamic(() => import("@/games/dortlu/Game"), { ssr: false, loading: BoardLoading }),
   "hafiza-kartlari": dynamic(() => import("@/games/hafiza-kartlari/Game"), { ssr: false, loading: BoardLoading }),
+  "slime-atolyesi": dynamic(() => import("@/games/slime-atolyesi/Game"), { ssr: false, loading: BoardLoading }),
   "kediyi-yakala": dynamic(() => import("@/games/kediyi-yakala/Game"), { ssr: false, loading: BoardLoading }),
 };
 

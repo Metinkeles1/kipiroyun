@@ -21,6 +21,7 @@ import { renkSiralama } from "./renk-siralama/meta";
 import { ritimTuslari } from "./ritim-tuslari/meta";
 import { saatOkuma } from "./saat-okuma/meta";
 import { sayiBirlestirme } from "./sayi-birlestirme/meta";
+import { slimeAtolyesi } from "./slime-atolyesi/meta";
 import { tepeYolu } from "./tepe-yolu/meta";
 import { tirtilKacisi } from "./tirtil-kacisi/meta";
 import { tuvaletCanavarlari } from "./tuvalet-canavarlari/meta";
@@ -30,6 +31,7 @@ import type { CategorySlug, GameMeta } from "./types";
 
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
+  slimeAtolyesi,
   mahalleKosusu,
   saatOkuma,
   turkiyeHaritasi,
