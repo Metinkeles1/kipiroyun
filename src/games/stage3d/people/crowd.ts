@@ -19,7 +19,8 @@ export class Crowd extends Group {
   private clock = 0;
   private joy = 0;
 
-  constructor(seats: Seat[], looks: readonly Look[], size = 1) {
+  /** `tint` kalabalığı soldurur; göz öndeki oyuncuda kalır. */
+  constructor(seats: Seat[], looks: readonly Look[], { size = 1, tint = "#ffffff" } = {}) {
     super();
     this.dummy.scale.setScalar(size);
     const used = looks.map(() => 0);
@@ -32,7 +33,7 @@ export class Crowd extends Group {
       const person = new Person(look, 0.22);
       const states: BufferGeometry[] = [sample(i % 2 ? "sit" : "sitTalk", i * 0.4), frameOf(cheer), frameOf(wave)].map((frame) => person.bake(frame));
       person.dispose();
-      const material = new MeshLambertMaterial({ vertexColors: true });
+      const material = new MeshLambertMaterial({ vertexColors: true, color: tint });
       return states.map((geometry) => {
         const mesh = new InstancedMesh(geometry, material, Math.max(1, used[i]));
         mesh.frustumCulled = false;

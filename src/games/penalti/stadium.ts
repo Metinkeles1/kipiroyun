@@ -1,22 +1,27 @@
-import { BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry } from "three";
+import { BufferGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, RepeatWrapping, Shape, ShapeGeometry, SphereGeometry, Vector2 } from "three";
 import { block, drawn, orb, solid } from "../stage3d/models";
 import { Crowd, type Seat } from "../stage3d/people/crowd";
 import { dressed } from "../stage3d/people/looks";
-import { GOAL } from "./rules";
+import { GOAL, SPOT } from "./rules";
 
 export const NET_DEEP = 1.5;
 const LINE = 0.12;
 
 export function createPitch() {
   const pitch = new Group();
-  const grass = drawn(64, 256, (ctx) => {
+  const grass = drawn(512, 512, (ctx) => {
     for (let i = 0; i < 2; i++) {
       ctx.fillStyle = i ? "#5cc04a" : "#6fd257";
-      ctx.fillRect(0, i * 128, 64, 128);
+      ctx.fillRect(0, i * 256, 512, 256);
+      // Biçilmiş çimin kısa çizgileri
+      for (let k = 0; k < 420; k++) {
+        ctx.fillStyle = k % 3 ? "rgb(40 130 45 / 0.22)" : "rgb(210 255 150 / 0.3)";
+        ctx.fillRect(Math.random() * 508, i * 256 + Math.random() * 246, 3, 5 + Math.random() * 7);
+      }
     }
   });
   grass.wrapS = grass.wrapT = RepeatWrapping;
-  grass.repeat.set(1, 14);
+  grass.repeat.set(22, 14);
   const ground = new Mesh(new PlaneGeometry(90, 56), new MeshLambertMaterial({ map: grass }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -34,8 +39,11 @@ export function createPitch() {
   }
   line(10 + LINE, LINE, 0, 3.6);
   line(18 + LINE, LINE, 0, 12.6);
-  pitch.add(ground);
-  return pitch;
+  const mark = new Mesh(new CircleGeometry(0.2, 24), white);
+  mark.rotation.x = -Math.PI / 2;
+  mark.position.set(0, 0.012, SPOT);
+  pitch.add(ground, mark);
+  return { group: pitch, /** Topun altındaki beyaz nokta */ mark };
 }
 
 /** Kale ve top çarpınca esneyen file */
@@ -107,7 +115,7 @@ export function createStands(slogans: readonly string[]) {
   const stand = (x: number, z: number, turn: number, wide: number) => {
     const group = new Group();
     for (let row = 0; row < 4; row++) {
-      group.add(block(row % 2 ? "#5b6bd6" : "#4a58bf", wide, 0.9 * (row + 1), 1.2, 0, 0.45 * (row + 1), -row * 1.2), block("#ffffff", wide, 0.26, 0.3, 0, 0.9 * (row + 1) + 0.13, -row * 1.2 - 0.2));
+      group.add(block(row % 2 ? "#4c5abf" : "#3e4ba8", wide, 0.9 * (row + 1), 1.2, 0, 0.45 * (row + 1), -row * 1.2), block("#8f9be0", wide, 0.26, 0.3, 0, 0.9 * (row + 1) + 0.13, -row * 1.2 - 0.2));
       for (let at = -wide / 2 + 0.5; at < wide / 2 - 0.3; at += 0.86) {
         if (Math.random() < 0.1) continue;
         const [sx, sz] = [at + (row % 2) * 0.35, -row * 1.2 + 0.1];
@@ -122,21 +130,35 @@ export function createStands(slogans: readonly string[]) {
   stand(-15.5, 1.5, Math.PI / 2.6, 16);
   stand(15.5, 1.5, -Math.PI / 2.6, 16);
 
-  const crowd = new Crowd(seats, FANS);
+  const crowd = new Crowd(seats, FANS, { tint: "#a9b4e0" });
   stands.add(crowd);
 
+  // Tribünün üstünde sarkan bayraklar
+  const flags = new Shape([new Vector2(-0.24, 0), new Vector2(0.24, 0), new Vector2(0, -0.62)]);
+  const bunting = new InstancedMesh(new ShapeGeometry(flags), new MeshBasicMaterial({ side: DoubleSide }), 44);
+  const [flag, color] = [new Object3D(), new Color()];
+  for (let i = 0; i < bunting.count; i++) {
+    const at = i / (bunting.count - 1);
+    flag.position.set((at - 0.5) * 24, 7.2 - Math.sin(((at * 4) % 1) * Math.PI) * 0.8, -11);
+    flag.updateMatrix();
+    bunting.setMatrixAt(i, flag.matrix);
+    bunting.setColorAt(i, color.set(["#ffd33d", "#e8433c", "#ffffff", "#19b5b5"][i % 4]));
+  }
+  stands.add(bunting);
+  for (const x of [-12, -6, 0, 6, 12]) stands.add(block("#f2f5ff", 0.12, 3.6, 0.12, x, 5.4, -11));
+
   slogans.forEach((text, i) => {
-    const board = drawn(512, 96, (ctx) => {
+    const board = drawn(400, 96, (ctx) => {
       ctx.fillStyle = ["#ffd33d", "#e8433c", "#2f6fe0"][i % 3];
-      ctx.fillRect(0, 0, 512, 96);
+      ctx.fillRect(0, 0, 400, 96);
       ctx.fillStyle = i % 3 === 0 ? "#23285c" : "#ffffff";
       ctx.font = "900 62px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(text, 256, 52);
+      ctx.fillText(text, 200, 52);
     });
-    const sign = new Mesh(new PlaneGeometry(4.6, 0.86), new MeshLambertMaterial({ map: board }));
-    sign.position.set((i - (slogans.length - 1) / 2) * 4.7, 0.46, -4.6);
+    const sign = new Mesh(new PlaneGeometry(3.45, 0.83), new MeshLambertMaterial({ map: board }));
+    sign.position.set((i - (slogans.length - 1) / 2) * 3.52, 0.46, -4.6);
     stands.add(sign);
   });
   for (const side of [-1, 1]) {

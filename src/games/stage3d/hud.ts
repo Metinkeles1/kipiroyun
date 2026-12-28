@@ -28,17 +28,27 @@ export class Hud {
   hearts(count: number, max: number) {
     if (count === this.shown) return;
     const lost = this.shown;
+    const fresh = lost < 0 ? " data-new" : "";
     this.shown = count;
     this.lives.innerHTML = Array.from({ length: max }, (_, i) =>
-      `<svg viewBox="-.6 -.6 1.2 1.2"${i >= count ? ` data-empty${i < lost ? " data-lost" : ""}` : ""}><path d="${heart(0, 0, 0.46)}"/></svg>`).join("");
+      `<svg viewBox="-.6 -.6 1.2 1.2"${fresh}${i >= count ? ` data-empty${i < lost ? " data-lost" : ""}` : ""}><path d="${heart(0, 0, 0.46)}"/></svg>`).join("");
   }
 
   /** Yükselip kaybolan söz. `big` sonuç sözüdür. */
   say(text: string, { x, y }: Point, options: { color?: string; big?: boolean } = {}) {
     const label = document.createElement("span");
     label.className = "stage-word";
-    label.textContent = text;
-    if (options.big) label.dataset.big = "";
+    if (options.big) {
+      // Harfler sırayla girer; uzun söz ekrana sığacak kadar küçülür.
+      label.dataset.big = "";
+      label.style.setProperty("--fit", `${Math.min(6, (this.root.clientWidth / 16) * (2.05 / text.length)).toFixed(2)}rem`);
+      label.append(...[...text].map((letter, i) => {
+        const span = document.createElement("span");
+        span.textContent = letter;
+        span.style.animationDelay = `${i * 28}ms`;
+        return span;
+      }));
+    } else label.textContent = text;
     if (options.color) label.style.color = options.color;
     // Söz kenardan taşmasın diye ortaya doğru çekilir.
     const width = this.root.clientWidth;

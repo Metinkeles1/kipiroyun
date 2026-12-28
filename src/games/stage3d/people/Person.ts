@@ -1,5 +1,6 @@
-import { BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Quaternion, Skeleton, SkinnedMesh, Vector3 } from "three";
+import { BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, type Material, MeshBasicMaterial, PlaneGeometry, Quaternion, Skeleton, SkinnedMesh, Vector3 } from "three";
 import { drawn } from "../models";
+import { ink, toon } from "../toon";
 import { buildBody, type Look } from "./body";
 import { applyFrame, blend, emptyFrame, sample, toFrame, type Frame, type MoveName, type Pose } from "./frames";
 import { boneIndex, createBones, restTurns, type BoneName } from "./skeleton";
@@ -30,6 +31,8 @@ function motionAt(motion: Motion, time: number, into: Frame) {
  */
 export class Person extends Group {
   private readonly mesh: SkinnedMesh;
+  /** Dış çizgi; kalabalıkta yoktur. */
+  private readonly line: SkinnedMesh | null = null;
   private readonly bones = createBones();
   private readonly current = emptyFrame();
   private readonly before = emptyFrame();
@@ -46,13 +49,19 @@ export class Person extends Group {
     super();
     this.detail = detail;
     const { root, bones } = this.bones;
-    this.mesh = new SkinnedMesh(buildBody(look, detail), new MeshLambertMaterial({ vertexColors: true }));
+    this.mesh = new SkinnedMesh(buildBody(look, detail), toon({ vertexColors: true }));
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     // Uzanan kol gövdenin ilk ölçüsünden taşar; kenarda kaybolmasın.
     this.mesh.frustumCulled = false;
     this.mesh.add(root);
     this.mesh.bind(new Skeleton(bones), new Matrix4());
     this.add(this.mesh);
+    if (detail > 0.5) {
+      this.line = new SkinnedMesh(this.mesh.geometry, ink(0.011));
+      this.line.frustumCulled = false;
+      this.line.bind(this.mesh.skeleton, new Matrix4());
+      this.add(this.line);
+    }
     this.play("idle", { fade: 0 });
     this.update(0);
   }
@@ -97,6 +106,7 @@ export class Person extends Group {
   dress(look: Look) {
     this.mesh.geometry.dispose();
     this.mesh.geometry = buildBody(look, this.detail);
+    if (this.line) this.line.geometry = this.mesh.geometry;
   }
 
   /** En alttaki kemiğin yerden yüksekliği; yatan veya uçan kişi yere batmasın diye kullanılır. */
@@ -240,7 +250,8 @@ export class Person extends Group {
     this.removeFromParent();
     this.mesh.geometry.dispose();
     this.mesh.skeleton.dispose();
-    (this.mesh.material as MeshLambertMaterial).dispose();
+    (this.mesh.material as Material).dispose();
+    (this.line?.material as Material | undefined)?.dispose();
   }
 }
 

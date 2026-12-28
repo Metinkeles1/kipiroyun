@@ -3,13 +3,14 @@ import { onKeys, onPointer, type Point, type PointerKind } from "../input";
 import { Effects } from "./effects";
 import { Hud } from "./hud";
 import { forgetPaints } from "./models";
+import { Sky } from "./sky";
 
 /** Gökyüzü ve ışık; oyun ilerledikçe biri diğerine döner. */
-export type Mood = { sky: string; ground: string; sun: string; sunPower: number; skyPower: number };
+export type Mood = { sky: string; /** Göğün tepesi */ top: string; ground: string; sun: string; sunPower: number; skyPower: number };
 export const MOODS = {
-  day: { sky: "#7fd0ff", ground: "#a8e07a", sun: "#fff4d6", sunPower: 2.6, skyPower: 1.9 },
-  sunset: { sky: "#ffab7a", ground: "#c99a6a", sun: "#ffd09a", sunPower: 2.4, skyPower: 1.8 },
-  night: { sky: "#27316f", ground: "#46558f", sun: "#dfe8ff", sunPower: 2.3, skyPower: 1.7 },
+  day: { sky: "#bdeaff", top: "#2f9bf0", ground: "#a8e07a", sun: "#ffe9bd", sunPower: 3, skyPower: 1.6 },
+  sunset: { sky: "#ffc27d", top: "#d9527e", ground: "#c99a6a", sun: "#ffd09a", sunPower: 2.4, skyPower: 1.8 },
+  night: { sky: "#4a4fa8", top: "#121a4a", ground: "#46558f", sun: "#dfe8ff", sunPower: 2.3, skyPower: 1.7 },
 } satisfies Record<string, Mood>;
 
 /**
@@ -24,7 +25,7 @@ export abstract class Stage {
   protected readonly renderer: WebGLRenderer;
   protected readonly sun = new DirectionalLight();
   private readonly glow = new HemisphereLight();
-  private readonly heaven = new Color();
+  private readonly sky = new Sky();
   private readonly parent: HTMLElement;
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private readonly ray = new Raycaster();
@@ -57,9 +58,8 @@ export abstract class Stage {
 
   /** Oyunu başlatır; dönen işlev her şeyi bırakır. */
   run() {
-    this.scene.background = this.heaven;
     this.scene.fog = new Fog(this.mood.sky, 30, 75);
-    this.scene.add(this.glow, this.sun, this.sun.target);
+    this.scene.add(this.sky, this.glow, this.sun, this.sun.target);
     this.setMood(this.mood, 1);
     this.build();
     this.resize();
@@ -79,7 +79,7 @@ export abstract class Stage {
 
   private tick(seconds: number) {
     this.frame(seconds);
-    this.effects.update(seconds);
+    this.effects.update(seconds, this.camera);
     const { position } = this.camera;
     const [x, y] = [position.x, position.y];
     if (this.shake > 0) {
@@ -135,13 +135,14 @@ export abstract class Stage {
   protected setMood(mood: Mood, part: number) {
     this.mood = mood;
     const next = new Color();
-    this.heaven.lerp(next.set(mood.sky), part);
+    this.sky.horizon.lerp(next.set(mood.sky), part);
+    this.sky.top.lerp(next.set(mood.top), part);
     this.glow.color.lerp(next.set(mood.sky).lerp(new Color("#ffffff"), 0.6), part);
     this.glow.groundColor.lerp(next.set(mood.ground), part);
     this.sun.color.lerp(next.set(mood.sun), part);
     this.glow.intensity += (mood.skyPower - this.glow.intensity) * part;
     this.sun.intensity += (mood.sunPower - this.sun.intensity) * part;
-    this.scene.fog?.color.copy(this.heaven);
+    this.scene.fog?.color.copy(this.sky.horizon);
   }
 
   protected rock(strength: number) {

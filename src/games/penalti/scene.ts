@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, Plane, RingGeometry, SphereGeometry, Vector3 } from "three";
+import { CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Plane, RingGeometry, SphereGeometry, Vector3 } from "three";
 import { readPick } from "@/lib/picks";
 import { playSound, vibrate } from "@/lib/sound";
 import { star } from "../draw";
@@ -6,6 +6,8 @@ import type { Point } from "../input";
 import { paletteColors } from "../palette";
 import { MOODS, Stage } from "../stage3d/Stage";
 import { block, drawn } from "../stage3d/models";
+import { Contact } from "../stage3d/contact";
+import { ink, toon } from "../stage3d/toon";
 import { Person, frameOf } from "../stage3d/people/Person";
 import type { Look } from "../stage3d/people/body";
 import { blend, emptyFrame, mirror } from "../stage3d/people/frames";
@@ -59,12 +61,14 @@ const ballSkin = (ball: Ball) =>
 
 class PenaltyStage extends Stage {
   private readonly session: Session;
-  private readonly ball = new Mesh(new SphereGeometry(BALL, 28, 20), new MeshLambertMaterial());
+  private readonly ball = new Mesh(new SphereGeometry(BALL, 28, 20), toon());
   private readonly keeper = new Person(KEEPER, 0.75);
   private readonly kicker = new Person(kicker(kits[0]), 0.85);
   private readonly wall = Array.from({ length: 3 }, (_, i) => new Person(dressed(i + 2, "#8a4fd0", "#ffffff"), 0.6));
+  private readonly shades = { ball: new Contact(0.32), keeper: new Contact(0.62), kicker: new Contact(0.5), wall: this.wall.map(() => new Contact(0.5)) };
+  private readonly pitch = createPitch();
   private readonly goal = createGoal();
-  private readonly stands = createStands(["HAYDİ!", "KIPIR OYUN", "GOL GOL GOL"]);
+  private readonly stands = createStands(["HAYDİ!", "KIPIR OYUN", "GOL GOL!"]);
   private readonly target = new Group();
   private readonly marker = new Group();
   private readonly dots = new InstancedMesh(new SphereGeometry(0.06, 8, 6), new MeshBasicMaterial({ color: "#ffffff" }), DOTS);
@@ -116,6 +120,7 @@ class PenaltyStage extends Stage {
     helper.position.set(4.7, 0, -1.6);
     helper.rotation.y = -0.5;
     this.ball.castShadow = true;
+    this.ball.add(new Mesh(this.ball.geometry, ink(0.012)));
     const face = new Mesh(
       new CircleGeometry(1, 32),
       new MeshBasicMaterial({
@@ -135,7 +140,7 @@ class PenaltyStage extends Stage {
     this.marker.add(new Mesh(new RingGeometry(0.24, 0.34, 28), new MeshBasicMaterial({ color: "#ffd33d", depthTest: false, transparent: true })), new Mesh(new CircleGeometry(0.08, 16), new MeshBasicMaterial({ color: "#ffd33d", depthTest: false, transparent: true })));
     this.marker.renderOrder = 5;
     this.dots.frustumCulled = false;
-    this.scene.add(createPitch(), this.goal.group, this.stands.group, this.ball, this.keeper, this.kicker, ...this.wall, ...this.watchers, this.target, this.marker, this.dots);
+    this.scene.add(this.pitch.group, this.goal.group, this.stands.group, this.ball, this.keeper, this.kicker, ...this.wall, ...this.watchers, this.shades.ball, this.shades.keeper, this.shades.kicker, ...this.shades.wall, this.target, this.marker, this.dots);
     this.view = this.session.kick.spot;
     this.next();
     this.onCleanUp(this.session.subscribe(this.handleSession));
@@ -225,6 +230,7 @@ class PenaltyStage extends Stage {
     this.inNet = this.held = false;
     this.joyful = false;
     this.sinceKick = this.sinceResult = 9;
+    this.pitch.mark.position.x = kick.spot;
     this.target.visible = kick.target !== null;
     if (kick.target) this.target.scale.setScalar(kick.target.r);
     this.wall.forEach((man, i) => (man.visible = kick.wall !== null && i < kick.wall.count));
@@ -243,6 +249,7 @@ class PenaltyStage extends Stage {
     if (event.type === "next") this.next();
     if (event.type === "windup") this.windup = 0;
     if (event.type === "kick") {
+      this.effects.ring({ x: this.session.kick.spot, y: BALL, z: SPOT }, "#ffffff", 0.7);
       this.sinceKick = 0;
       playSound("drop");
       vibrate(12);
@@ -260,6 +267,7 @@ class PenaltyStage extends Stage {
     this.say(this.held ? "Kaleci tuttu!" : any(WORDS[outcome]), { x: 0, y: GOAL.tall + 1.2, z: 0 }, outcome === "goal" ? "#ffd33d" : "#ffffff", true);
     if (outcome === "goal") {
       this.loose = new Vector3(ball.x * 0.25, 0.5, -9);
+      this.effects.ring(ball, "#ffd33d", 1.1);
       this.joyful = true;
       this.dancing = bullseye;
       if (!this.calm) this.stands.crowd.cheer();
@@ -280,6 +288,7 @@ class PenaltyStage extends Stage {
     }
     this.loose = outcome === "wall" ? new Vector3(side * 1.5, 2.4, 5) : outcome === "post" ? new Vector3(-Math.sign(ball.x) * 1.6, 2, 6) : new Vector3(side * 2.2, 2.6, 4.5);
     this.effects.burst(ball, ["#ffffff", "#dfe8ff"], 12, 2.4, 0.08);
+    this.effects.ring(ball, "#ffffff", 0.85);
     this.rock(outcome === "post" ? 0.8 : 0.4);
     playSound(outcome === "post" ? "boing" : "smash");
     vibrate(40);
@@ -303,6 +312,7 @@ class PenaltyStage extends Stage {
     for (const person of this.watchers) person.update(this.calm ? 0 : seconds);
     if (session.target) this.target.position.set(session.target.x, session.target.y, -0.05);
     this.showAim();
+    this.shade();
     this.goal.update(seconds);
     this.stands.crowd.update(this.calm ? 0 : seconds, this.camera);
     if (this.target.visible && !this.calm) this.target.rotation.z = Math.sin(this.clock * 2.4) * 0.14;
@@ -345,7 +355,7 @@ class PenaltyStage extends Stage {
       if (!caught && ball.position.z < -4.3 && loose.z < 0) loose.z *= -0.35;
     }
     const { status } = session;
-    if (status.phase === "flight" && this.skin) this.effects.trail(ball.position, session.kick.golden ? "#ffd33d" : this.skin.trail, 0.11);
+    if (status.phase === "flight" && this.skin) this.effects.trail(ball.position, session.kick.golden ? "#ffd33d" : this.skin.trail, BALL * 0.75);
     const moved = ball.position.clone().sub(before);
     if (moved.length() > 2) return;
     ball.rotateOnWorldAxis(new Vector3(1, 0, 0), moved.z / BALL / 2);
@@ -457,6 +467,18 @@ class PenaltyStage extends Stage {
     if (!kick.wall) return;
     const hop = status.phase === "flight" && !this.calm ? Math.sin(Math.min(1, this.sinceKick / 0.5) * Math.PI) * 0.12 : 0;
     this.wall.forEach((man, i) => man.position.set(this.session.wall + (i - (kick.wall!.count - 1) / 2) * MAN.wide, hop, SPOT - WALL_AWAY));
+  }
+
+  private shade() {
+    const { ball, kicker, keeper, wall, shades } = this;
+    shades.ball.under(ball.position.x, ball.position.z, ball.position.y - BALL);
+    shades.kicker.under(kicker.position.x, kicker.position.z, kicker.position.y);
+    const hip = keeper.place("pelvis");
+    shades.keeper.under(hip.x, hip.z, Math.max(0, keeper.lowest() - FLOOR));
+    wall.forEach((man, i) => {
+      shades.wall[i].visible = man.visible;
+      shades.wall[i].under(man.position.x, man.position.z, man.position.y);
+    });
   }
 
   /** Nişan halkası ve topun izleyeceği yol */
