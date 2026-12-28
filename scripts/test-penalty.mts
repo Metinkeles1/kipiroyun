@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { createRandom } from "../src/lib/random.ts";
 import { penalti } from "../src/games/penalti/meta.ts";
 import { BALL, GOAL, HEARTS, SPOT, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, touchesKeeper, touchesWall, WALL_AWAY, LINE, type Kick, type Shot } from "../src/games/penalti/rules.ts";
+import { helpAt, stray } from "../src/games/penalti/rules.ts";
 import { Session, type SessionEvent } from "../src/games/penalti/session.ts";
 
 const DAY = "2026-12-29";
 const FRAME = 1 / 60;
-const shots: Shot[] = [-2.8, -2.2, 2.2, 2.8].flatMap((x) => [0.5, 1.4, 2.3].flatMap((y) => [-0.8, 0, 0.8].flatMap((curve) => [0.3, 0.95].map((power) => ({ x, y, curve, power })))));
+const shots: Shot[] = [-2.8, -2.2, 2.2, 2.8].flatMap((x) => [0.5, 1.4, 2.3].flatMap((y) => [-0.8, 0, 0.8].flatMap((curve) => [0.3, 0.7].map((power) => ({ x, y, curve, power })))));
 
 /** Bu atış gol olur mu? */
 function scores(kick: Kick, shot: Shot, keeper: number, wall: number) {
@@ -56,6 +57,12 @@ assert.ok(!scores(first, { x: 0, y: 1, curve: 0, power: 0.5 }, 0, 0));
 assert.ok(scores(first, { x: 2.6, y: 1.8, curve: 0, power: 0.5 }, 0, 0));
 assert.equal(atGoal({ x: GOAL.wide / 2, y: 1 }), "post");
 assert.equal(atGoal({ x: 0, y: GOAL.tall + 1 }), "out");
+
+// Yardım yavaş yavaş azalır; sakin vuruş şaşmaz, çok sert vuruş şaşar.
+assert.ok(helpAt(0) === 1 && helpAt(5) < 1 && helpAt(50) > 0);
+const hit: Shot = { x: 2, y: 1, curve: 0, power: 0.6 };
+assert.deepEqual(stray(hit, createRandom(3)), hit);
+assert.notEqual(stray({ ...hit, power: 1 }, createRandom(3)).x, hit.x);
 
 // Hiç vurmayan oyuncunun oyunu bitmez, dışarı vuranınki üç atışta biter.
 const idle = new Session(DAY, 1);

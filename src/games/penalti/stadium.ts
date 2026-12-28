@@ -1,5 +1,7 @@
-import { BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, RepeatWrapping, SphereGeometry } from "three";
+import { BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry } from "three";
 import { block, drawn, orb, solid } from "../stage3d/models";
+import { Crowd, type Seat } from "../stage3d/people/crowd";
+import { dressed } from "../stage3d/people/looks";
 import { GOAL } from "./rules";
 
 export const NET_DEEP = 1.5;
@@ -95,17 +97,17 @@ export function createGoal() {
   };
 }
 
-const FANS = ["#ff5f6d", "#ffd33d", "#4aa8ff", "#8be04e", "#ff9440", "#c77dff", "#ffffff"];
-const SKINS = ["#ffd2ac", "#e9b184", "#b87a4f"];
+/** Seyircilerin formaları */
+const FANS = ["#ff5f6d", "#ffd33d", "#4aa8ff", "#8be04e", "#ff9440", "#c77dff"].map((shirt, i) => dressed(i, shirt, i % 2 ? "#23285c" : "#ffffff"));
 
 /** Tribünler, seyirciler, reklam panoları ve ışıklar */
 export function createStands(slogans: readonly string[]) {
   const stands = new Group();
-  const seats: { x: number; y: number; z: number; turn: number }[] = [];
+  const seats: Seat[] = [];
   const stand = (x: number, z: number, turn: number, wide: number) => {
     const group = new Group();
     for (let row = 0; row < 4; row++) {
-      group.add(block(row % 2 ? "#5b6bd6" : "#4a58bf", wide, 0.9 * (row + 1), 1.2, 0, 0.45 * (row + 1), -row * 1.2));
+      group.add(block(row % 2 ? "#5b6bd6" : "#4a58bf", wide, 0.9 * (row + 1), 1.2, 0, 0.45 * (row + 1), -row * 1.2), block("#ffffff", wide, 0.26, 0.3, 0, 0.9 * (row + 1) + 0.13, -row * 1.2 - 0.2));
       for (let at = -wide / 2 + 0.5; at < wide / 2 - 0.3; at += 0.86) {
         if (Math.random() < 0.1) continue;
         const [sx, sz] = [at + (row % 2) * 0.35, -row * 1.2 + 0.1];
@@ -120,15 +122,8 @@ export function createStands(slogans: readonly string[]) {
   stand(-15.5, 1.5, Math.PI / 2.6, 16);
   stand(15.5, 1.5, -Math.PI / 2.6, 16);
 
-  const bodies = new InstancedMesh(new CapsuleGeometry(0.26, 0.34, 3, 8), new MeshLambertMaterial(), seats.length);
-  const heads = new InstancedMesh(new SphereGeometry(0.21, 10, 8), new MeshLambertMaterial(), seats.length);
-  const color = new Color();
-  seats.forEach((_, i) => {
-    bodies.setColorAt(i, color.set(FANS[Math.floor(Math.random() * FANS.length)]));
-    heads.setColorAt(i, color.set(SKINS[i % SKINS.length]));
-  });
-  bodies.frustumCulled = heads.frustumCulled = false;
-  stands.add(bodies, heads);
+  const crowd = new Crowd(seats, FANS);
+  stands.add(crowd);
 
   slogans.forEach((text, i) => {
     const board = drawn(512, 96, (ctx) => {
@@ -157,33 +152,5 @@ export function createStands(slogans: readonly string[]) {
     }
   }
 
-  const dummy = new Object3D();
-  let joy = 0;
-  let clock = 0;
-  const place = () => {
-    seats.forEach(({ x, y, z, turn }, i) => {
-      const hop = Math.abs(Math.sin(clock * (7 + (i % 5) * 0.6) + i)) * joy * 0.55 + Math.sin(clock * 1.6 + i * 1.7) * 0.025;
-      dummy.rotation.y = turn;
-      dummy.position.set(x, y + 0.38 + hop, z);
-      dummy.updateMatrix();
-      bodies.setMatrixAt(i, dummy.matrix);
-      dummy.position.y += 0.52;
-      dummy.updateMatrix();
-      heads.setMatrixAt(i, dummy.matrix);
-    });
-    bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
-  };
-  place();
-  return {
-    group: stands,
-    cheer: () => (joy = 1),
-    update(seconds: number, calm: boolean) {
-      if (calm) return;
-      clock += seconds;
-      joy = Math.max(0, joy - seconds * 0.55);
-      place();
-    },
-  };
+  return { group: stands, crowd };
 }
-
-

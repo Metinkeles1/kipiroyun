@@ -10,19 +10,20 @@ export default function Page() {
       rules={[
         "Topunu ve formanı seç, “Maça çık!” düğmesine bas.",
         "Parmağını toptan kaleye doğru kaydır. Sarı halka topun gideceği yeri gösterir, parmağını kaldırınca vurursun.",
-        "Eğri kaydırırsan top falso alır, hızlı kaydırırsan sert gider.",
+        "Eğri kaydırırsan top falso alır, hızlı kaydırırsan sert gider. Çok sert vurulan top nişandan şaşabilir.",
         "Her gol 10 puandır. Yıldızlı hedefi vurursan 10 puan daha kazanırsın.",
         "Üç atış kaçırırsan oyun biter.",
       ]}
       tips={[
-        "Kaleci bir yana kayınca öbür köşeye vur.",
+        "Kaleci bir yana kayınca öbür köşeye vur. Arada seni kandırmak için bir yana atlar gibi yapar.",
+        "Yol noktaları gol attıkça kısalır; ilk atışlarda topun nasıl uçtuğuna dikkat et.",
         "Falsolu top kaleciyi yanıltır: top önce bir yana açılır, sonra döner.",
         "Barajın üstünden yavaş ve yüksek, yanından falsolu vur.",
         "Üst üste gol attıkça puanın artar.",
         "Altın topla atılan gol, kaybettiğin bir canı geri verir.",
       ]}
       questions={[
-        ["Oyunun sonu var mı?", "Yok. Goller arttıkça kaleci hızlanır, top yana kayar ve baraj gelir. Her 10 golde gündüz, gün batımı ve gece sırayla değişir."],
+        ["Oyunun sonu var mı?", "Yok. Goller arttıkça kaleci hızlanır, top yana kayar, baraj gelir, hedef gezinir ve nişan yardımı azalır. Her 10 golde gündüz, gün batımı ve gece sırayla değişir."],
         ["Yeni toplar ve formalar nasıl açılır?", "Sitedeki bütün oyunlardan topladığın yıldızlarla açılır. Gerçek para gerekmez, hepsi aynı uçar."],
         ["Klavyeyle oynanır mı?", "Evet. Ok tuşlarıyla nişan alır, boşluk tuşuyla vurursun. Falso yalnızca parmakla veya fareyle verilir."],
         ["Telefonumda oyun açılmıyor, neden?", "Oyun 3 boyutludur ve tarayıcının WebGL özelliğini kullanır. Tarayıcını güncellersen büyük ihtimalle açılır."],

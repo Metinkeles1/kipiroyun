@@ -3,14 +3,14 @@ import { createRandom } from "../../lib/random.ts";
 import { formatScore, newSeed, scoreResult } from "../../lib/score.ts";
 import { DailySession, type GameResult } from "../../lib/session.ts";
 import {
-  BALL, BULLSEYE_POINTS, GOAL_POINTS, HEARTS, LINE, MAX_STREAK_BONUS, SPOT, WALL_AWAY, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, touchesKeeper, touchesWall, wallX,
+  BALL, BULLSEYE_POINTS, GOAL_POINTS, HEARTS, LINE, MAX_STREAK_BONUS, SPOT, WALL_AWAY, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, stray, targetAt, touchesKeeper, touchesWall, wallX,
   type Kick, type Outcome, type Shot, type Spot,
 } from "./rules.ts";
 
 export const STEP = 1 / 120;
 /** Oyuncunun koşup topa vurması */
-export const WINDUP_SECONDS = 0.3;
-const AFTER_SECONDS = 1.5;
+export const WINDUP_SECONDS = 0.5;
+const AFTER_SECONDS = 1.9;
 
 export type Phase = "ready" | "aim" | "windup" | "flight" | "after" | "over";
 export type SessionEvent =
@@ -30,6 +30,8 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   /** Kalecinin ayaklarının yeri */
   keeper = 0;
   wall = 0;
+  /** Hedefin o anki yeri */
+  target: Spot | null = null;
   status: SessionStatus;
   private phase: Phase = "ready";
   private random!: () => number;
@@ -62,6 +64,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   private sway() {
     this.keeper = keeperX(this.kick, this.clock);
     this.hands = { x: this.keeper, y: 1.1 };
+    this.target = targetAt(this.kick, this.clock);
     if (this.kick.wall) this.wall = wallX(this.kick.wall, this.clock);
   }
 
@@ -82,7 +85,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
 
   shoot({ x, y, curve, power }: Shot) {
     if (this.phase !== "aim") return;
-    this.shot = { x, y, curve: Math.max(-1, Math.min(1, curve)), power: Math.max(0, Math.min(1, power)) };
+    this.shot = stray({ x, y, curve: Math.max(-1, Math.min(1, curve)), power: Math.max(0, Math.min(1, power)) }, this.random);
     this.phase = "windup";
     this.since = 0;
     this.emit({ type: "windup" });
@@ -133,9 +136,10 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   }
 
   private finish(outcome: Outcome) {
-    const { target, golden } = this.kick;
+    const { golden } = this.kick;
+    const { target } = this;
     const goal = outcome === "goal";
-    const bullseye = goal && target !== null && Math.hypot(this.ball.x - target.x, this.ball.y - target.y) < target.r + BALL * 0.5;
+    const bullseye = goal && target !== null && Math.hypot(this.ball.x - target.x, this.ball.y - target.y) < this.kick.target!.r + BALL * 0.5;
     this.streak = goal ? this.streak + 1 : 0;
     const points = goal ? GOAL_POINTS + Math.min((this.streak - 1) * 2, MAX_STREAK_BONUS) + (bullseye ? BULLSEYE_POINTS : 0) : 0;
     const heart = goal && golden && this.hearts < HEARTS;

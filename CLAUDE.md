@@ -35,6 +35,7 @@ src/games/<slug>/scene.ts     Phaser sahnesi
 src/games/<slug>/meta.ts      ad, açıklama, kategori, kapak
 src/app/oyunlar/<slug>/       SEO metni ve oyun yükleyici
 src/games/stage3d/            3 boyutlu oyunların ortak kodu
+src/games/stage3d/people/     bütün 3 boyutlu oyunların ortak karakteri
 src/games/input.ts            iki motorun ortak dokunma ve tuş kodu
 src/components/GameShell.tsx  başlık, seri, paylaş, nasıl oynanır
 scripts/                      kural testleri
@@ -133,16 +134,22 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Her oyun yine kendi `src/games/<slug>/` klasöründe durur ve `rules.ts`, `session.ts`, `scene.ts`, `meta.ts` düzenini kullanır. Kurallar Three.js kullanmaz, Node ile test edilir.
 - Ana türü `category: "3d"`, diğer türleri `tags` alanındadır (araba oyunu ise `araba`). Sayfa: `/kategori/3d`.
 - Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü ve gölgeyi kendisi düşürür.
-- `models.ts` basit şekiller ve oynar insan (`Person`), `effects.ts` parçacık ve konfeti, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
+- `models.ts` basit şekiller, `effects.ts` parçacık ve konfeti, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
 - Yıldızla açılan görünüşler `src/lib/picks.ts` ve `components/Picker.tsx` ile seçilir. Oyundan önceki ekranın sınıfı `board-overlay stage-menu`dür.
 - Modeller kodla çizilir; dışarıdan model eklenirse lisansı ayrıca bakılır.
 - Yeni kapak betikleri `scripts/cover.mts` içindeki `saveCover` ile kaydeder.
-- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
+- İnsan karakteri her oyunda `stage3d/people/Person.ts` içindeki `Person`dur, oyun kendi insanını yazmaz:
+  - Görünüş `Look` bilgisidir (ten, saç, forma, eldiven). `dressed` hazır kişi verir, gövdeyi `body.ts` çizer.
+  - `play` hazır hareketi yineler (`idle`, `jog`, `sit`, `sitTalk`, `dance`), `show` bir pozda durur, `act` elle yazılan hareketi bir kez oynatır, `set` oyunun hesapladığı duruşu verir.
+  - Ortak pozlar `people/poses.ts`, yalnızca bir oyuna ait olanlar oyunun kendi `poses.ts` dosyasındadır. İkinci oyun da isteyince ortak dosyaya taşınır.
+  - Seyirci ve kalabalık `people/crowd.ts` içindeki `Crowd` ile çizilir.
+  - `people/moves.ts` elle değiştirilmez, `build-moves.mts` üretir. Yeni hazır hareket betikteki `MOVES` listesine eklenir.
+- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar, `poses.ts` kaleci ve vuruş pozları. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
 
 ## Hazır (açık kaynak) içerik
 
 - Yalnızca lisansı açık (MIT, CC0 vb.), izleme kodu olmayan ve ticari oyun kopyası olmayan içerik alınır. Görsel, ses ve yazı tipinin lisansı ayrıca bakılır.
-- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat, three.js ve Natural Earth (il sınırları, kamu malı).
+- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat, three.js, Quaternius Universal Animation Library (CC0) ve Natural Earth (il sınırları, kamu malı).
 
 ## Slime Atölyesi
 

@@ -5,26 +5,42 @@ import { star } from "../draw";
 import type { Point } from "../input";
 import { paletteColors } from "../palette";
 import { MOODS, Stage } from "../stage3d/Stage";
-import { Person, drawn } from "../stage3d/models";
-import { BALL_KEY, KIT_KEY, balls, kits, type Ball } from "./looks";
-import { BALL, GOAL, HEARTS, SPOT, WALL_AWAY, MAN, ballAt, type Outcome, type Shot } from "./rules";
+import { block, drawn } from "../stage3d/models";
+import { Person, frameOf } from "../stage3d/people/Person";
+import type { Look } from "../stage3d/people/body";
+import { blend, emptyFrame, mirror } from "../stage3d/people/frames";
+import { dressed } from "../stage3d/people/looks";
+import { cheer, kneel, leap, sad } from "../stage3d/people/poses";
+import { BALL_KEY, KIT_KEY, balls, kits, type Ball, type Kit } from "./looks";
+import { BALL, GOAL, HEARTS, SPOT, WALL_AWAY, MAN, ballAt, helpAt, type Outcome, type Shot } from "./rules";
+import { KICK_AT, crouch, diveHigh, diveLow, guard, jump, kick as kickMotion, ready, stepLeft, stepRight } from "./poses";
 import { WINDUP_SECONDS, type Session, type SessionEvent } from "./session";
 import { NET_DEEP, createGoal, createPitch, createStands } from "./stadium";
 
-const KEEPER_SIZE = 1.5;
-/** Kalecinin ayağından kaldırdığı eldivenine kadar boyu */
-const KEEPER_REACH = 1.14 * KEEPER_SIZE;
+const KEEPER_SIZE = 1.4;
+const KICKER_SIZE = 1.1;
+/** Boyu 1,35 olan karakteri barajın boyuna getirir. */
+const MAN_SIZE = MAN.tall / 1.35;
+const KEEPER: Look = { ...dressed(1, "#ff8a1f", "#23285c", "#23285c"), sleeve: "#ff8a1f", gloves: "#ffffff", shoes: "#23285c", fierce: true };
+const kicker = ({ shirt, shorts }: Kit): Look => ({ ...dressed(0, shirt, shorts), shoes: "#ff4d6a" });
+/** Golden sonra ağır çekimin süresi ve hızı */
+const SLOW_SECONDS = 0.55;
+const SLOW_RATE = 0.35;
+/** Yere değen kemiğin merkezi çimden bu kadar yüksektedir. */
+const FLOOR = 0.1;
 const DOTS = 12;
 const PLACES = [MOODS.day, MOODS.sunset, MOODS.night];
 const GOALS_PER_PLACE = 10;
 const WORDS: Record<Outcome, readonly string[]> = {
   goal: ["GOL!", "Harika gol!", "Ağlar sallandı!"],
-  save: ["Kaleci tuttu!", "Kaleci uçtu!"],
+  save: ["Kaleci çeldi!", "Kaleci uçtu!"],
   post: ["Direk!"],
   out: ["Dışarı!"],
   wall: ["Baraja çarptı!"],
 };
 const goalPlane = new Plane(new Vector3(0, 0, 1), 0);
+const [diveHighRight, diveLowRight] = [mirror(diveHigh), mirror(diveLow)];
+const part = (value: number) => Math.max(0, Math.min(1, value));
 const any = <Item>(list: readonly Item[]) => list[Math.floor(Math.random() * list.length)];
 
 /** Top deseni, yön yön boyanır. */
@@ -42,25 +58,35 @@ const ballSkin = (ball: Ball) =>
 class PenaltyStage extends Stage {
   private readonly session: Session;
   private readonly ball = new Mesh(new SphereGeometry(BALL, 28, 20), new MeshLambertMaterial());
-  private readonly keeper = new Person({ shirt: "#ff8a1f", shorts: "#23285c", socks: "#ff8a1f", shoes: "#23285c", skin: "#f2bd90", hair: "#6b3f22", gloves: "#ffffff" });
-  private readonly kicker = new Person({ shirt: kits[0].shirt, shorts: "#ffffff", socks: "#ffffff", shoes: "#23285c", skin: "#ffd2ac", hair: "#2a1a3e" });
-  private readonly wall: Person[] = Array.from({ length: 3 }, (_, i) => new Person({ shirt: "#8a4fd0", shorts: "#ffffff", socks: "#8a4fd0", shoes: "#2a1a3e", skin: ["#ffd2ac", "#c98f62", "#f2bd90"][i], hair: ["#2a1a3e", "#1d1420", "#c9772b"][i] }));
+  private readonly keeper = new Person(KEEPER, 0.75);
+  private readonly kicker = new Person(kicker(kits[0]), 0.85);
+  private readonly wall = Array.from({ length: 3 }, (_, i) => new Person(dressed(i + 2, "#8a4fd0", "#ffffff"), 0.6));
   private readonly goal = createGoal();
   private readonly stands = createStands(["HAYDİ!", "KIPIR OYUN", "GOL GOL GOL"]);
   private readonly target = new Group();
   private readonly marker = new Group();
-  private readonly dots = new InstancedMesh(new SphereGeometry(0.075, 8, 6), new MeshBasicMaterial({ color: "#ffffff" }), DOTS);
+  private readonly dots = new InstancedMesh(new SphereGeometry(0.06, 8, 6), new MeshBasicMaterial({ color: "#ffffff" }), DOTS);
   private touch: { id: number; path: (Point & { at: number })[] } | null = null;
   private keys: { x: number; y: number } | null = null;
   /** Sonuçtan sonra serbest kalan topun hızı */
   private loose: Vector3 | null = null;
   private inNet = false;
+  /** Kaleci topu elinde tuttu */
+  private held = false;
+  /** Yere düşen kalecinin hızı */
+  private fall = 0;
   private skin: Ball | null = null;
+  private kit: Kit = kits[0];
+  private readonly frames = [emptyFrame(), emptyFrame(), emptyFrame()] as const;
+  private readonly watchers = [new Person(dressed(4, "#ffd33d", "#23285c"), 0.6), new Person(dressed(1, "#8be04e", "#ffffff"), 0.6)];
   private clock = 0;
   private sinceKick = 9;
-  private joy = 0;
+  private joyful = false;
+  private sinceResult = 9;
+  private dancing = false;
   private windup = 0;
   private view = 0;
+  private gaze = 0;
 
   constructor(parent: HTMLElement, session: Session) {
     super(parent);
@@ -70,9 +96,21 @@ class PenaltyStage extends Stage {
   protected build() {
     this.light(-7, 14, 9, 13, 3);
     this.keeper.scale.setScalar(KEEPER_SIZE);
-    this.kicker.scale.setScalar(1.05);
-    this.kicker.rotation.y = Math.PI;
-    this.wall.forEach((man) => man.scale.setScalar(MAN.tall / 1.33));
+    this.kicker.scale.setScalar(KICKER_SIZE);
+    this.kicker.badge("10", "#ffffff");
+    this.wall.forEach((man) => {
+      man.scale.setScalar(MAN_SIZE);
+      man.show(guard, 0);
+      man.update(0);
+    });
+    // Kalenin yanında fotoğrafçı ve top toplayan çocuk
+    const [photographer, helper] = this.watchers;
+    photographer.position.set(-4.7, 0, -1.4);
+    photographer.rotation.y = 0.5;
+    photographer.show(kneel, 0);
+    photographer.add(block("#2a2f45", 0.22, 0.15, 0.1, 0, 0.72, 0.4), block("#11142a", 0.09, 0.09, 0.12, 0, 0.72, 0.5));
+    helper.position.set(4.7, 0, -1.6);
+    helper.rotation.y = -0.5;
     this.ball.castShadow = true;
     const face = new Mesh(
       new CircleGeometry(1, 32),
@@ -93,7 +131,7 @@ class PenaltyStage extends Stage {
     this.marker.add(new Mesh(new RingGeometry(0.24, 0.34, 28), new MeshBasicMaterial({ color: "#ffd33d", depthTest: false, transparent: true })), new Mesh(new CircleGeometry(0.08, 16), new MeshBasicMaterial({ color: "#ffd33d", depthTest: false, transparent: true })));
     this.marker.renderOrder = 5;
     this.dots.frustumCulled = false;
-    this.scene.add(createPitch(), this.goal.group, this.stands.group, this.ball, this.keeper, this.kicker, ...this.wall, this.target, this.marker, this.dots);
+    this.scene.add(createPitch(), this.goal.group, this.stands.group, this.ball, this.keeper, this.kicker, ...this.wall, ...this.watchers, this.target, this.marker, this.dots);
     this.view = this.session.kick.spot;
     this.next();
     this.onCleanUp(this.session.subscribe(this.handleSession));
@@ -171,21 +209,20 @@ class PenaltyStage extends Stage {
       material.needsUpdate = true;
     }
     const kit = readPick(kits, KIT_KEY);
-    this.kicker.dress(kit.shirt);
+    if (kit === this.kit) return;
+    this.kit = kit;
+    this.kicker.dress(kicker(kit));
   }
 
   private next() {
     const { kick } = this.session;
     this.dress();
     this.loose = null;
-    this.inNet = false;
-    this.joy = 0;
-    this.sinceKick = 9;
+    this.inNet = this.held = false;
+    this.joyful = false;
+    this.sinceKick = this.sinceResult = 9;
     this.target.visible = kick.target !== null;
-    if (kick.target) {
-      this.target.position.set(kick.target.x, kick.target.y, -0.05);
-      this.target.scale.setScalar(kick.target.r);
-    }
+    if (kick.target) this.target.scale.setScalar(kick.target.r);
     this.wall.forEach((man, i) => (man.visible = kick.wall !== null && i < kick.wall.count));
     this.ball.material.emissive.set(kick.golden ? "#a87400" : "#000000");
     this.hud.score(this.session.score);
@@ -210,14 +247,18 @@ class PenaltyStage extends Stage {
 
   private finish({ outcome, points, bullseye, heart }: Extract<SessionEvent, { type: "result" }>) {
     const { ball, hearts, score } = this.session;
-    const side = Math.sign(ball.x - this.session.hands.x) || 1;
+    const { hands } = this.session;
+    const side = Math.sign(ball.x - hands.x) || 1;
+    this.sinceResult = 0;
+    this.held = outcome === "save" && Math.hypot(ball.x - hands.x, ball.y - hands.y) < 0.3;
     this.hud.score(score);
     this.hud.hearts(hearts, HEARTS);
-    this.say(any(WORDS[outcome]), { x: 0, y: GOAL.tall + 1.2, z: 0 }, outcome === "goal" ? "#ffd33d" : "#ffffff", true);
+    this.say(this.held ? "Kaleci tuttu!" : any(WORDS[outcome]), { x: 0, y: GOAL.tall + 1.2, z: 0 }, outcome === "goal" ? "#ffd33d" : "#ffffff", true);
     if (outcome === "goal") {
       this.loose = new Vector3(ball.x * 0.25, 0.5, -9);
-      this.joy = 1;
-      this.stands.cheer();
+      this.joyful = true;
+      this.dancing = bullseye;
+      if (!this.calm) this.stands.crowd.cheer();
       this.effects.confetti(paletteColors, bullseye ? 110 : 60, 10, 5, 1);
       this.say(`+${points}`, ball);
       if (bullseye) {
@@ -240,8 +281,10 @@ class PenaltyStage extends Stage {
     vibrate(40);
   }
 
-  protected frame(seconds: number) {
+  protected frame(real: number) {
     const { session } = this;
+    this.sinceResult += real;
+    const seconds = this.joyful && !this.calm && this.sinceResult < SLOW_SECONDS ? real * SLOW_RATE : real;
     this.clock += seconds;
     session.update(seconds);
     const { phase } = session.status;
@@ -253,28 +296,34 @@ class PenaltyStage extends Stage {
     this.poseKeeper(seconds);
     this.poseKicker(seconds);
     this.poseWall();
+    for (const person of this.watchers) person.update(this.calm ? 0 : seconds);
+    if (session.target) this.target.position.set(session.target.x, session.target.y, -0.05);
     this.showAim();
     this.goal.update(seconds);
-    this.stands.update(seconds, this.calm);
+    this.stands.crowd.update(this.calm ? 0 : seconds, this.camera);
     if (this.target.visible && !this.calm) this.target.rotation.z = Math.sin(this.clock * 2.4) * 0.14;
-    this.moveCamera(seconds);
+    this.moveCamera(real);
   }
 
   private moveCamera(seconds: number) {
     const { spot } = this.session.kick;
     this.view += (spot - this.view) * Math.min(1, seconds * 6);
     const flying = this.session.status.phase === "flight" || this.session.status.phase === "after";
-    const push = this.calm ? 0 : flying ? 0.7 : 0;
+    const push = this.calm ? 0 : this.joyful ? 2.6 : flying ? 0.7 : 0;
     const { position } = this.camera;
     const away = SPOT + 4.3 - push;
     position.set((this.view * (SPOT + 4.3)) / SPOT, 2.45, position.z ? position.z + (away - position.z) * Math.min(1, seconds * 3) : away);
-    this.camera.lookAt(0, 0.55, 0);
+    this.gaze += ((this.joyful && !this.calm ? this.session.ball.x * 0.35 : 0) - this.gaze) * Math.min(1, seconds * 4);
+    this.camera.lookAt(this.gaze, 0.55, 0);
   }
 
   private moveBall(seconds: number) {
     const { ball, loose, session } = this;
     const before = ball.position.clone();
-    if (!loose) ball.position.copy(session.ball);
+    if (this.held) {
+      const [left, right] = [this.keeper.place("hand_l"), this.keeper.place("hand_r")];
+      ball.position.lerp(left.add(right).multiplyScalar(0.5).add(new Vector3(0, 0, BALL)), Math.min(1, seconds * 20));
+    } else if (!loose) ball.position.copy(session.ball);
     else {
       loose.y -= 9.8 * seconds;
       ball.position.addScaledVector(loose, seconds);
@@ -282,7 +331,7 @@ class PenaltyStage extends Stage {
         ball.position.y = BALL;
         loose.set(loose.x * 0.7, Math.abs(loose.y) * 0.5, loose.z * 0.7);
       }
-      const caught = this.joy > 0;
+      const caught = this.joyful;
       if (caught && !this.inNet && ball.position.z < BALL - NET_DEEP) {
         this.inNet = true;
         this.goal.strike(ball.position.x, ball.position.y);
@@ -303,75 +352,96 @@ class PenaltyStage extends Stage {
   private poseKeeper(seconds: number) {
     const { keeper, session, clock } = this;
     const { phase } = session.status;
-    const { hands } = session;
+    const [frame, stand, dive] = this.frames;
     if (phase === "ready" || phase === "aim" || phase === "windup") {
-      const shuffle = Math.cos(clock * session.kick.keeper.pace) * Math.min(1, session.kick.keeper.sway);
-      keeper.position.set(session.keeper, Math.abs(Math.sin(clock * 5)) * 0.05, 0.4);
-      keeper.rotation.z = 0;
-      keeper.run(clock * 9, 0.28 * Math.abs(shuffle));
-      keeper.raise(0.3 + Math.sin(clock * 3) * 0.05);
-      return;
+      const { pace, sway } = session.kick.keeper;
+      const stride = Math.sin(clock * 9);
+      const moving = Math.min(1, sway) * Math.abs(Math.cos(clock * pace)) + 0.12;
+      keeper.set(blend(frameOf(ready), frameOf(stride > 0 ? stepLeft : stepRight), Math.abs(stride) * moving, frame));
+      keeper.position.set(session.keeper, 0, 0.4);
+      return keeper.look(this.ball.position);
     }
-    const across = hands.x - session.keeper;
-    const lean = Math.max(-1, Math.min(1, across / 1.6)) * 1.35;
-    const up = Math.min(1, Math.max(Math.abs(across) / 0.8, (hands.y - 1.1) / 0.6, 0));
-    const high = Math.max(0, hands.y - Math.cos(lean) * KEEPER_REACH);
-    if (phase === "flight") {
-      keeper.position.set(session.keeper + across - Math.sin(lean) * KEEPER_REACH * Math.max(up, Math.abs(across) / 2), high * up, 0.4);
-      keeper.rotation.z = -lean;
-      keeper.raise(0.3 + 0.7 * up);
-      keeper.legs[0].rotation.set(0, 0, -0.3 * up);
-      keeper.legs[1].rotation.set(0, 0, 0.3 * up);
-      return;
+    if (phase === "flight" || this.sinceResult < 0.02) {
+      const { hands } = session;
+      const across = hands.x - session.keeper;
+      const right = across < 0;
+      blend(frameOf(ready), frameOf(hands.y < 1.1 ? crouch : jump), part(Math.abs(hands.y - 1.1) / (hands.y < 1.1 ? 0.75 : 0.9)), stand);
+      blend(frameOf(right ? diveLowRight : diveLow), frameOf(right ? diveHighRight : diveHigh), part((hands.y - 0.4) / 1.6), dive);
+      keeper.set(blend(stand, dive, part(Math.abs(across) / 1.2), frame));
+      // Kişi, eldivenleri kurallardaki yere gelecek kadar kaydırılır.
+      keeper.position.set(session.keeper, 0, 0.4);
+      keeper.updateMatrixWorld(true);
+      const middle = keeper.place("hand_l").add(keeper.place("hand_r")).multiplyScalar(0.5);
+      const reach = part(Math.hypot(across, hands.y - 1.1) / 0.5);
+      keeper.position.x += (hands.x - middle.x) * reach;
+      keeper.position.y += (hands.y - middle.y) * reach;
+      keeper.position.y += Math.max(0, FLOOR - keeper.lowest());
+      this.fall = 0;
+      return keeper.look(this.ball.position);
     }
-    // Uçuştan sonra yere iner; yere yatınca gövdesi çimin üstünde kalır.
-    const floor = Math.abs(Math.sin(lean)) * 0.28;
-    keeper.position.y += (floor - keeper.position.y) * Math.min(1, seconds * 7);
+    // Önce yere düşer, sonra kalkıp sevinir veya üzülür.
+    if (this.sinceResult > 0.75) keeper.show(this.joyful ? sad : cheer, 0.45);
+    keeper.update(seconds);
+    this.fall += 9.8 * seconds;
+    keeper.position.y -= this.fall * seconds;
+    const under = FLOOR - keeper.lowest();
+    if (under > 0) {
+      keeper.position.y += under;
+      this.fall = 0;
+    }
   }
 
   private poseKicker(seconds: number) {
     const { kicker, session } = this;
     const { phase } = session.status;
     const { spot } = session.kick;
-    const [restX, restZ] = [spot - 0.95, SPOT + 0.45];
-    const [ballX, ballZ] = [spot - 0.7, SPOT + 0.25];
-    kicker.rotation.y = Math.PI;
+    const [restX, restZ] = [spot - 0.78, SPOT + 0.55];
+    const [ballX, ballZ] = [spot - 0.24, SPOT + 0.3];
     if (phase === "windup") {
-      this.windup = Math.min(1, this.windup + seconds / WINDUP_SECONDS);
-      const part = this.windup;
-      kicker.position.set(restX + (ballX - restX) * part, 0, restZ + (ballZ - restZ) * part);
-      kicker.rotation.y = Math.PI - 0.5 * (1 - part);
-      kicker.run(part * 7, 0.8);
-      if (part > 0.6) kicker.legs[1].rotation.x = 0.9;
-      return;
+      this.windup = Math.min(WINDUP_SECONDS, this.windup + seconds);
+      const run = part(this.windup / (WINDUP_SECONDS - 0.08));
+      kicker.position.set(restX + (ballX - restX) * run, 0, restZ + (ballZ - restZ) * run);
+      kicker.rotation.y = Math.PI - 0.45 * (1 - run);
+      if (this.windup < WINDUP_SECONDS - KICK_AT) kicker.play("jog", { fade: 0.08, speed: 1.5 });
+      else kicker.act(kickMotion);
+    } else if (phase === "ready" || phase === "aim") {
+      kicker.position.set(restX, 0, restZ);
+      kicker.rotation.y = Math.PI - 0.45;
+      kicker.play("idle");
+    } else {
+      if (this.joyful) this.celebrate(seconds);
+      else {
+        // Sola giden topu kapatmasın diye vuruştan sonra kenara çekilir.
+        if (this.sinceKick > 0.2) kicker.position.x += (spot - 1.35 - kicker.position.x) * Math.min(1, seconds * 6);
+        if (this.sinceResult < 9 && this.sinceKick > 0.45) kicker.show(sad);
+      }
     }
-    // Sola giden topu kapatmasın diye vuruştan sonra kenara çekilir.
-    if (phase === "after" || phase === "over" || phase === "flight") kicker.position.x += (spot - 1.35 - kicker.position.x) * Math.min(1, seconds * 6);
-    if (this.sinceKick < 0.35) {
-      kicker.legs[1].rotation.x = -1.4 * Math.sin((this.sinceKick / 0.35) * Math.PI);
-      return;
+    kicker.update(seconds);
+  }
+
+  /** Golü atan öne koşar, bize dönüp sevinir; hedefi vurduysa dans eder. */
+  private celebrate(seconds: number) {
+    const { kicker } = this;
+    const side = this.session.ball.x > 0 ? -1 : 1;
+    const way = new Vector3(side * 0.8, 0, 4.6).sub(kicker.position.setY(0));
+    const away = way.length();
+    if (away > 0.15) {
+      kicker.position.addScaledVector(way.normalize(), Math.min(away, seconds * 6.5));
+      kicker.rotation.y = Math.atan2(way.x, way.z);
+      return kicker.play("jog", { fade: 0.12, speed: 1.7 });
     }
-    if (phase === "after" || phase === "over" || phase === "flight") {
-      const hop = this.joy > 0 && !this.calm ? Math.abs(Math.sin(this.clock * 8)) * 0.28 : 0;
-      kicker.position.y = hop;
-      kicker.run(0, 0);
-      if (this.joy > 0) kicker.raise(1);
-      return;
-    }
-    kicker.position.set(restX, 0, restZ);
-    kicker.rotation.y = Math.PI - 0.35;
-    kicker.run(0, 0);
-    kicker.raise(Math.sin(this.clock * 2.5) * 0.03);
+    kicker.rotation.y += (Math.round(kicker.rotation.y / Math.PI / 2) * Math.PI * 2 - kicker.rotation.y) * Math.min(1, seconds * 12);
+    if (this.dancing) return kicker.play("dance");
+    const hop = this.calm ? 0 : Math.max(0, Math.sin(this.clock * 7));
+    kicker.show(hop > 0 ? leap : cheer, 0.15);
+    kicker.position.y = hop * 0.3;
   }
 
   private poseWall() {
     const { kick, status } = this.session;
     if (!kick.wall) return;
     const hop = status.phase === "flight" && !this.calm ? Math.sin(Math.min(1, this.sinceKick / 0.5) * Math.PI) * 0.12 : 0;
-    this.wall.forEach((man, i) => {
-      man.position.set(this.session.wall + (i - (kick.wall!.count - 1) / 2) * MAN.wide, hop, SPOT - WALL_AWAY);
-      man.run(0, 0);
-    });
+    this.wall.forEach((man, i) => man.position.set(this.session.wall + (i - (kick.wall!.count - 1) / 2) * MAN.wide, hop, SPOT - WALL_AWAY));
   }
 
   /** Nişan halkası ve topun izleyeceği yol */
@@ -380,8 +450,12 @@ class PenaltyStage extends Stage {
     this.marker.visible = this.dots.visible = shot !== null;
     if (!shot) return;
     this.marker.position.set(shot.x, shot.y, 0.05);
+    // Goller arttıkça yolun yalnızca başı görünür.
+    const help = helpAt(this.session.scored);
+    this.marker.visible = help > 0.6;
+    this.dots.count = Math.ceil(DOTS * help);
     const dummy = new Object3D();
-    for (let i = 0; i < DOTS; i++) {
+    for (let i = 0; i < this.dots.count; i++) {
       const { x, y, z } = ballAt(this.session.kick.spot, shot, (i + 1) / (DOTS + 1));
       dummy.position.set(x, y, z);
       dummy.updateMatrix();
