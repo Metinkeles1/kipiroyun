@@ -1,4 +1,4 @@
-export type CategorySlug = "egitici" | "okul-oncesi" | "matematik" | "iki-kisilik" | "zeka" | "bulmaca" | "strateji" | "kelime" | "refleks" | "araba" | "muzik";
+export type CategorySlug = "egitici" | "okul-oncesi" | "matematik" | "iki-kisilik" | "zeka" | "bulmaca" | "strateji" | "kelime" | "refleks" | "araba" | "muzik" | "3d";
 
 export type GameMeta = {
   slug: string;

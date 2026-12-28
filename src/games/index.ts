@@ -17,6 +17,7 @@ import { mahalleKosusu } from "./mahalle-kosusu/meta";
 import { mangala } from "./mangala/meta";
 import { meyveDilimle } from "./meyve-dilimle/meta";
 import { otoparktanCik } from "./otoparktan-cik/meta";
+import { penalti } from "./penalti/meta";
 import { renkSiralama } from "./renk-siralama/meta";
 import { ritimTuslari } from "./ritim-tuslari/meta";
 import { saatOkuma } from "./saat-okuma/meta";
@@ -31,6 +32,7 @@ import type { CategorySlug, GameMeta } from "./types";
 
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
+  penalti,
   slimeAtolyesi,
   mahalleKosusu,
   saatOkuma,
@@ -73,6 +75,14 @@ export const categories: Record<
     description: "Çocuklar için ücretsiz eğitici oyunlar: çarpım tablosu, dört işlem, saat okuma, Türkiye haritası, bayraklar ve boyama. Üyelik yok.",
     about:
       "Okul öncesi için Boyama, Kahraman Boyama ve Hafıza Kartları’nın resimli bölümleri okuma bilmeden oynanır. 1. sınıfta büyük ve küçük harf kartları ve saat okuma, 2, 3 ve 4. sınıfta Çarpım Yolu, 4. sınıfta Türkiye Haritası iyi bir başlangıçtır. Öğretmen ve veliler, Çarpım Yolu’nda seçtikleri işlemi ve tabloyu bağlantıyla gönderebilir; çocuk üye olmadan doğrudan o soruları oynar. Matematik, Saat, Harita ve Bayrak Yarışı akıllı tahtada iki, üç veya dört takımla oynanır.",
+  },
+  "3d": {
+    name: "3 Boyutlu",
+    title: "3 Boyutlu Oyunlar",
+    pageTitle: "3D Oyunlar: İndirmeden Ücretsiz Oyna",
+    description: "Telefonda ve bilgisayarda indirmeden oynanan ücretsiz 3 boyutlu oyunlar: penaltı atışı, mahallede koşu. Üyelik yok.",
+    about:
+      "Bu oyunlar tarayıcıda açılır, indirme gerekmez. Penaltı’da topu parmağınla kaydırır, falso verip kaleciyi geçersin. Mahalle Koşusu’nda sokaklarda koşar, engellerden kaçarsın. Telefonun yavaşsa Penaltı görüntüyü kendiliğinden hafifletir.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",

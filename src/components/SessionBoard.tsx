@@ -35,7 +35,7 @@ export type Notice = { title: string; text: string; action?: { label: string; ru
 type Props<Status, Event> = {
   slug: string;
   session: DailySession<Status, Event>;
-  /** Phaser sahnesini ayrı dosyadan getirir. */
+  /** Phaser veya Three.js sahnesini ayrı dosyadan getirir. */
   load: () => Promise<StartScene>;
   label: string;
   /** Sürükleme isteyen oyunlarda tahtanın üstünden sayfa kaydırılmaz. */
@@ -70,7 +70,7 @@ export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
   const level = levelOf(session.day);
   const currentNotice = notice?.(status);
 
-  // Phaser ayrı iner ve ayrı bir görevde açılır; sayfa bu sırada dokunmaya cevap verir.
+  // Oyun motoru ayrı iner ve ayrı bir görevde açılır; sayfa bu sırada dokunmaya cevap verir.
   useEffect(() => {
     let active = true;
     let stopGame: (() => void) | undefined;

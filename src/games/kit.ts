@@ -3,8 +3,9 @@ import { buddyShapes, findBuddy, type Mood, type Shape } from "@/lib/buddies";
 import { readStored } from "@/lib/storage";
 import { BUDDY_KEY } from "@/lib/useStars";
 import { heart, path } from "./draw";
+import { onKeys, onPointer, type Point, type PointerKind } from "./input";
 
-export type Point = { x: number; y: number };
+export type { Point };
 type Theme = Record<"ground" | "paper" | "paperUnder" | "ink" | "inkSoft" | "red" | "blue" | "onBlue" | "sky" | "grass", string>;
 type TextOptions = { color?: string; display?: boolean };
 
@@ -100,31 +101,12 @@ export abstract class BoardScene extends Phaser.Scene {
   }
 
   /** Tuvaldeki dokunma ve fare olayları, sahne koordinatlarıyla. */
-  protected listen(
-    type: "click" | "pointerdown" | "pointermove" | "pointerup" | "pointercancel" | "pointerleave",
-    handler: (point: Point, event: PointerEvent) => void,
-  ) {
-    const { canvas } = this.game;
-    const listener = (event: Event) => {
-      const pointer = event as PointerEvent;
-      const box = canvas.getBoundingClientRect();
-      // Oran sayfadaki gerçek boyuttan alınır; tarayıcı yakınlaştırılsa da dokunulan yer kaymaz.
-      const { width, height } = this.scale;
-      handler({ x: ((pointer.clientX - box.left) * width) / box.width, y: ((pointer.clientY - box.top) * height) / box.height }, pointer);
-    };
-    canvas.addEventListener(type, listener);
-    this.onCleanUp(() => canvas.removeEventListener(type, listener));
+  protected listen(type: PointerKind, handler: (point: Point, event: PointerEvent) => void) {
+    this.onCleanUp(onPointer(this.game.canvas, type, () => this.scale, handler));
   }
 
-  /** Düğme veya bağlantı odaktayken tuşlar onlara kalır. */
   protected listenKeys(handler: (event: KeyboardEvent) => void) {
-    const listener = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if ((event.key === "Enter" || event.key === " ") && (event.target as Element).closest?.("a, button")) return;
-      handler(event);
-    };
-    window.addEventListener("keydown", listener);
-    this.onCleanUp(() => window.removeEventListener("keydown", listener));
+    this.onCleanUp(onKeys(handler));
   }
 
   /**

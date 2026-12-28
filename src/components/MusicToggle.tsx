@@ -18,6 +18,7 @@ const MOODS: Record<CategorySlug, Mood | null> = {
   strateji: "derin",
   refleks: "hareketli",
   araba: "hareketli",
+  "3d": "hareketli",
   // Ezgiyi oyuncunun kendisi çalar.
   muzik: null,
 };

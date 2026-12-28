@@ -8,6 +8,7 @@ export const mahalleKosusu = {
   description:
     "Kıpır Ekibi'nden kahramanını seç, dolmuşlardan kaç, kasaların üstünden zıpla, çamaşırların altından kay. Sonsuz koşu, üyelik yok, ücretsiz.",
   category: "refleks",
+  tags: ["3d"],
   aim: "Terlik Nine'ye yakalanma!",
   levels: 0,
   milestones: [200, 500, 1000, 1800, 2800, 4000, 6000, 8500, 12000, 16000],

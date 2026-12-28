@@ -11,7 +11,7 @@
 - Next.js 16 (App Router) + TypeScript, statik çıktı (`output: "export"`).
 - `cacheComponents` ve `partialPrefetching` açılmaz.
 - Site arayüzü: Tailwind CSS 4.
-- Bütün oyunlar: **Phaser 4** + TypeScript.
+- 2 boyutlu oyunlar: **Phaser 4** + TypeScript. 3 boyutlu oyunlar: **Three.js** + TypeScript. Bir oyun ikisini birden yüklemez.
 - Kayıt: `localStorage` (her erişim `try/catch` içinde). Sunucu yok.
 - GitHub deposu: `Metinkeles1/kipiroyun` (eski adı `oynabi`). Eski adla yeni depo açılmaz; açılırsa eski adresin yönlendirmesi bozulur.
 - Yayın: Cloudflare, `out/` klasörü, `kipiroyun` worker'ı. `www` ve eski `workers.dev` adresini `redirect/` klasöründeki `oynabi` worker'ı yönlendirir.
@@ -34,6 +34,8 @@ src/games/<slug>/rules.ts     saf oyun kuralları (Phaser ve React yok)
 src/games/<slug>/scene.ts     Phaser sahnesi
 src/games/<slug>/meta.ts      ad, açıklama, kategori, kapak
 src/app/oyunlar/<slug>/       SEO metni ve oyun yükleyici
+src/games/stage3d/            3 boyutlu oyunların ortak kodu
+src/games/input.ts            iki motorun ortak dokunma ve tuş kodu
 src/components/GameShell.tsx  başlık, seri, paylaş, nasıl oynanır
 scripts/                      kural testleri
 ```
@@ -70,6 +72,9 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 24 | Türkiye Haritası | turkiye-haritasi | 28 Aralık 2026 |
 | 25 | Saat Kaç? | saat-okuma | 28 Aralık 2026 |
 | 26 | Slime Atölyesi | slime-atolyesi | 28 Aralık 2026 |
+| 27 | Penaltı (3 boyutlu) | penalti | 29 Aralık 2026 |
+| 28 | Kule (3 boyutlu) | kule | sırada |
+| 29 | Türkiye Turu (3 boyutlu) | turkiye-turu | Kule’den sonra |
 
 ## İlk oyun: Renk Sıralama
 
@@ -83,7 +88,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç? ve Mahalle Koşusu'nda bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu ve Penaltı'da bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -123,10 +128,21 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Kahramanlar yalnızca görünüşte farklıdır, hızları aynıdır. Yeni kahramanın arkadan çizimi `runners.ts` içine eklenir.
 - Engel dizilişi veya hız değişince `test-street.mts` çalıştırılır; dikkatli bot hiç çarpmamalıdır.
 
+## 3 boyutlu oyunlar
+
+- Her oyun yine kendi `src/games/<slug>/` klasöründe durur ve `rules.ts`, `session.ts`, `scene.ts`, `meta.ts` düzenini kullanır. Kurallar Three.js kullanmaz, Node ile test edilir.
+- Ana türü `category: "3d"`, diğer türleri `tags` alanındadır (araba oyunu ise `araba`). Sayfa: `/kategori/3d`.
+- Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü ve gölgeyi kendisi düşürür.
+- `models.ts` basit şekiller ve oynar insan (`Person`), `effects.ts` parçacık ve konfeti, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
+- Yıldızla açılan görünüşler `src/lib/picks.ts` ve `components/Picker.tsx` ile seçilir. Oyundan önceki ekranın sınıfı `board-overlay stage-menu`dür.
+- Modeller kodla çizilir; dışarıdan model eklenirse lisansı ayrıca bakılır.
+- Yeni kapak betikleri `scripts/cover.mts` içindeki `saveCover` ile kaydeder.
+- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
+
 ## Hazır (açık kaynak) içerik
 
 - Yalnızca lisansı açık (MIT, CC0 vb.), izleme kodu olmayan ve ticari oyun kopyası olmayan içerik alınır. Görsel, ses ve yazı tipinin lisansı ayrıca bakılır.
-- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat ve Natural Earth (il sınırları, kamu malı).
+- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat, three.js ve Natural Earth (il sınırları, kamu malı).
 
 ## Slime Atölyesi
 
