@@ -3,8 +3,9 @@ import Link from "next/link";
 import { GameList } from "@/components/GameList";
 import { GuideNav } from "@/components/GuideNav";
 import { JsonLd } from "@/components/JsonLd";
-import { gamePath } from "@/games";
-import { gradePath, grades } from "@/lib/grades";
+import { gamePath, gamesIn } from "@/games";
+import { mathRace } from "@/games/race/info";
+import { gradePath, grades, type Grade } from "@/lib/grades";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbs, gameItems, webPage } from "@/lib/structured";
 
@@ -21,7 +22,7 @@ const find = async (params: Props["params"]) => {
   return grades.find(({ slug }) => slug === grade)!;
 };
 
-const titleOf = (name: string) => `${name} Oyunları: Eğitici ve Ücretsiz`;
+const titleOf = (name: string) => `${name} Matematik Oyunları ve Eğitici Oyunlar`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const grade = await find(params);
@@ -33,30 +34,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+function Picks({ picks }: { picks: Grade["picks"] }) {
+  return (
+    <ul>
+      {picks.map(([game, why]) => (
+        <li key={game.slug}>
+          <Link href={gamePath(game)} className="font-bold text-blue underline">{game.name}</Link>: {why}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function Page({ params }: Props) {
   const grade = await find(params);
   const path = gradePath(grade);
   const games = grade.picks.map(([game]) => game);
+  const math = new Set(gamesIn("matematik").map(({ slug }) => slug));
+  const [mathPicks, otherPicks] = [true, false].map((wanted) => grade.picks.filter(([game]) => math.has(game.slug) === wanted));
 
   return (
     <div className="guide mx-auto w-full max-w-5xl px-4 pb-12 pt-3 lg:pt-6">
       <JsonLd data={webPage(titleOf(grade.name), path, grade.image)} />
       <JsonLd data={breadcrumbs([`${grade.name} oyunları`, path])} />
       <JsonLd data={gameItems(games)} />
-      <h1 className="font-display text-4xl">{grade.name} Oyunları</h1>
+      <h1 className="font-display text-4xl">{titleOf(grade.name)}</h1>
       <p className="mb-6 mt-1 max-w-[65ch] text-ink-soft">{grade.intro}</p>
       <div className="[&_ul]:list-none! [&_ul]:p-0!">
         <GameList games={games} />
       </div>
       <div className="max-w-[70ch]">
-        <h2>Hangi oyun ne işe yarar?</h2>
-        <ul>
-          {grade.picks.map(([game, why]) => (
-            <li key={game.slug}>
-              <Link href={gamePath(game)} className="font-bold text-blue underline">{game.name}</Link>: {why}
-            </li>
-          ))}
-        </ul>
+        <h2>{grade.name} matematik oyunları</h2>
+        <Picks picks={mathPicks} />
+        <p>
+          Sınıfta veya evde iki kişi için <Link href={mathRace.path} className="font-bold text-blue underline">Matematik Yarışı</Link>,
+          kâğıt üstünde çalışmak için <Link href="/calisma-kagidi" className="font-bold text-blue underline">yazdırılabilir çalışma kâğıdı</Link> da var.
+        </p>
+        <h2>Diğer eğitici oyunlar</h2>
+        <Picks picks={otherPicks} />
         <h2>10 dakikalık çalışma önerisi</h2>
         <ol>
           {grade.plan.map((step) => (

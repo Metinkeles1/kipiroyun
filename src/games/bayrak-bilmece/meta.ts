@@ -3,7 +3,7 @@ import type { GameMeta } from "../types";
 export const bayrakBilmece = {
   slug: "bayrak-bilmece",
   name: "Bayrak Bilmece",
-  title: "Bayrak Bilmece: Ülke Bayrakları Oyunu",
+  title: "Bayrak Bilme Oyunu: Ülke Bayrakları",
   tagline: "Bayrağı gör, ülkesini bul.",
   description:
     "53 ülkenin bayrağını ve başkentini oynayarak öğren. Bayrağa bak, ülkeyi bul; art arda bildikçe çok puan al. Üyelik yok, ücretsiz.",

@@ -31,7 +31,7 @@ export const grades: Grade[] = [
   {
     slug: "1-sinif",
     name: "1. Sınıf",
-    description: "1. sınıf öğrencileri için ücretsiz oyunlar: 20’ye kadar toplama çıkarma, saat okuma, harf eşleme ve boyama. İndirmeden, üye olmadan.",
+    description: "1. sınıf matematik oyunları ve eğitici oyunlar: 20’ye kadar toplama çıkarma, saat okuma, harf eşleme ve boyama. İndirmeden, üye olmadan.",
     intro:
       "1. sınıfta çocuk harfleri yeni tanır, uzun yazıları okumakta zorlanır. Bu yüzden kuralı bir bakışta anlaşılan, süre baskısı olmayan oyunları seçtik.",
     picks: [
@@ -48,7 +48,7 @@ export const grades: Grade[] = [
   {
     slug: "2-sinif",
     name: "2. Sınıf",
-    description: "2. sınıf öğrencileri için ücretsiz oyunlar: 2’ler, 5’ler ve 10’lar çarpım tablosu, saat okuma, sayılar ve dikkat. Üyelik yok.",
+    description: "2. sınıf matematik oyunları ve eğitici oyunlar: 2’ler, 5’ler ve 10’lar çarpım tablosu, saat okuma, sayılar ve dikkat. Üyelik yok.",
     intro:
       "2. sınıfta çarpma işlemiyle tanışılır. Çarpma, aynı sayıyı tekrar tekrar toplamaktır: 4 × 2, dört tane 2 demektir. Kolay tablolarla başlamak çocuğa güven verir.",
     picks: [
@@ -64,7 +64,7 @@ export const grades: Grade[] = [
   {
     slug: "3-sinif",
     name: "3. Sınıf",
-    description: "3. sınıf öğrencileri için ücretsiz oyunlar: çarpım tablosunun tamamı, saat okuma, ülke bayrakları ve mangala. Üyelik yok.",
+    description: "3. sınıf matematik oyunları ve eğitici oyunlar: çarpım tablosunun tamamı, saat okuma, ülke bayrakları ve mangala. Üyelik yok.",
     intro:
       "3. sınıfta çarpım tablosunun akıcı bilinmesi bölmeyi ve problemleri kolaylaştırır. En çok takılınan sorular genellikle 6, 7 ve 8’lerdedir; kısa ve sık tekrar en iyi sonucu verir.",
     picks: [
@@ -81,7 +81,7 @@ export const grades: Grade[] = [
   {
     slug: "4-sinif",
     name: "4. Sınıf",
-    description: "4. sınıf öğrencileri için ücretsiz oyunlar: karışık çarpım tablosu, Türkiye haritası, kelime, başkentler ve mangala. Üyelik yok.",
+    description: "4. sınıf matematik oyunları ve eğitici oyunlar: karışık çarpım tablosu, Türkiye haritası, kelime, başkentler ve mangala. Üyelik yok.",
     intro:
       "4. sınıfta çarpım tablosu uzun çarpma ve bölmede her an gerekir. Burada amaç yeni bir tablo öğrenmek değil, hepsini hızlı ve karışık hatırlamaktır.",
     picks: [
