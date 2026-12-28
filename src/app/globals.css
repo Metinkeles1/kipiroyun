@@ -2021,6 +2021,14 @@ html:has(.play-area[data-full]) body {
     user-select: none;
   }
 
+  /* Kenarlar hafif koyu: göz ortada kalır. */
+  .stage-hud::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(10 14 50 / 0.36));
+  }
+
   .stage-hud[hidden] {
     display: none;
   }

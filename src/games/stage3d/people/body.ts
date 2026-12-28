@@ -222,9 +222,10 @@ function addHead(body: Sculpture, { skin, hair, style = "short", fierce }: Look,
 
   // Saç, başın biraz büyüğüdür; çizgisinin altında başın içine girip kaybolur.
   body.blob(middle.clone().add(v(0, 0.004, -0.004)), v(0.172, 0.18, 0.168), hair, "Head", undefined, 28, (point) => {
-    // Uca doğru incelir, ensede kutu gibi kesilmez.
+    // Ensede uca doğru incelir, kutu gibi kesilmez; alında dolgun kalır.
     const over = (point.y - HAIRLINE[style](point.z)) / 0.4;
-    point.multiplyScalar(over < 0 ? 0.86 : 1.015 + Math.min(1, over) * 0.065);
+    const full = point.z > 0 ? 1 : Math.min(1, over);
+    point.multiplyScalar(over < 0 ? 0.86 : 1.015 + full * 0.065);
   });
   // Kalabalıktaki küçücük başlarda tutam çizilmez, saç yuvarlak kalır.
   if (tiny) {

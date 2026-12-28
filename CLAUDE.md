@@ -133,8 +133,8 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 - Her oyun yine kendi `src/games/<slug>/` klasöründe durur ve `rules.ts`, `session.ts`, `scene.ts`, `meta.ts` düzenini kullanır. Kurallar Three.js kullanmaz, Node ile test edilir.
 - Ana türü `category: "3d"`, diğer türleri `tags` alanındadır (araba oyunu ise `araba`). Sayfa: `/kategori/3d`.
-- Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü ve gölgeyi kendisi düşürür.
-- `models.ts` basit şekiller, `toon.ts` ön plandakilerin çizgi film boyası (`toon`) ve dış çizgisi (`ink`), `sky.ts` gökyüzü, `contact.ts` ayak altı koyuluğu, `effects.ts` parçacık, konfeti, iz ve halka, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
+- Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü düşürür, sonra `simplify` ile süsleri, en son gölgeyi kapatır.
+- `models.ts` basit şekiller, `toon.ts` ön plandakilerin çizgi film boyası (`toon`) ve dış çizgisi (`ink`), `sky.ts` gökyüzü, `grade.ts` film rengi (ek ekran geçişi değildir), `Floodlight.ts` projektör ve hüzmesi, `contact.ts` ayak altı koyuluğu, `effects.ts` parçacık, konfeti, iz ve halka, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
 - Yıldızla açılan görünüşler `src/lib/picks.ts` ve `components/Picker.tsx` ile seçilir. Oyundan önceki ekranın sınıfı `board-overlay stage-menu`dür.
 - Modeller kodla çizilir; dışarıdan model eklenirse lisansı ayrıca bakılır.
 - Yeni kapak betikleri `scripts/cover.mts` içindeki `saveCover` ile kaydeder.

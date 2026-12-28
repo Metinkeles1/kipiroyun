@@ -1,5 +1,6 @@
-import { BufferGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, RepeatWrapping, Shape, ShapeGeometry, SphereGeometry, Vector2 } from "three";
-import { block, drawn, orb, solid } from "../stage3d/models";
+import { BufferGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, RepeatWrapping, Shape, ShapeGeometry, Vector2, Vector3 } from "three";
+import { Floodlight } from "../stage3d/Floodlight";
+import { block, drawn, embossed, orb, solid } from "../stage3d/models";
 import { Crowd, type Seat } from "../stage3d/people/crowd";
 import { dressed } from "../stage3d/people/looks";
 import { GOAL, SPOT } from "./rules";
@@ -11,18 +12,39 @@ export function createPitch() {
   const pitch = new Group();
   const grass = drawn(512, 512, (ctx) => {
     for (let i = 0; i < 2; i++) {
-      ctx.fillStyle = i ? "#5cc04a" : "#6fd257";
+      ctx.fillStyle = i ? "#4d9a3c" : "#62b14a";
       ctx.fillRect(0, i * 256, 512, 256);
       // Biçilmiş çimin kısa çizgileri
       for (let k = 0; k < 420; k++) {
-        ctx.fillStyle = k % 3 ? "rgb(40 130 45 / 0.22)" : "rgb(210 255 150 / 0.3)";
+        ctx.fillStyle = k % 3 ? "rgb(30 90 35 / 0.24)" : "rgb(205 230 130 / 0.26)";
         ctx.fillRect(Math.random() * 508, i * 256 + Math.random() * 246, 3, 5 + Math.random() * 7);
       }
     }
   });
-  grass.wrapS = grass.wrapT = RepeatWrapping;
+  const bumps = embossed(256, 2.2, (ctx) => {
+    ctx.fillStyle = "#777777";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 2600; k++) {
+      ctx.fillStyle = `rgb(${Array(3).fill(Math.floor(Math.random() * 255)).join(" ")} / 0.5)`;
+      ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 4 + Math.random() * 6);
+    }
+  });
+  for (const map of [grass, bumps]) map.wrapS = map.wrapT = RepeatWrapping;
   grass.repeat.set(22, 14);
-  const ground = new Mesh(new PlaneGeometry(90, 56), new MeshLambertMaterial({ map: grass }));
+  bumps.repeat.set(44, 28);
+  const lawn = new PlaneGeometry(90, 56, 90, 56);
+  const places = lawn.attributes.position;
+  const [tint, worn, tints] = [new Color(), new Color(3.4, 0.85, 1.9), []] as [Color, Color, number[]];
+  for (let i = 0; i < places.count; i++) {
+    const [x, z] = [places.getX(i), -places.getY(i)];
+    // Açıklı koyulu öbekler, kale ağzında ve vuruş yerinde aşınma, panoların dibinde koyuluk
+    const patch = Math.sin(x * 0.9 + z * 0.35) * Math.sin(z * 0.7 - x * 0.2) * 0.12 + (Math.random() - 0.5) * 0.05;
+    const wear = Math.exp(-((x / 1.9) ** 2) - ((z - 0.3) / 0.9) ** 2) * 0.75 + Math.exp(-((x / 1.1) ** 2) - ((z - SPOT - 0.3) / 0.8) ** 2) * 0.3;
+    tint.setScalar((0.98 + patch) * (z < -2.6 ? 0.62 : 1)).lerp(worn, wear);
+    tints.push(tint.r, tint.g, tint.b);
+  }
+  lawn.setAttribute("color", new Float32BufferAttribute(tints, 3));
+  const ground = new Mesh(lawn, new MeshLambertMaterial({ map: grass, normalMap: bumps, vertexColors: true }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   const white = new MeshBasicMaterial({ color: "#f6fff2" });
@@ -42,17 +64,46 @@ export function createPitch() {
   const mark = new Mesh(new CircleGeometry(0.2, 24), white);
   mark.rotation.x = -Math.PI / 2;
   mark.position.set(0, 0.012, SPOT);
-  pitch.add(ground, mark);
-  return { group: pitch, /** Topun altındaki beyaz nokta */ mark };
+  mark.receiveShadow = true;
+  const blades = createBlades(9000);
+  pitch.add(ground, mark, blades);
+  return { group: pitch, /** Topun altındaki beyaz nokta */ mark, blades };
+}
+
+/** Ön plandaki çim telleri; uzaktaki çim dokudan ibarettir. */
+function createBlades(count: number) {
+  const blade = new BufferGeometry();
+  blade.setAttribute("position", new Float32BufferAttribute([-0.011, 0, 0, 0.011, 0, 0, 0.014, 0.1, 0.025], 3));
+  blade.setAttribute("normal", new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  blade.setAttribute("color", new Float32BufferAttribute([0.8, 0.85, 0.8, 0.8, 0.85, 0.8, 1.35, 1.25, 1.1], 3));
+  // İki yüzü de örülür; tek yüzlü boya ışığı hep yukarıdan alır.
+  blade.setIndex([0, 1, 2, 0, 2, 1]);
+  const blades = new InstancedMesh(blade, new MeshLambertMaterial({ vertexColors: true }), count);
+  const [one, color] = [new Object3D(), new Color()];
+  for (let i = 0; i < count; i++) {
+    // Bize yaklaştıkça sıklaşır.
+    const z = 12.6 - 7.5 * Math.random() ** 1.5;
+    one.position.set((Math.random() - 0.5) * 9, 0, z);
+    one.rotation.set((Math.random() - 0.5) * 0.7, Math.random() * 6.3, (Math.random() - 0.5) * 0.7);
+    one.scale.set(1, 0.5 + Math.random() * 0.7, 1);
+    one.updateMatrix();
+    blades.setMatrixAt(i, one.matrix);
+    const light = (((28 - z) / 4) % 1) > 0.5;
+    blades.setColorAt(i, color.set(light ? "#62b14a" : "#4d9a3c").multiplyScalar(0.9 + Math.random() * 0.2));
+  }
+  blades.receiveShadow = true;
+  blades.frustumCulled = false;
+  return blades;
 }
 
 /** Kale ve top çarpınca esneyen file */
 export function createGoal() {
   const goal = new Group();
   const { wide, tall, post } = GOAL;
+  const metal = new MeshStandardMaterial({ color: "#ffffff", roughness: 0.28, metalness: 0.15 });
   const pole = (length: number) => new CylinderGeometry(post, post, length, 14);
-  for (const side of [-1, 1]) goal.add(solid(pole(tall + post), "#ffffff", side * (wide / 2 + post), (tall + post) / 2, 0));
-  const bar = solid(pole(wide + post * 4), "#ffffff", 0, tall + post, 0);
+  for (const side of [-1, 1]) goal.add(solid(pole(tall + post), metal, side * (wide / 2 + post), (tall + post) / 2, 0));
+  const bar = solid(pole(wide + post * 4), metal, 0, tall + post, 0);
   bar.rotation.z = Math.PI / 2;
   goal.add(bar);
 
@@ -112,10 +163,20 @@ const FANS = ["#ff5f6d", "#ffd33d", "#4aa8ff", "#8be04e", "#ff9440", "#c77dff"].
 export function createStands(slogans: readonly string[]) {
   const stands = new Group();
   const seats: Seat[] = [];
+  // Basamakların dibi karanlıktır.
+  const risers = ["#3e4ba8", "#4c5abf"].map((color) => new MeshLambertMaterial({
+    map: drawn(4, 64, (ctx) => {
+      const shade = ctx.createLinearGradient(0, 0, 0, 64);
+      shade.addColorStop(0, color);
+      shade.addColorStop(1, "#141a4c");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, 4, 64);
+    }),
+  }));
   const stand = (x: number, z: number, turn: number, wide: number) => {
     const group = new Group();
     for (let row = 0; row < 4; row++) {
-      group.add(block(row % 2 ? "#4c5abf" : "#3e4ba8", wide, 0.9 * (row + 1), 1.2, 0, 0.45 * (row + 1), -row * 1.2), block("#8f9be0", wide, 0.26, 0.3, 0, 0.9 * (row + 1) + 0.13, -row * 1.2 - 0.2));
+      group.add(block(risers[row % 2], wide, 0.9 * (row + 1), 1.2, 0, 0.45 * (row + 1), -row * 1.2), block("#8f9be0", wide, 0.26, 0.3, 0, 0.9 * (row + 1) + 0.13, -row * 1.2 - 0.2));
       for (let at = -wide / 2 + 0.5; at < wide / 2 - 0.3; at += 0.86) {
         if (Math.random() < 0.1) continue;
         const [sx, sz] = [at + (row % 2) * 0.35, -row * 1.2 + 0.1];
@@ -161,18 +222,22 @@ export function createStands(slogans: readonly string[]) {
     sign.position.set((i - (slogans.length - 1) / 2) * 3.52, 0.46, -4.6);
     stands.add(sign);
   });
-  for (const side of [-1, 1]) {
-    stands.add(block("#dfe6f5", 0.3, 10, 0.3, side * 13.5, 5, -9));
-    for (let i = 0; i < 6; i++) stands.add(new Mesh(new SphereGeometry(0.34, 10, 8), new MeshBasicMaterial({ color: "#fffbe0" })).translateX(side * 13.5 + (i % 3 - 1) * 0.85).translateY(9.7 + Math.floor(i / 3) * 0.85).translateZ(-8.7));
-  }
+  const lamps = [-1, 1].map((side) => {
+    stands.add(block("#8792b8", 0.26, 8.8, 0.26, side * 5.7, 4.4, -13), block("#5d6890", 2.2, 1.5, 0.3, side * 5.7, 8.7, -13));
+    const lamp = new Floodlight(new Vector3(side * 5.7, 8.7, -12.8), new Vector3(-side * 1.2, 0, 4));
+    stands.add(lamp);
+    return lamp;
+  });
   for (const [x, y, z, r] of [[-11, 13, -34, 2.2], [9, 15, -36, 2.6], [22, 11, -32, 2]] as const) {
     for (const [dx, dy, size] of [[0, 0, 1], [1.1, -0.2, 0.75], [-1.1, -0.25, 0.7]]) {
-      const puff = orb(new MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, fog: false }), r * size, x + dx * r, y + dy * r, z);
+      const puff = orb(new MeshLambertMaterial({ color: "#ffffff", emissive: "#6f7d9c", transparent: true, opacity: 0.92, fog: false }), r * size, x + dx * r, y + dy * r, z);
       puff.scale.y = 0.6;
       puff.castShadow = false;
       stands.add(puff);
     }
   }
 
-  return { group: stands, crowd };
+  // Tribünün gölgesi alçak güneşte bütün sahayı kaplardı.
+  stands.traverse((part) => (part.castShadow = false));
+  return { group: stands, crowd, lamps };
 }

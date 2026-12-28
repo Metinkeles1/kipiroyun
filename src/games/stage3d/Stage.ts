@@ -1,16 +1,32 @@
-import { Color, DirectionalLight, Fog, HemisphereLight, Mesh, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Plane, type Texture } from "three";
+import { CircleGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh, MeshBasicMaterial, PMREMGenerator, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Material, type Object3D, type Plane, type Texture, type WebGLRenderTarget } from "three";
 import { onKeys, onPointer, type Point, type PointerKind } from "../input";
 import { Effects } from "./effects";
+import { gradeColors } from "./grade";
 import { Hud } from "./hud";
 import { forgetPaints } from "./models";
 import { Sky } from "./sky";
 
 /** Gökyüzü ve ışık; oyun ilerledikçe biri diğerine döner. */
-export type Mood = { sky: string; /** Göğün tepesi */ top: string; ground: string; sun: string; sunPower: number; skyPower: number };
+export type Mood = {
+  sky: string;
+  /** Göğün tepesi */
+  top: string;
+  ground: string;
+  sun: string;
+  sunPower: number;
+  skyPower: number;
+  /** Güneşin geldiği yer; gölgeler tersine düşer. */
+  from: readonly [number, number, number];
+  /** Güneşin çevresindeki parıltı, yıldızlar ve projektörler: 0 ile 1 arası */
+  glow: number;
+  stars: number;
+  lamps: number;
+};
 export const MOODS = {
-  day: { sky: "#bdeaff", top: "#2f9bf0", ground: "#a8e07a", sun: "#ffe9bd", sunPower: 3, skyPower: 1.6 },
-  sunset: { sky: "#ffc27d", top: "#d9527e", ground: "#c99a6a", sun: "#ffd09a", sunPower: 2.4, skyPower: 1.8 },
-  night: { sky: "#4a4fa8", top: "#121a4a", ground: "#46558f", sun: "#dfe8ff", sunPower: 2.3, skyPower: 1.7 },
+  day: { sky: "#bdeaff", top: "#2f9bf0", ground: "#d8cfae", sun: "#fff0dc", sunPower: 2.95, skyPower: 1.35, from: [-8, 12, 8], glow: 0.3, stars: 0, lamps: 0 },
+  // Güneş kalenin arkasında alçaktır; gölgeler bize uzanır.
+  sunset: { sky: "#ffb765", top: "#a8437f", ground: "#d08a70", sun: "#ff9f4d", sunPower: 4.6, skyPower: 1.75, from: [-9, 7, -11], glow: 1, stars: 0.15, lamps: 0.3 },
+  night: { sky: "#3a4796", top: "#070c2c", ground: "#3f5a86", sun: "#eaf2ff", sunPower: 2.9, skyPower: 0.95, from: [6, 14, 5], glow: 0, stars: 1, lamps: 1 },
 } satisfies Record<string, Mood>;
 
 /**
@@ -31,15 +47,24 @@ export abstract class Stage {
   private readonly ray = new Raycaster();
   private cleanUps: (() => void)[] = [];
   private mood: Mood = MOODS.day;
+  /** Parlak yüzeylerin yansıttığı gökyüzü */
+  private mirror: WebGLRenderTarget | null = null;
+  private readonly sunPlace = new Vector3();
+  private targetZ = 0;
+  /** Projektörlerin o anki gücü */
+  protected lamps = 0;
+  private stars = 0;
   private sharpness = Math.min(window.devicePixelRatio || 1, 2);
   private request = 0;
   private last = 0;
   private slow = 0;
+  private simple = false;
   private shake = 0;
 
   constructor(parent: HTMLElement) {
     this.parent = parent;
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    gradeColors(this.renderer);
     this.renderer.domElement.className = "stage-canvas";
     parent.append(this.renderer.domElement);
     this.hud = new Hud(parent);
@@ -91,7 +116,10 @@ export abstract class Stage {
     position.set(x, y, position.z);
   }
 
-  /** Yavaş telefonda önce çözünürlük düşer, yetmezse gölge kapanır. */
+  /** Çok yavaş telefonda oyunun vazgeçebileceği süsler burada kapatılır. */
+  protected simplify() {}
+
+  /** Yavaş telefonda önce çözünürlük düşer, yetmezse süsler, sonra gölge kapanır. */
   private keepSmooth(seconds: number) {
     if (seconds > 0.25) return;
     this.slow = Math.max(0, this.slow + (seconds > 0.028 ? 1 : -0.5));
@@ -100,6 +128,9 @@ export abstract class Stage {
     if (this.sharpness > 1) {
       this.sharpness = Math.max(1, this.sharpness - 0.5);
       this.resize();
+    } else if (!this.simple) {
+      this.simple = true;
+      this.simplify();
     } else this.sun.castShadow = false;
   }
 
@@ -118,21 +149,25 @@ export abstract class Stage {
     return { width: this.parent.clientWidth, height: this.parent.clientHeight };
   }
 
-  /** Güneşin yeri ve gölgenin düştüğü alanın yarıçapı */
-  protected light(x: number, y: number, z: number, reach: number, targetZ = 0) {
+  /** Gölgenin düştüğü alanın ortası ve yarıçapı; güneşin yerini hava verir. */
+  protected light(reach: number, targetZ = 0) {
     const { sun } = this;
+    this.targetZ = targetZ;
     this.renderer.shadowMap.enabled = true;
-    sun.position.set(x, y, z + targetZ);
+    sun.position.copy(this.sunPlace).setZ(this.sunPlace.z + targetZ);
     sun.target.position.set(0, 0, targetZ);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.normalBias = 0.03;
+    sun.shadow.normalBias = 0.06;
+    sun.shadow.bias = -0.0008;
+    sun.shadow.radius = 2.5;
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 60 });
     sun.shadow.camera.updateProjectionMatrix();
   }
 
   /** Havayı istenene yaklaştırır; part 1 ise hemen değişir. */
   protected setMood(mood: Mood, part: number) {
+    if (this.mood !== mood || !this.mirror) this.reflect(mood);
     this.mood = mood;
     const next = new Color();
     this.sky.horizon.lerp(next.set(mood.sky), part);
@@ -142,7 +177,37 @@ export abstract class Stage {
     this.sun.color.lerp(next.set(mood.sun), part);
     this.glow.intensity += (mood.skyPower - this.glow.intensity) * part;
     this.sun.intensity += (mood.sunPower - this.sun.intensity) * part;
+    this.sunPlace.lerp(new Vector3(...mood.from), part);
+    this.sun.position.copy(this.sunPlace).setZ(this.sunPlace.z + this.targetZ);
+    this.sky.sun.copy(this.sunPlace).normalize();
+    this.sky.glow.lerp(next.set(mood.sun).multiplyScalar(mood.glow), part);
+    this.sky.stars = this.stars += (mood.stars - this.stars) * part;
+    this.lamps += (mood.lamps - this.lamps) * part;
     this.scene.fog?.color.copy(this.sky.horizon);
+  }
+
+  /** Gökyüzünün küçük bir resmini çıkarır; top ve direk gibi parlak şeyler onu yansıtır. */
+  private reflect(mood: Mood) {
+    const world = new Scene();
+    const sky = new Sky();
+    sky.top.set(mood.top);
+    sky.horizon.set(mood.sky);
+    sky.glow.set(mood.sun).multiplyScalar(mood.glow);
+    sky.sun.set(...mood.from).normalize();
+    const ground = new Mesh(new CircleGeometry(90, 24), new MeshBasicMaterial({ color: mood.ground }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1;
+    world.add(sky, ground);
+    const maker = new PMREMGenerator(this.renderer);
+    const mirror = maker.fromScene(world, 0.02);
+    this.scene.environment = mirror.texture;
+    this.mirror?.dispose();
+    this.mirror = mirror;
+    maker.dispose();
+    for (const { geometry, material } of [sky, ground]) {
+      geometry.dispose();
+      material.dispose();
+    }
   }
 
   protected rock(strength: number) {
@@ -188,6 +253,7 @@ export abstract class Stage {
     });
     forgetPaints();
     this.sun.dispose();
+    this.mirror?.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();

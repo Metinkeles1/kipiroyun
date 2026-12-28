@@ -50,7 +50,8 @@ export class Person extends Group {
     this.detail = detail;
     const { root, bones } = this.bones;
     this.mesh = new SkinnedMesh(buildBody(look, detail), toon({ vertexColors: true }));
-    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    // Kendi gölgesini almaz; yuvarlak gövdede benek benek görünür.
+    this.mesh.castShadow = true;
     // Uzanan kol gövdenin ilk ölçüsünden taşar; kenarda kaybolmasın.
     this.mesh.frustumCulled = false;
     this.mesh.add(root);
