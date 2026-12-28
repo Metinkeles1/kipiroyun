@@ -27,6 +27,10 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   hearts = HEARTS;
   ball = { x: 0, y: BALL, z: SPOT };
   hands: Spot = { x: 0, y: 1.1 };
+  /** Eldivenlerin ekranda görünen yeri: top kurtarılacaksa tam topla buluşur. */
+  reach: Spot = this.hands;
+  /** Topun kaleciyle buluşacağı yer ve vuruştan sonraki saniyesi; kurtaramayacaksa null */
+  private meeting: (Spot & { at: number }) | null = null;
   /** Kalecinin ayaklarının yeri */
   keeper = 0;
   wall = 0;
@@ -63,7 +67,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
 
   private sway() {
     this.keeper = keeperX(this.kick, this.clock);
-    this.hands = { x: this.keeper, y: 1.1 };
+    this.hands = this.reach = { x: this.keeper, y: 1.1 };
     this.target = targetAt(this.kick, this.clock);
     if (this.kick.wall) this.wall = wallX(this.kick.wall, this.clock);
   }
@@ -109,6 +113,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       if (this.since < WINDUP_SECONDS) return;
       this.since = 0;
       this.phase = "flight";
+      this.meeting = this.meet();
       this.emit({ type: "kick" });
     } else if (this.phase === "flight") this.fly();
     else if (this.phase === "after" && this.since >= AFTER_SECONDS) {
@@ -122,6 +127,15 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     }
   }
 
+  /** Vuruş anında topla kalecinin nerede buluşacağını önceden bulur. */
+  private meet() {
+    const { kick, keeper } = this;
+    const shot = this.shot!;
+    const at = (1 - LINE / SPOT) * flightSeconds(shot);
+    const { x, y } = ballAt(kick.spot, shot, 1 - LINE / SPOT);
+    return touchesKeeper({ x, y }, keeper, gloves(kick, keeper, shot, at)) ? { x, y, at } : null;
+  }
+
   private fly() {
     const { kick } = this;
     const shot = this.shot!;
@@ -129,9 +143,16 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     const t = Math.min(1, this.since / flightSeconds(shot));
     this.ball = ballAt(kick.spot, shot, t);
     this.hands = gloves(kick, this.keeper, shot, this.since);
+    this.reach = this.hands;
+    if (this.meeting) {
+      const { reaction } = kick.keeper;
+      // Eller toptan biraz önce varır.
+      const part = Math.max(0, Math.min(1, (this.since - reaction) / (this.meeting.at - reaction) / 0.85));
+      this.reach = { x: this.hands.x + (this.meeting.x - this.hands.x) * part, y: this.hands.y + (this.meeting.y - this.hands.y) * part };
+    }
     const passes = (z: number) => before > z && this.ball.z <= z;
     if (kick.wall && passes(SPOT - WALL_AWAY) && touchesWall(this.ball, this.wall, kick.wall.count)) return this.finish("wall");
-    if (passes(LINE) && touchesKeeper(this.ball, this.keeper, this.hands)) return this.finish("save");
+    if (passes(LINE) && this.meeting) return this.finish("save");
     if (t === 1) this.finish(atGoal(this.ball));
   }
 

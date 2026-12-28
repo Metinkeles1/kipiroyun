@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { createRandom } from "../src/lib/random.ts";
 import { penalti } from "../src/games/penalti/meta.ts";
-import { BALL, GOAL, HEARTS, SPOT, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, touchesKeeper, touchesWall, WALL_AWAY, LINE, type Kick, type Shot } from "../src/games/penalti/rules.ts";
-import { helpAt, stray } from "../src/games/penalti/rules.ts";
-import { Session, type SessionEvent } from "../src/games/penalti/session.ts";
+import { helpAt, stray, BALL, GOAL, HEARTS, SPOT, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, touchesKeeper, touchesWall, WALL_AWAY, LINE, type Kick, type Shot } from "../src/games/penalti/rules.ts";
+import { STEP, Session, type SessionEvent } from "../src/games/penalti/session.ts";
 
 const DAY = "2026-12-29";
 const FRAME = 1 / 60;
@@ -63,6 +62,30 @@ assert.ok(helpAt(0) === 1 && helpAt(5) < 1 && helpAt(50) > 0);
 const hit: Shot = { x: 2, y: 1, curve: 0, power: 0.6 };
 assert.deepEqual(stray(hit, createRandom(3)), hit);
 assert.notEqual(stray({ ...hit, power: 1 }, createRandom(3)).x, hit.x);
+
+// Kurtarılan topta eldivenler tam topun üstündedir ve oraya sıçramadan, akarak gider.
+let saves = 0;
+let fastest = 0;
+for (let seed = 1; seed <= 400; seed++) {
+  const random = createRandom(seed);
+  const session = new Session("2027-01-01", seed);
+  session.start(seed);
+  session.shoot({ x: (random() * 2 - 1) * 3, y: random() * 2.6, curve: random() * 2 - 1, power: random() });
+  let last = session.reach;
+  let saved = false;
+  session.subscribe((event) => (saved ||= event.type === "result" && event.outcome === "save"));
+  while (session.status.phase === "windup" || session.status.phase === "flight") {
+    session.update(STEP * 1.001);
+    const speed = Math.hypot(session.reach.x - last.x, session.reach.y - last.y) / STEP;
+    fastest = Math.max(fastest, speed);
+    last = session.reach;
+  }
+  if (!saved) continue;
+  saves++;
+  assert.ok(Math.hypot(session.reach.x - session.ball.x, session.reach.y - session.ball.y) < 0.06, `${seed}: eller topta değil`);
+}
+assert.ok(saves > 40);
+assert.ok(fastest < 12, `eller sıçradı: ${fastest}`);
 
 // Hiç vurmayan oyuncunun oyunu bitmez, dışarı vuranınki üç atışta biter.
 const idle = new Session(DAY, 1);

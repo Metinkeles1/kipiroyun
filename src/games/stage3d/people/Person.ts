@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasic
 import { drawn } from "../models";
 import { buildBody, type Look } from "./body";
 import { applyFrame, blend, emptyFrame, sample, toFrame, type Frame, type MoveName, type Pose } from "./frames";
-import { boneIndex, createBones, type BoneName } from "./skeleton";
+import { boneIndex, createBones, restTurns, type BoneName } from "./skeleton";
 
 const point = new Vector3();
 const frames = new WeakMap<Pose, Frame>();
@@ -125,6 +125,81 @@ export class Person extends Group {
     head.quaternion.copy(above.invert().multiply(new Quaternion().slerp(needed, part).multiply(turn)));
   }
 
+  /** İki omzunun ortası */
+  private chest() {
+    return this.place("upperarm_l").add(this.place("upperarm_r")).multiplyScalar(0.5);
+  }
+
+  /** Şimdiki duruşunda ellerinde tutacağı yuvarlak şeyin ortası */
+  holding(radius: number) {
+    this.updateMatrixWorld(true);
+    const palms = this.palms();
+    const way = palms.clone().sub(this.chest()).normalize();
+    const front = new Vector3(0, 0, 1).applyQuaternion(this.getWorldQuaternion(new Quaternion()));
+    return palms.addScaledVector(way, radius * BEHIND.way).addScaledVector(front, radius * BEHIND.front);
+  }
+
+  /** İki avucunun ortası */
+  palms() {
+    const middle = new Vector3();
+    for (const side of ["l", "r"] as const) {
+      const hand = this.bones.bones[boneIndex[`hand_${side}`]];
+      middle.add(hand.localToWorld(PALM[side].clone()));
+    }
+    return middle.multiplyScalar(0.5);
+  }
+
+  private turnTo(bone: BoneName, world: Quaternion) {
+    const target = this.bones.bones[boneIndex[bone]];
+    target.quaternion.copy(target.parent!.getWorldQuaternion(new Quaternion()).invert().multiply(world));
+    target.updateWorldMatrix(false, true);
+  }
+
+  /**
+   * İki eliyle topu veya başka bir yuvarlak şeyi kavrar: dirsekler bükülür, avuçlar iki yanına değer.
+   * `strength` 0 ile 1 arasındadır. `update` veya `set` sonrasında çağrılır; yeri kolun boyundan uzaksa kol gerilip orada kalır.
+   */
+  grab(target: Vector3, radius: number, strength = 1) {
+    this.updateMatrixWorld(true);
+    const size = this.getWorldScale(new Vector3()).x;
+    const front = new Vector3(0, 0, 1).applyQuaternion(this.getWorldQuaternion(new Quaternion()));
+    const way = target.clone().sub(this.chest()).normalize();
+    // Eller şu an hangi yandaysa topun o yanına gider.
+    const across = this.place("hand_l").sub(this.place("hand_r"));
+    across.addScaledVector(way, -across.dot(way)).normalize();
+    for (const side of ["l", "r"] as const) {
+      const [upper, lower, hand] = [`upperarm_${side}`, `lowerarm_${side}`, `hand_${side}`] as const;
+      const names = [upper, lower, hand];
+      const before = names.map((name) => this.bones.bones[boneIndex[name]].quaternion.clone());
+      const out = across.clone().multiplyScalar(side === "l" ? 1 : -1).addScaledVector(way, -BEHIND.way).addScaledVector(front, -BEHIND.front).normalize();
+      const fingers = way.clone().addScaledVector(out, -way.dot(out)).normalize();
+      const wrist = target.clone().addScaledVector(out, radius + 0.035 * size).addScaledVector(fingers, -0.06 * size);
+      const [shoulder, elbow] = [this.place(upper), this.place(lower)];
+      const [a, b] = [shoulder.distanceTo(elbow), elbow.distanceTo(this.place(hand))];
+      const line = wrist.sub(shoulder);
+      const far = Math.max(Math.abs(a - b) + 0.001, Math.min(a + b - 0.001, line.length()));
+      line.normalize();
+      const along = (a * a - b * b + far * far) / (2 * far);
+      const bend = elbow.clone().sub(shoulder);
+      bend.addScaledVector(line, -bend.dot(line)).normalize();
+      const joint = shoulder.clone().addScaledVector(line, along).addScaledVector(bend, Math.sqrt(Math.max(0, a * a - along * along)));
+      const end = shoulder.clone().addScaledVector(line, far);
+      const swing = (name: BoneName, from: Vector3, now: Vector3, to: Vector3) => {
+        const turn = new Quaternion().setFromUnitVectors(now.clone().sub(from).normalize(), to.clone().sub(from).normalize());
+        this.turnTo(name, turn.multiply(this.bones.bones[boneIndex[name]].getWorldQuaternion(new Quaternion())));
+      };
+      swing(upper, shoulder, elbow, joint);
+      swing(lower, joint, this.place(hand), end);
+      // Dinlenirken parmaklar yana, avuç aşağı bakar.
+      const palm = out.clone().negate();
+      const now = new Matrix4().makeBasis(fingers, palm, fingers.clone().cross(palm));
+      const [restFingers, restPalm] = [new Vector3(side === "l" ? 1 : -1, 0, 0), new Vector3(0, -1, 0)];
+      const rest = new Matrix4().makeBasis(restFingers, restPalm, restFingers.clone().cross(restPalm));
+      this.turnTo(hand, new Quaternion().setFromRotationMatrix(now.multiply(rest.transpose())).multiply(restTurns[boneIndex[hand]]));
+      if (strength < 1) names.forEach((name, i) => this.bones.bones[boneIndex[name]].quaternion.slerp(before[i], 1 - strength));
+    }
+  }
+
   /** Sırta yazı: forma numarası */
   badge(text: string, color: string) {
     const map = drawn(128, 128, (ctx) => {
@@ -173,3 +248,7 @@ const start = createBones().bones;
 const inverseOf = (bone: BoneName) => start[boneIndex[bone]].getWorldQuaternion(new Quaternion()).invert();
 const headFront = inverseOf("Head");
 const chestTurn = inverseOf("spine_03");
+/** Avuçlar tutulan şeyin tam yanında değil, biraz gerisinde ve arkasındadır. */
+const BEHIND = { way: 0.25, front: 0.45 };
+/** Bilekten avucun ortasına giden yol, el kemiğinin kendi yönleriyle */
+const PALM = { l: new Vector3(0.06, 0, 0).applyQuaternion(inverseOf("hand_l")), r: new Vector3(-0.06, 0, 0).applyQuaternion(inverseOf("hand_r")) };

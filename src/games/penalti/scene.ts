@@ -10,9 +10,9 @@ import { Person, frameOf } from "../stage3d/people/Person";
 import type { Look } from "../stage3d/people/body";
 import { blend, emptyFrame, mirror } from "../stage3d/people/frames";
 import { dressed } from "../stage3d/people/looks";
-import { cheer, kneel, leap, sad } from "../stage3d/people/poses";
+import { cheer, hug, kneel, leap, sad } from "../stage3d/people/poses";
 import { BALL_KEY, KIT_KEY, balls, kits, type Ball, type Kit } from "./looks";
-import { BALL, GOAL, HEARTS, SPOT, WALL_AWAY, MAN, ballAt, helpAt, type Outcome, type Shot } from "./rules";
+import { BALL, GOAL, HEARTS, LINE, SPOT, WALL_AWAY, MAN, ballAt, helpAt, type Outcome, type Shot } from "./rules";
 import { KICK_AT, crouch, diveHigh, diveLow, guard, jump, kick as kickMotion, ready, stepLeft, stepRight } from "./poses";
 import { WINDUP_SECONDS, type Session, type SessionEvent } from "./session";
 import { NET_DEEP, createGoal, createPitch, createStands } from "./stadium";
@@ -28,6 +28,8 @@ const SLOW_SECONDS = 0.55;
 const SLOW_RATE = 0.35;
 /** Yere değen kemiğin merkezi çimden bu kadar yüksektedir. */
 const FLOOR = 0.1;
+/** Kaleci çizginin üstünde durur, elleri topla LINE uzaklığında buluşur. */
+const STAND = 0.05;
 const DOTS = 12;
 const PLACES = [MOODS.day, MOODS.sunset, MOODS.night];
 const GOALS_PER_PLACE = 10;
@@ -73,6 +75,8 @@ class PenaltyStage extends Stage {
   private inNet = false;
   /** Kaleci topu elinde tuttu */
   private held = false;
+  /** Tutulan topun kaleciye göre yeri */
+  private readonly grip = new Vector3();
   /** Yere düşen kalecinin hızı */
   private fall = 0;
   private skin: Ball | null = null;
@@ -247,8 +251,8 @@ class PenaltyStage extends Stage {
 
   private finish({ outcome, points, bullseye, heart }: Extract<SessionEvent, { type: "result" }>) {
     const { ball, hearts, score } = this.session;
-    const { hands } = this.session;
-    const side = Math.sign(ball.x - hands.x) || 1;
+    const { hands, keeper } = this.session;
+    const side = Math.sign(ball.x - keeper) || 1;
     this.sinceResult = 0;
     this.held = outcome === "save" && Math.hypot(ball.x - hands.x, ball.y - hands.y) < 0.3;
     this.hud.score(score);
@@ -320,10 +324,9 @@ class PenaltyStage extends Stage {
   private moveBall(seconds: number) {
     const { ball, loose, session } = this;
     const before = ball.position.clone();
-    if (this.held) {
-      const [left, right] = [this.keeper.place("hand_l"), this.keeper.place("hand_r")];
-      ball.position.lerp(left.add(right).multiplyScalar(0.5).add(new Vector3(0, 0, BALL)), Math.min(1, seconds * 20));
-    } else if (!loose) ball.position.copy(session.ball);
+    // Tutulan topu kalecinin elleri taşır.
+    if (this.held) return;
+    if (!loose) ball.position.copy(session.ball);
     else {
       loose.y -= 9.8 * seconds;
       ball.position.addScaledVector(loose, seconds);
@@ -358,29 +361,35 @@ class PenaltyStage extends Stage {
       const stride = Math.sin(clock * 9);
       const moving = Math.min(1, sway) * Math.abs(Math.cos(clock * pace)) + 0.12;
       keeper.set(blend(frameOf(ready), frameOf(stride > 0 ? stepLeft : stepRight), Math.abs(stride) * moving, frame));
-      keeper.position.set(session.keeper, 0, 0.4);
+      keeper.position.set(session.keeper, 0, STAND);
       return keeper.look(this.ball.position);
     }
     if (phase === "flight" || this.sinceResult < 0.02) {
-      const { hands } = session;
+      const { reach: hands, ball } = session;
       const across = hands.x - session.keeper;
       const right = across < 0;
       blend(frameOf(ready), frameOf(hands.y < 1.1 ? crouch : jump), part(Math.abs(hands.y - 1.1) / (hands.y < 1.1 ? 0.75 : 0.9)), stand);
       blend(frameOf(right ? diveLowRight : diveLow), frameOf(right ? diveHighRight : diveHigh), part((hands.y - 0.4) / 1.6), dive);
       keeper.set(blend(stand, dive, part(Math.abs(across) / 1.2), frame));
       // Kişi, eldivenleri kurallardaki yere gelecek kadar kaydırılır.
-      keeper.position.set(session.keeper, 0, 0.4);
+      keeper.position.set(session.keeper, 0, STAND);
       keeper.updateMatrixWorld(true);
-      const middle = keeper.place("hand_l").add(keeper.place("hand_r")).multiplyScalar(0.5);
-      const reach = part(Math.hypot(across, hands.y - 1.1) / 0.5);
-      keeper.position.x += (hands.x - middle.x) * reach;
-      keeper.position.y += (hands.y - middle.y) * reach;
+      const goal = new Vector3(hands.x, hands.y, LINE);
+      keeper.position.addScaledVector(goal.clone().sub(keeper.palms()), part(Math.hypot(across, hands.y - 1.1) / 0.5));
       keeper.position.y += Math.max(0, FLOOR - keeper.lowest());
       this.fall = 0;
-      return keeper.look(this.ball.position);
+      keeper.look(this.ball.position);
+      // Top yaklaşınca avuçlar ona döner.
+      keeper.grab(goal, BALL, part((LINE + 4 - ball.z) / 3));
+      if (this.held) this.grip.copy(this.ball.position.copy(goal)).sub(keeper.position);
+      return;
     }
-    // Önce yere düşer, sonra kalkıp sevinir veya üzülür.
-    if (this.sinceResult > 0.75) keeper.show(this.joyful ? sad : cheer, 0.45);
+    // Yana uçtuysa önce yere yatar, sonra kalkıp sevinir veya üzülür.
+    const across = session.reach.x - session.keeper;
+    // Çeldiği topta elleri kısa bir an kalır.
+    const waiting = !this.held && this.sinceResult < 0.16;
+    if (!waiting && Math.abs(across) > 0.55 && this.sinceResult < 0.95) keeper.show(across < 0 ? diveLowRight : diveLow, 0.3);
+    else if (!waiting) keeper.show(this.joyful ? sad : this.held ? hug : cheer, 0.45);
     keeper.update(seconds);
     this.fall += 9.8 * seconds;
     keeper.position.y -= this.fall * seconds;
@@ -389,6 +398,12 @@ class PenaltyStage extends Stage {
       keeper.position.y += under;
       this.fall = 0;
     }
+    if (!this.held) return;
+    // Topu tuttuğu yerden, duruşunun elverdiği yere yumuşakça çeker.
+    const pull = part(this.sinceResult / 0.35);
+    this.ball.position.copy(this.grip).add(keeper.position).lerp(keeper.holding(BALL), pull * pull * (3 - 2 * pull));
+    this.ball.position.y = Math.max(BALL, this.ball.position.y);
+    keeper.grab(this.ball.position, BALL);
   }
 
   private poseKicker(seconds: number) {

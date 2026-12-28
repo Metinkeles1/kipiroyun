@@ -141,10 +141,11 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - İnsan karakteri her oyunda `stage3d/people/Person.ts` içindeki `Person`dur, oyun kendi insanını yazmaz:
   - Görünüş `Look` bilgisidir (ten, saç, forma, eldiven). `dressed` hazır kişi verir, gövdeyi `body.ts` çizer.
   - `play` hazır hareketi yineler (`idle`, `jog`, `sit`, `sitTalk`, `dance`), `show` bir pozda durur, `act` elle yazılan hareketi bir kez oynatır, `set` oyunun hesapladığı duruşu verir.
+  - Bir şeyi elle tutmak için `grab` (dirsekler bükülür, avuçlar iki yanına değer), duruşun tutma yeri için `holding` kullanılır.
   - Ortak pozlar `people/poses.ts`, yalnızca bir oyuna ait olanlar oyunun kendi `poses.ts` dosyasındadır. İkinci oyun da isteyince ortak dosyaya taşınır.
   - Seyirci ve kalabalık `people/crowd.ts` içindeki `Crowd` ile çizilir.
   - `people/moves.ts` elle değiştirilmez, `build-moves.mts` üretir. Yeni hazır hareket betikteki `MOVES` listesine eklenir.
-- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar, `poses.ts` kaleci ve vuruş pozları. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
+- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar, `poses.ts` kaleci ve vuruş pozları. Kurtarılan topta eldivenler `session.reach` ile topla buluşur; sahne ayrıca karar vermez. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
 
 ## Hazır (açık kaynak) içerik
 
