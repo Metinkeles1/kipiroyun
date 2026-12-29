@@ -12,6 +12,7 @@ import { gununPisti } from "./gunun-pisti/meta";
 import { hafizaKartlari } from "./hafiza-kartlari/meta";
 import { kahramanBoyama } from "./kahraman-boyama/meta";
 import { kahramaniniYap } from "./kahramanini-yap/meta";
+import { karRallisi } from "./kar-rallisi/meta";
 import { kediyiYakala } from "./kediyi-yakala/meta";
 import { mahalleKosusu } from "./mahalle-kosusu/meta";
 import { mangala } from "./mangala/meta";
@@ -32,6 +33,7 @@ import type { CategorySlug, GameMeta } from "./types";
 
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
+  karRallisi,
   penalti,
   slimeAtolyesi,
   mahalleKosusu,
@@ -80,9 +82,9 @@ export const categories: Record<
     name: "3 Boyutlu",
     title: "3 Boyutlu Oyunlar",
     pageTitle: "3D Oyunlar: İndirmeden Ücretsiz Oyna",
-    description: "Telefonda ve bilgisayarda indirmeden oynanan ücretsiz 3 boyutlu oyunlar: penaltı atışı, mahallede koşu. Üyelik yok.",
+    description: "Telefonda ve bilgisayarda indirmeden oynanan ücretsiz 3 boyutlu oyunlar: karlı ralli, penaltı atışı, mahallede koşu. Üyelik yok.",
     about:
-      "Bu oyunlar tarayıcıda açılır, indirme gerekmez. Penaltı’da topu parmağınla kaydırır, falso verip kaleciyi geçersin. Mahalle Koşusu’nda sokaklarda koşar, engellerden kaçarsın. Telefonun yavaşsa Penaltı görüntüyü kendiliğinden hafifletir.",
+      "Bu oyunlar tarayıcıda açılır, indirme gerekmez. Kar Rallisi’nde buzda kayarak kontrol noktalarına yetişirsin. Penaltı’da topu parmağınla kaydırır, falso verip kaleciyi geçersin. Mahalle Koşusu’nda sokaklarda koşar, engellerden kaçarsın. Telefonun yavaşsa Kar Rallisi ve Penaltı görüntüyü kendiliğinden hafifletir.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",
@@ -152,9 +154,9 @@ export const categories: Record<
     name: "Araba",
     title: "Araba Oyunları",
     pageTitle: "Araba Oyunları: İndirmeden Ücretsiz Oyna",
-    description: "Telefonda indirmeden oynanan ücretsiz araba oyunları: her gün yeni pist, yeni otopark, yeni yol.",
+    description: "Telefonda indirmeden oynanan ücretsiz araba oyunları: 3 boyutlu karlı ralli, her gün yeni pist, yeni otopark.",
     about:
-      "Yarışmak istersen Günün Pisti’ni, tepeleri devrilmeden aşmak istersen Tepe Yolu’nu, düşünmek istersen Otoparktan Çık’ı aç. Zombi Yolu’nda topladığın altınla arabanı güçlendirip her denemede daha uzağa gidersin. Tepe Yolu ve Günün Pisti’nde yeni araçlar gerçek parayla değil, oyunlarda topladığın yıldızlarla açılır.",
+      "Karda kaymak istersen Kar Rallisi’ni, yarışmak istersen Günün Pisti’ni, tepeleri devrilmeden aşmak istersen Tepe Yolu’nu, düşünmek istersen Otoparktan Çık’ı aç. Zombi Yolu’nda topladığın altınla arabanı güçlendirip her denemede daha uzağa gidersin. Tepe Yolu ve Günün Pisti’nde yeni araçlar gerçek parayla değil, oyunlarda topladığın yıldızlarla açılır.",
   },
   muzik: {
     name: "Müzik",

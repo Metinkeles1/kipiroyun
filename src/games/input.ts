@@ -16,12 +16,12 @@ export function onPointer(canvas: HTMLElement, type: PointerKind, size: () => { 
 }
 
 /** Düğme veya bağlantı odaktayken tuşlar onlara kalır. */
-export function onKeys(handler: (event: KeyboardEvent) => void) {
+export function onKeys(handler: (event: KeyboardEvent) => void, type: "keydown" | "keyup" = "keydown") {
   const listener = (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if ((event.key === "Enter" || event.key === " ") && (event.target as Element).closest?.("a, button")) return;
     handler(event);
   };
-  window.addEventListener("keydown", listener);
-  return () => window.removeEventListener("keydown", listener);
+  window.addEventListener(type, listener);
+  return () => window.removeEventListener(type, listener);
 }

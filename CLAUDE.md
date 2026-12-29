@@ -74,8 +74,9 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 25 | Saat Kaç? | saat-okuma | 28 Aralık 2026 |
 | 26 | Slime Atölyesi | slime-atolyesi | 28 Aralık 2026 |
 | 27 | Penaltı (3 boyutlu) | penalti | 29 Aralık 2026 |
-| 28 | Kule (3 boyutlu) | kule | sırada |
-| 29 | Türkiye Turu (3 boyutlu) | turkiye-turu | Kule’den sonra |
+| 28 | Kar Rallisi (3 boyutlu) | kar-rallisi | 29 Aralık 2026 |
+| 29 | Kule (3 boyutlu) | kule | sırada |
+| 30 | Türkiye Turu (3 boyutlu) | turkiye-turu | Kule’den sonra |
 
 ## İlk oyun: Renk Sıralama
 
@@ -89,7 +90,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu ve Penaltı'da bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı ve Kar Rallisi'nde bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -134,7 +135,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Her oyun yine kendi `src/games/<slug>/` klasöründe durur ve `rules.ts`, `session.ts`, `scene.ts`, `meta.ts` düzenini kullanır. Kurallar Three.js kullanmaz, Node ile test edilir.
 - Ana türü `category: "3d"`, diğer türleri `tags` alanındadır (araba oyunu ise `araba`). Sayfa: `/kategori/3d`.
 - Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü düşürür, sonra `simplify` ile süsleri, en son gölgeyi kapatır.
-- `models.ts` basit şekiller, `toon.ts` ön plandakilerin çizgi film boyası (`toon`) ve dış çizgisi (`ink`), `sky.ts` gökyüzü, `grade.ts` film rengi (ek ekran geçişi değildir), `Floodlight.ts` projektör ve hüzmesi, `contact.ts` ayak altı koyuluğu, `effects.ts` parçacık, konfeti, iz ve halka, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
+- `models.ts` basit şekiller, `toon.ts` ön plandakilerin çizgi film boyası (`toon`) ve dış çizgisi (`ink`), `sky.ts` gökyüzü, `grade.ts` film rengi (ek ekran geçişi değildir), `Beam.ts` ışık hüzmesi ve parıltı, `Floodlight.ts` projektör, `Powder.ts` savrulan kar ve toz, `contact.ts` ayak altı koyuluğu, `effects.ts` parçacık, konfeti, iz ve halka, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
 - Yıldızla açılan görünüşler `src/lib/picks.ts` ve `components/Picker.tsx` ile seçilir. Oyundan önceki ekranın sınıfı `board-overlay stage-menu`dür.
 - Modeller kodla çizilir; dışarıdan model eklenirse lisansı ayrıca bakılır.
 - Yeni kapak betikleri `scripts/cover.mts` içindeki `saveCover` ile kaydeder.
@@ -148,6 +149,13 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
   - Seyirci ve kalabalık `people/crowd.ts` içindeki `Crowd` ile çizilir.
   - `people/moves.ts` elle değiştirilmez, `build-moves.mts` üretir. Yeni hazır hareket betikteki `MOVES` listesine eklenir.
 - Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar, `poses.ts` kaleci ve vuruş pozları. Kurtarılan topta eldivenler `session.reach` ile topla buluşur; sahne ayrıca karar vermez. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
+- Oyuncusu gezen oyunda gölge `lightAt` ile taşınır, çok parçalı model `merged` ile boyasına göre birleştirilir, süre ve hız `hud.time` ile `hud.note` kullanır.
+
+## Kar Rallisi
+
+- Süreye karşı sonsuz ralli. `rules.ts` yolu tohumdan kurar: yol hep ileri gider (`d` ileri uzaklık, `u` yolun ortasından yana uzaklık). `session.ts` sürüş, süre ve puan; `world.ts` çevre, `snow.ts` kar, yol ve buz boyaları, `lake.ts` aynalı göl, `weather.ts` yağan kar, `car.ts` araba.
+- Dünya parçaları yeniden yaratılmaz, arkadakiler öne taşınır. Göl yansıması sahneyi ikinci kez çizdiği için aynı anda tek göl görünür.
+- Yol, sürüş veya süre değişince `test-rally.mts` çalıştırılır. Kapak `build-rally-cover.mts`. Araba boyaları yalnızca görünüştür; gerçek marka ve ralli adı kullanılmaz.
 
 ## Hazır (açık kaynak) içerik
 

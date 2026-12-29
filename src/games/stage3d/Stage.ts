@@ -50,7 +50,9 @@ export abstract class Stage {
   /** Parlak yüzeylerin yansıttığı gökyüzü */
   private mirror: WebGLRenderTarget | null = null;
   private readonly sunPlace = new Vector3();
-  private targetZ = 0;
+  /** Gölgenin düştüğü alanın ortası */
+  private readonly shadowAt = new Vector3();
+  private reach = 0;
   /** Projektörlerin o anki gücü */
   protected lamps = 0;
   private stars = 0;
@@ -112,6 +114,7 @@ export abstract class Stage {
       position.x += Math.sin(this.last * 0.09) * this.shake * 0.12;
       position.y += Math.sin(this.last * 0.13) * this.shake * 0.12;
     }
+    this.sky.position.copy(position);
     this.renderer.render(this.scene, this.camera);
     position.set(x, y, position.z);
   }
@@ -152,10 +155,11 @@ export abstract class Stage {
   /** Gölgenin düştüğü alanın ortası ve yarıçapı; güneşin yerini hava verir. */
   protected light(reach: number, targetZ = 0) {
     const { sun } = this;
-    this.targetZ = targetZ;
+    this.reach = reach;
+    this.shadowAt.set(0, 0, targetZ);
     this.renderer.shadowMap.enabled = true;
-    sun.position.copy(this.sunPlace).setZ(this.sunPlace.z + targetZ);
-    sun.target.position.set(0, 0, targetZ);
+    sun.position.copy(this.sunPlace).add(this.shadowAt);
+    sun.target.position.copy(this.shadowAt);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.normalBias = 0.06;
@@ -163,6 +167,19 @@ export abstract class Stage {
     sun.shadow.radius = 2.5;
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 60 });
     sun.shadow.camera.updateProjectionMatrix();
+  }
+
+  /** Gölgeyi gezen oyuncunun çevresine taşır. Gölge haritasının noktalarına oturur, kenarlar titremez. */
+  protected lightAt(x: number, y: number, z: number) {
+    const way = this.sunPlace.clone().normalize();
+    const right = new Vector3(0, 1, 0).cross(way).normalize();
+    const up = way.clone().cross(right);
+    const dot = (this.reach * 2) / this.sun.shadow.mapSize.x;
+    const place = new Vector3(x, y, z);
+    const [a, b] = [right, up].map((axis) => Math.round(place.dot(axis) / dot) * dot);
+    this.shadowAt.copy(right).multiplyScalar(a).addScaledVector(up, b).addScaledVector(way, place.dot(way));
+    this.sun.target.position.copy(this.shadowAt);
+    this.sun.position.copy(this.sunPlace).add(this.shadowAt);
   }
 
   /** Havayı istenene yaklaştırır; part 1 ise hemen değişir. */
@@ -178,7 +195,7 @@ export abstract class Stage {
     this.glow.intensity += (mood.skyPower - this.glow.intensity) * part;
     this.sun.intensity += (mood.sunPower - this.sun.intensity) * part;
     this.sunPlace.lerp(new Vector3(...mood.from), part);
-    this.sun.position.copy(this.sunPlace).setZ(this.sunPlace.z + this.targetZ);
+    this.sun.position.copy(this.sunPlace).add(this.shadowAt);
     this.sky.sun.copy(this.sunPlace).normalize();
     this.sky.glow.lerp(next.set(mood.sun).multiplyScalar(mood.glow), part);
     this.sky.stars = this.stars += (mood.stars - this.stars) * part;
@@ -222,8 +239,8 @@ export abstract class Stage {
     this.onCleanUp(onPointer(this.renderer.domElement, type, () => this.size, handler));
   }
 
-  protected listenKeys(handler: (event: KeyboardEvent) => void) {
-    this.onCleanUp(onKeys(handler));
+  protected listenKeys(handler: (event: KeyboardEvent) => void, type?: "keydown" | "keyup") {
+    this.onCleanUp(onKeys(handler, type));
   }
 
   /** Dünyadaki noktanın tahtadaki yeri */

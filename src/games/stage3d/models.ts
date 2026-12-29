@@ -1,4 +1,5 @@
-import { BoxGeometry, CanvasTexture, Mesh, MeshLambertMaterial, NoColorSpace, SRGBColorSpace, SphereGeometry, type BufferGeometry, type Material } from "three";
+import { BoxGeometry, CanvasTexture, Color, Float32BufferAttribute, Group, Mesh, MeshLambertMaterial, NoColorSpace, SRGBColorSpace, SphereGeometry, type BufferGeometry, type Material, type Object3D } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Ctx } from "../draw";
 
 const paints = new Map<string, MeshLambertMaterial>();
@@ -46,6 +47,29 @@ export function embossed(size: number, strength: number, draw: (ctx: Ctx) => voi
     }),
     { colorSpace: NoColorSpace },
   );
+}
+
+/** Kımıldamayan parçaları boyasına göre birleştirir: aynı görüntü, az çizim komutu. */
+export function merged(group: Object3D) {
+  const result = new Group();
+  const lots = new Map<Material, BufferGeometry[]>();
+  group.updateMatrixWorld(true);
+  group.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    const geometry = (part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone()).applyMatrix4(part.matrixWorld);
+    lots.set(part.material, [...(lots.get(part.material) ?? []), geometry]);
+  });
+  for (const [material, list] of lots) result.add(solid(mergeGeometries(list), material));
+  return result;
+}
+
+/** Şeklin bütün noktalarını tek renge boyar; birleştirilen şekiller tek boya kullanır. */
+export function dyed(geometry: BufferGeometry, color: string | ((x: number, y: number, z: number) => Color)) {
+  const { position } = geometry.attributes;
+  const one = typeof color === "string" ? new Color(color) : null;
+  const colors = Array.from({ length: position.count }, (_, i) => (one ?? (color as (x: number, y: number, z: number) => Color)(position.getX(i), position.getY(i), position.getZ(i))).toArray()).flat();
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  return geometry;
 }
 
 /** Tuvale çizilen doku */

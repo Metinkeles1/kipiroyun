@@ -7,13 +7,17 @@ export class Hud {
   private readonly root = document.createElement("div");
   private readonly points = document.createElement("span");
   private readonly lives = document.createElement("span");
+  private readonly clock = document.createElement("span");
+  private readonly corner = document.createElement("span");
   private shown = -1;
 
   constructor(parent: HTMLElement) {
     this.root.className = "stage-hud";
     this.points.className = "stage-score";
     this.lives.className = "stage-lives";
-    this.root.append(this.lives, this.points);
+    this.clock.className = "stage-clock";
+    this.corner.className = "stage-note";
+    this.root.append(this.lives, this.clock, this.points, this.corner);
     parent.append(this.root);
   }
 
@@ -23,6 +27,18 @@ export class Hud {
 
   score(value: number) {
     this.points.textContent = formatScore(value);
+  }
+
+  /** Kalan süre; azalınca kırmızı yanıp söner. */
+  time(seconds: number) {
+    const text = seconds < 5 ? seconds.toFixed(1).replace(".", ",") : String(Math.ceil(seconds));
+    if (this.clock.textContent !== text) this.clock.textContent = text;
+    this.clock.toggleAttribute("data-low", seconds < 5);
+  }
+
+  /** Sağ köşedeki küçük bilgi: hız gibi */
+  note(text: string) {
+    if (this.corner.textContent !== text) this.corner.textContent = text;
   }
 
   hearts(count: number, max: number) {
