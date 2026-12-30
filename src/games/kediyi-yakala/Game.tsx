@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Playing, SessionBoard } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
+import { levelOf } from "@/lib/level";
 import { progressKey } from "@/lib/level";
 import { readStored } from "@/lib/storage";
 import { Session } from "./session";
@@ -26,6 +27,7 @@ function Board({ day }: { day: DayKey }) {
         const { createGame } = await import("./scene");
         return (parent) => createGame(parent, session);
       }}
+      hint={({ planted }) => planted === 0 && levelOf(session.day) === 1 && { move: "tap", text: "Dokun, kedinin önüne çalı dik!" }}
       message={({ outcome, planted }) =>
         outcome === "caught" ? "Yakaladın!" : outcome === "escaped" ? "Kedi kaçtı!" : planted === 0 ? "Çalı dikmek için dokun" : `${planted} çalı`
       }

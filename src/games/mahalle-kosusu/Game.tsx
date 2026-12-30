@@ -39,6 +39,7 @@ function Board({ day }: { day: DayKey }) {
           </button>
         )
       }
+      hint={({ phase }) => phase === "running" && { move: "swipe", text: "Kaydırarak kaç ve zıpla!", once: true }}
       message={({ phase, coins }) => (phase === "ready" ? "Kahramanını seç!" : `${coins} altın`)}
     />
   );

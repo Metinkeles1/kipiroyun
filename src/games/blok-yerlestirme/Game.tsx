@@ -30,6 +30,7 @@ function Board({ day }: { day: DayKey }) {
         const { createGame } = await import("./scene");
         return (parent) => createGame(parent, session);
       }}
+      hint={({ score }) => score === 0 && { move: "up", text: "Parçayı tahtaya sürükle!" }}
       message={({ score }) => `Skor ${formatScore(score)}`}
       controls={(status) => <ScoreControls session={session} status={status} />}
     />

@@ -44,6 +44,7 @@ function Board({ day }: { day: DayKey }) {
           </button>
         )
       }
+      hint={({ phase }) => phase === "drive" && { move: "side", text: "Basılı tut, sağa sola kaydır!", once: true }}
       message={({ phase }) => (phase === "ready" ? "Arabanı seç!" : "Parmağını sağa sola kaydır.")}
     />
   );

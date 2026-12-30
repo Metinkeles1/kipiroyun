@@ -16,6 +16,7 @@ import { useFullscreen } from "@/lib/useFullscreen";
 import { readTotalStars, useStars } from "@/lib/useStars";
 import { useToday } from "@/lib/useToday";
 import { Buddy } from "./Buddy";
+import { Icon } from "./EndButtons";
 import { LevelMap } from "./LevelMap";
 import { MoreGames } from "./MoreGames";
 import { MusicToggle } from "./MusicToggle";
@@ -199,6 +200,11 @@ export function GameShell({ slug, name, category, aim, levelCount, chapters, mil
               <StarBadge />
               <MusicToggle today={today} category={category} />
               <SoundToggle />
+              {full && (
+                <Link href="/" className="icon-button" aria-label="Ana sayfa" title="Ana sayfa">
+                  <Icon name="home" className="size-6" />
+                </Link>
+              )}
               {full && (
                 <button type="button" className="icon-button ml-2.5" aria-label="Tam ekrandan çık" title="Tam ekrandan çık" onClick={exit}>
                   <FullscreenIcon exit />

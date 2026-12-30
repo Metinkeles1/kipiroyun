@@ -33,6 +33,7 @@ class RoadScene extends BoardScene {
   private road = { left: 0, lane: 0, from: 0, carY: 0, carLong: 0 };
   private travel = 0;
   private passed = 0;
+  private touch: { id: number; x: number; moved: boolean } | null = null;
   /** Görünen hız; vites değişince yumuşakça yetişir. */
   private pace = 0;
 
@@ -44,15 +45,42 @@ class RoadScene extends BoardScene {
   protected start() {
     this.onCleanUp(this.session.subscribe(this.handleSession));
     this.onCleanUp(subscribe(() => readVehicle().id !== this.vehicleId && this.rebuild()));
-    this.listen("pointerdown", ({ x }) => {
-      this.session.steer(Math.max(0, Math.min(LANES - 1, Math.floor((x - this.road.left) / this.road.lane))));
+    const laneAt = (x: number) => Math.max(0, Math.min(LANES - 1, Math.floor((x - this.road.left) / this.road.lane)));
+    // Araba parmağın altındaki şeride gelir. Kaydırmadan kendi şeridine dokunan turbo açar.
+    const follow = (x: number) => {
+      if (laneAt(x) === this.session.lane) return;
+      this.session.steer(laneAt(x));
+      if (this.touch) this.touch.moved = true;
+    };
+    this.listen("pointerdown", ({ x }, event) => {
+      if (this.touch) return;
+      this.game.canvas.setPointerCapture(event.pointerId);
+      this.touch = { id: event.pointerId, x, moved: this.session.status.waiting };
+      this.session.go();
+      follow(x);
     });
+    this.listen("pointermove", ({ x }, event) => {
+      if (this.touch?.id !== event.pointerId) return;
+      if (Math.abs(x - this.touch.x) > this.road.lane * 0.15) this.touch.moved = true;
+      follow(x);
+    });
+    this.listen("pointerup", (_point, event) => {
+      if (this.touch?.id !== event.pointerId) return;
+      if (!this.touch.moved) this.session.steer(this.session.lane);
+      this.touch = null;
+    });
+    this.listen("pointercancel", () => (this.touch = null));
     this.listenKeys((event) => {
       const { lane } = this.session;
       const to = { ArrowLeft: lane - 1, ArrowRight: lane + 1, ArrowUp: lane, " ": lane, 1: 0, 2: 1, 3: 2 }[event.key];
       if (to === undefined || this.session.status.phase !== "playing") return;
       event.preventDefault();
-      if (!event.repeat) this.session.steer(to);
+      if (event.repeat) return;
+      if (this.session.status.waiting) {
+        this.session.go();
+        if (to === lane) return;
+      }
+      this.session.steer(to);
     });
   }
 
@@ -172,7 +200,7 @@ class RoadScene extends BoardScene {
     if (!this.gate) return;
     const { session, car, road, scale: { height } } = this;
     session.update(delta / 1000);
-    if (session.status.phase !== "playing" || session.answered === "wrong") {
+    if (session.status.phase !== "playing" || session.status.waiting || session.answered === "wrong") {
       this.pace = 0;
       return;
     }
@@ -201,7 +229,11 @@ class RoadScene extends BoardScene {
     const middle = height * 0.5;
     if (event.type === "phase") {
       this.rebuild();
-      if (session.status.phase === "playing") this.floatText(width / 2, middle, placeAt(0).hello, road.lane * 0.6, "#ffe14d");
+      if (session.status.phase === "playing") session.wait();
+      return;
+    }
+    if (event.type === "go") {
+      if (!session.status.waiting) this.floatText(width / 2, middle, placeAt(0).hello, road.lane * 0.6, "#ffe14d");
       return;
     }
     if (event.type === "question") {

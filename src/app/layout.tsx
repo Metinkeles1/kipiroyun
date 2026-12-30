@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Buddy } from "@/components/Buddy";
+import { HomeLink } from "@/components/HomeLink";
 import { Clouds, Hills } from "@/components/Scenery";
 import { categories, categoryPath, categorySlugs } from "@/games";
 import { buddies } from "@/lib/buddies";
@@ -29,11 +30,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="tr" className={fontVariables}>
       <body className="flex min-h-svh flex-col font-sans text-ink antialiased">
         <Clouds />
-        <header className="relative mx-auto w-full max-w-5xl px-4 pt-1 lg:pt-3">
+        <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-1 lg:pt-3">
           <Link href="/" className="inline-flex min-h-11 items-center gap-1 font-display text-2xl">
             <Buddy buddy={buddies[0]} className="-my-1 size-10" />
             {site.name}
           </Link>
+          <HomeLink />
         </header>
         <main className="relative grow">{children}</main>
         <Hills />

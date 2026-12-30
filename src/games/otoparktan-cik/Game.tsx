@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Playing, SessionBoard } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
+import { levelOf } from "@/lib/level";
 import { progressKey } from "@/lib/level";
 import { readStored } from "@/lib/storage";
 import { Session } from "./session";
@@ -26,6 +27,7 @@ function Board({ day }: { day: DayKey }) {
         const { createGame } = await import("./scene");
         return (parent) => createGame(parent, session);
       }}
+      hint={({ moves }) => moves === 0 && levelOf(session.day) === 1 && { move: "side", text: "Arabaları kaydır, yolu aç!" }}
       message={({ moves, fewest, finished }) => (finished ? "Çıktın!" : `${moves} hamle · en az ${fewest}`)}
       controls={({ moves, finished }) => (
         <>

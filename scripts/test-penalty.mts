@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createRandom } from "../src/lib/random.ts";
 import { penalti } from "../src/games/penalti/meta.ts";
-import { helpAt, stray, BALL, GOAL, HEARTS, SPOT, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, touchesKeeper, touchesWall, WALL_AWAY, LINE, type Kick, type Shot } from "../src/games/penalti/rules.ts";
+import { aimFrom, type Step } from "../src/games/penalti/aim.ts";
+import { stray, BALL, GOAL, HEARTS, SPOT, atGoal, ballAt, createKick, flightSeconds, gloves, keeperX, touchesKeeper, touchesWall, WALL_AWAY, LINE, type Kick, type Shot } from "../src/games/penalti/rules.ts";
 import { STEP, Session, type SessionEvent } from "../src/games/penalti/session.ts";
 
 const DAY = "2026-12-29";
@@ -57,11 +58,38 @@ assert.ok(scores(first, { x: 2.6, y: 1.8, curve: 0, power: 0.5 }, 0, 0));
 assert.equal(atGoal({ x: GOAL.wide / 2, y: 1 }), "post");
 assert.equal(atGoal({ x: 0, y: GOAL.tall + 1 }), "out");
 
-// Yardım yavaş yavaş azalır; sakin vuruş şaşmaz, çok sert vuruş şaşar.
-assert.ok(helpAt(0) === 1 && helpAt(5) < 1 && helpAt(50) > 0);
+// Sakin vuruş şaşmaz, çok sert vuruş şaşar.
 const hit: Shot = { x: 2, y: 1, curve: 0, power: 0.6 };
 assert.deepEqual(stray(hit, createRandom(3)), hit);
 assert.notEqual(stray({ ...hit, power: 1 }, createRandom(3)).x, hit.x);
+
+// Parmak: 400 × 500 ekranda kale x 80–320, çizgi y 280; bir metre 37,5 piksel, top (200, 420).
+const wide = 37.5;
+const swipe = (ms: number, ...points: [number, number][]) => {
+  const path: Step[] = points.map(([x, y], i) => ({ x, y, at: (ms * i) / Math.max(1, points.length - 1) }));
+  return aimFrom(path, 500, ({ x, y }) => ({ x: (x - 200) / wide, y: (280 - y) / wide }));
+};
+// Yana gezen parmağın nişanı hep görünür ve parmakla birlikte kayar.
+const across = [90, 150, 200, 250, 310].map((x) => swipe(900, [200, 420], [x === 200 ? 230 : 200, 415], [x, 415]));
+across.forEach((shot, i) => {
+  if (i === 2) return;
+  assert.ok(shot && shot.curve === 0 && atGoal(shot) === "goal", `${i}. yana kaydırma`);
+  assert.ok(Math.sign(shot.x) === Math.sign(i - 2));
+});
+assert.ok(across[0]!.x < across[1]!.x && across[3]!.x < across[4]!.x);
+// Önce yana, sonra yukarı giden yavaş parmak topu eğmez; bir çırpıda çizilen kıvrım eğer.
+const slow = swipe(1500, [200, 420], [300, 420], [280, 220])!;
+assert.ok(slow.curve === 0 && Math.abs(slow.x - 80 / wide) < 0.01 && atGoal(slow) === "goal" && slow.power >= 0.5);
+assert.ok(Math.abs(swipe(300, [200, 420], [120, 330], [200, 220])!.curve) > 0.5);
+// Fiske kendi yönünde uzar; kaleye dokunan oraya vurur; topa dokunan ve geri çeken vurmaz.
+assert.ok(swipe(120, [200, 420], [225, 370])!.x > 1);
+assert.equal(atGoal(swipe(0, [290, 220])!), "goal");
+assert.equal(swipe(0, [200, 420]), null);
+assert.equal(swipe(0, [200, 40]), null);
+assert.equal(swipe(500, [200, 380], [205, 480]), null);
+// Direği biraz aşan parmak affedilir, çok uzağı gösteren kaçırır.
+assert.equal(atGoal(swipe(900, [200, 420], [325, 220])!), "goal");
+assert.equal(atGoal(swipe(900, [200, 420], [395, 220])!), "out");
 
 // Kurtarılan topta eldivenler tam topun üstündedir ve oraya sıçramadan, akarak gider.
 let saves = 0;

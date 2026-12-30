@@ -54,6 +54,7 @@ function Board({ day }: { day: DayKey }) {
         </>
       )}
       message={({ phase, solved, gear, left }) => (phase === "choosing" ? "Sorunu seç!" : left > 0 ? `Yanlışlarım: ${left} kaldı` : `${solved} doğru · Hız ${gear}`)}
+      hint={({ waiting }) => waiting && { move: "side", text: "Arabayı doğru cevaba çek!" }}
       review={() => ({ items: session.wrongs.map((sum) => `${sumText(sum)} = ${solve(sum)}`), practice: () => session.practice() })}
       notice={({ phase }) => (phase === "practiced" ? practicedNotice(() => session.restart()) : null)}
     />

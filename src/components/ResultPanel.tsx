@@ -6,6 +6,7 @@ import { levelKey, levelOf } from "@/lib/level";
 import type { GameResult } from "@/lib/session";
 import type { Goals } from "@/lib/stars";
 import { Buddy } from "./Buddy";
+import { EndButtons } from "./EndButtons";
 import { useGameShell } from "./GameShell";
 import { LevelMap } from "./LevelMap";
 import { MoreGames } from "./MoreGames";
@@ -85,20 +86,13 @@ export function ResultPanel({ result, goals, onClose, replay }: Props) {
             Bölümlere geç
           </button>
         )}
+        <EndButtons again={again} main={false} />
         {following === null && (
-          <section className="mt-3 w-full shrink-0">
+          <section className="mb-3 w-full shrink-0">
             <h3 className="mb-1 font-bold">Şimdi bunu dene</h3>
             <MoreGames slug={slug} limit={3} />
           </section>
         )}
-        <div className="flex shrink-0 justify-center gap-6">
-          <button type="button" className="text-link" onClick={again}>
-            Yeniden oyna
-          </button>
-          <button type="button" className="text-link min-w-11 justify-center" onClick={onClose}>
-            Kapat
-          </button>
-        </div>
     </ResultDialog>
   );
 }

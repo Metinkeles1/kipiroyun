@@ -15,6 +15,11 @@ export function ResultDialog({ onClose, children }: { onClose: () => void; child
   return (
     <dialog ref={dialogRef} tabIndex={-1} aria-label="Sonuç" className="result-dialog" onClose={onClose}>
       <div className="result-leaf">{children}</div>
+      <button type="button" className="result-close" aria-label="Kapat" title="Kapat" onClick={onClose}>
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6 18 18M18 6 6 18" />
+        </svg>
+      </button>
     </dialog>
   );
 }

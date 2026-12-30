@@ -16,7 +16,7 @@ export type Phase = "ready" | "aim" | "windup" | "flight" | "after" | "over";
 export type SessionEvent =
   | { type: "phase" | "next" | "windup" | "kick" }
   | { type: "result"; outcome: Outcome; points: number; bullseye: boolean; heart: boolean };
-export type SessionStatus = { phase: Phase; streak: number };
+export type SessionStatus = { phase: Phase; streak: number; /** Bu oyunda henüz vurulmadı */ fresh: boolean };
 
 /** Sonsuz penaltı atışı: kaçan her atış bir can götürür. */
 export class Session extends DailySession<SessionStatus, SessionEvent> {
@@ -38,6 +38,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   target: Spot | null = null;
   status: SessionStatus;
   private phase: Phase = "ready";
+  private kicks = 0;
   private random!: () => number;
   private streak = 0;
   private clock = 0;
@@ -53,7 +54,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
 
   private prepare(seed: number) {
     this.random = createRandom(seed);
-    Object.assign(this, { score: 0, scored: 0, hearts: HEARTS, streak: 0, clock: 0, leftover: 0 });
+    Object.assign(this, { score: 0, scored: 0, hearts: HEARTS, streak: 0, kicks: 0, clock: 0, leftover: 0 });
     this.place();
   }
 
@@ -91,6 +92,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     if (this.phase !== "aim") return;
     this.shot = stray({ x, y, curve: Math.max(-1, Math.min(1, curve)), power: Math.max(0, Math.min(1, power)) }, this.random);
     this.phase = "windup";
+    this.kicks++;
     this.since = 0;
     this.emit({ type: "windup" });
   }
@@ -187,6 +189,6 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
   }
 
   protected computeStatus(): SessionStatus {
-    return { phase: this.phase, streak: this.streak };
+    return { phase: this.phase, streak: this.streak, fresh: this.kicks === 0 };
   }
 }

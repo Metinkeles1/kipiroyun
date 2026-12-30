@@ -4,6 +4,7 @@ import { MILESTONE_STARS, formatScore, milestoneStars, parseBest } from "@/lib/s
 import type { GameResult } from "@/lib/session";
 import { useStored } from "@/lib/storage";
 import { Buddy } from "./Buddy";
+import { EndButtons } from "./EndButtons";
 import { useGameShell } from "./GameShell";
 import { MoreGames } from "./MoreGames";
 import { ResultDialog } from "./ResultDialog";
@@ -25,7 +26,7 @@ export function ScorePanel({ result, milestones, onClose, replay, review }: Prop
     <ResultDialog onClose={onClose}>
       <Buddy buddy={unlocked ?? buddy} mood={isRecord ? "wow" : "happy"} className="buddy-hop size-20 shrink-0" />
       <h2 className="font-display text-3xl leading-none">
-        {unlocked ? `${unlocked.name} geldi!` : isRecord ? "Yeni rekor!" : (result.title ?? "Oyun bitti")}
+        {unlocked ? `${unlocked.name} geldi!` : isRecord ? "Yeni rekor!" : points === 0 ? "Haydi, bir daha dene!" : (result.title ?? "Oyun bitti")}
       </h2>
       <p className="score-pop font-display text-7xl leading-none">{formatScore(points)}</p>
       {earned > 0 && (
@@ -39,11 +40,9 @@ export function ScorePanel({ result, milestones, onClose, replay, review }: Prop
       <div className="w-full">
         <ScoreBar slug={slug} milestones={milestones} />
       </div>
-      <button type="button" className="button mt-2 w-full shrink-0" onClick={replay}>
-        Yeniden oyna
-      </button>
+      <EndButtons again={replay} />
       {review && review.items.length > 0 && (
-        <section className="mt-3 w-full shrink-0 rounded-2xl bg-paper-under p-3">
+        <section className="mb-3 w-full shrink-0 rounded-2xl bg-paper-under p-3">
           <h3 className="font-bold">Yanlışlarım</h3>
           <ul className="my-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-lg font-bold leading-tight tabular-nums">
             {review.items.map((item, i) => (
@@ -55,18 +54,13 @@ export function ScorePanel({ result, milestones, onClose, replay, review }: Prop
           </button>
         </section>
       )}
-      <section className="mt-3 w-full shrink-0">
+      <section className="w-full shrink-0">
         <h3 className="mb-1 font-bold">Başka oyun oyna</h3>
         <MoreGames slug={slug} limit={3} />
       </section>
-      <div className="flex shrink-0 justify-center gap-6">
-        <button type="button" className="text-link" onClick={share}>
-          {shareNote || "Sonucu paylaş"}
-        </button>
-        <button type="button" className="text-link min-w-11 justify-center" onClick={onClose}>
-          Kapat
-        </button>
-      </div>
+      <button type="button" className="text-link shrink-0" onClick={share}>
+        {shareNote || "Sonucu paylaş"}
+      </button>
     </ResultDialog>
   );
 }

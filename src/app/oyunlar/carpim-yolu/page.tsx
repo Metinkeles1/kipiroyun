@@ -13,8 +13,8 @@ export default function Page() {
         "Çalışmak istediğin tabloyu seç: 2’lerden 10’lara veya karışık.",
         "Üstteki +, −, ×, ÷ düğmeleriyle işlemi değiştir. Birkaçını birlikte de açabilirsin.",
         "Üstteki soruyu oku. Üç kapıdan birinde doğru cevap yazar.",
-        "Doğru kapının şeridine dokun, araban oraya geçsin.",
-        "Cevabından eminsen aynı şeride bir daha dokun: turbo açılır.",
+        "Arabayı parmağınla doğru kapının şeridine çek veya o şeride dokun.",
+        "Cevabından eminsen arabana dokun: turbo açılır.",
         "Yanlış kapıdan geçersen bir canın gider ve doğru cevap gösterilir. Üç canın var.",
       ]}
       tips={[

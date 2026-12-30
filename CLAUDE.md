@@ -98,6 +98,8 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Zombi Yolu, Tepe Yolu'nun araba fiziğini (`advance` ve `Tuning`) kullanır. Altın ve geliştirmeler `zombi-yolu:progress` kaydında kalır; denge `test-zombie.mts` ile ölçülür. Ezilen her zombi arabayı yavaşlatır; kepçe ve turbo bunu azaltır ama bitirmez.
 - Ritim Tuşları ezgileri `songs.ts` içinde nota yazısıyla durur. Yalnızca anonim veya telif süresi dolmuş ezgi eklenir.
 - Yeni oyunların tuval çizim yardımcıları `src/games/draw.ts`, can sırası ve ekran efektleri `kit.ts` içindedir.
+- Oyun nasıl oynandığını tahtada kendisi gösterir: `SessionBoard` bileşeninin `hint` özelliği hareketli eli (`TouchHint.tsx`) ve kısa bir yazıyı açar. Yeni oyunda kaydırma, sürükleme veya dokunma ilk bakışta belli değilse eklenir. Sürüklenebilir görünen şey dokunmayla da sürüklemeyle de çalışır.
+- Oyun sonunda büyük ve resimli “Yeniden oyna” ile “Ana sayfa” düğmeleri bulunur (`EndButtons.tsx`); her sayfanın sağ üstünde ana sayfa düğmesi vardır.
 - Oyundan önce açılan ekran (şarkı listesi, garaj) `SessionBoard` bileşeninin `overlay` özelliğiyle verilir.
 
 ## Eğitici oyunlar ve kategoriler
@@ -148,7 +150,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
   - Ortak pozlar `people/poses.ts`, yalnızca bir oyuna ait olanlar oyunun kendi `poses.ts` dosyasındadır. İkinci oyun da isteyince ortak dosyaya taşınır.
   - Seyirci ve kalabalık `people/crowd.ts` içindeki `Crowd` ile çizilir.
   - `people/moves.ts` elle değiştirilmez, `build-moves.mts` üretir. Yeni hazır hareket betikteki `MOVES` listesine eklenir.
-- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar, `poses.ts` kaleci ve vuruş pozları. Kurtarılan topta eldivenler `session.reach` ile topla buluşur; sahne ayrıca karar vermez. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
+- Penaltı: `stadium.ts` saha ve tribün, `looks.ts` toplar ve formalar, `aim.ts` parmaktan nişan (halka parmak nereye giderse oradadır), `poses.ts` kaleci ve vuruş pozları. Kurtarılan topta eldivenler `session.reach` ile topla buluşur; sahne ayrıca karar vermez. Kaleci, baraj veya top uçuşu değişince `test-penalty.mts` çalıştırılır; her atışın gol olan bir yolu olmalıdır. Kapak `build-penalty-cover.mts`. Gerçek takım adı, arması ve forması kullanılmaz.
 - Oyuncusu gezen oyunda gölge `lightAt` ile taşınır, çok parçalı model `merged` ile boyasına göre birleştirilir, süre ve hız `hud.time` ile `hud.note` kullanır.
 
 ## Kar Rallisi

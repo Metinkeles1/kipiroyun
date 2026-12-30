@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { DayKey } from "@/lib/day";
 import { levelKey, levelOf, progressKey } from "@/lib/level";
 import type { DailySession } from "@/lib/session";
 import { writeStored } from "@/lib/storage";
 import { BoardLoading, LoadingMarbles } from "./BoardLoading";
+import { Icon } from "./EndButtons";
 import { useGameShell } from "./GameShell";
 import { ResultPanel } from "./ResultPanel";
 import { ScorePanel } from "./ScorePanel";
 import { StarRow } from "./Stars";
+import { TouchHint, type Hint } from "./TouchHint";
 
 /** Açık olan bölümü veya günün oyununu kurar. Gece yarısı oynayan bitirebilsin diye gün kendiliğinden değişmez. */
 export function Playing({ children }: { children: (key: DayKey) => ReactNode }) {
@@ -55,10 +58,12 @@ type Props<Status, Event> = {
   /** Oyun kaybedilince tahtanın üstünde çıkan kutu. */
   notice?: (status: Status) => Notice | null;
   review?: () => Review;
+  /** Oyunun nasıl oynandığını gösteren el */
+  hint?: (status: Status) => Hint | null | false;
 };
 
 export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
-  const { slug, session, label, drag, tall, resultDelay = 2200, replay, message, controls, dock, notice, overlay, review } = props;
+  const { slug, session, label, drag, tall, resultDelay = 2200, replay, message, controls, dock, notice, overlay, review, hint } = props;
   const parentRef = useRef<HTMLDivElement>(null);
   const [load] = useState(() => props.load);
   const [loading, setLoading] = useState<"waiting" | "ready" | "failed">("waiting");
@@ -69,6 +74,7 @@ export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
   const finished = result !== null;
   const level = levelOf(session.day);
   const currentNotice = notice?.(status);
+  const currentHint = loading === "ready" && !showResult && !currentNotice && hint?.(status);
 
   // Oyun motoru ayrı iner ve ayrı bir görevde açılır; sayfa bu sırada dokunmaya cevap verir.
   useEffect(() => {
@@ -127,6 +133,7 @@ export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
           ) : (
             <ResultPanel result={result} goals={session.goals} replay={replay} onClose={() => setShowResult(false)} />
           ))}
+        {currentHint && <TouchHint {...currentHint} />}
         {loading === "ready" && overlay?.(status)}
         {loading === "ready" && currentNotice && (
           <section aria-label="Oyun sonu" className="result-panel notice-panel">
@@ -138,6 +145,10 @@ export function SessionBoard<Status, Event>(props: Props<Status, Event>) {
                   {currentNotice.action.label}
                 </button>
               )}
+              <Link href="/" className="button-quiet mt-3 flex w-full items-center justify-center gap-2">
+                <Icon name="home" className="size-6" />
+                Ana sayfa
+              </Link>
             </div>
           </section>
         )}

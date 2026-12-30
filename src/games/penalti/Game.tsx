@@ -38,6 +38,7 @@ function Board({ day }: { day: DayKey }) {
           </section>
         )
       }
+      hint={({ phase, fresh }) => phase === "aim" && fresh && { move: "up", text: "Kaleye kaydır ve bırak!" }}
       controls={({ phase }) =>
         phase === "over" && (
           <button type="button" className="button-quiet" onClick={() => session.leave()}>

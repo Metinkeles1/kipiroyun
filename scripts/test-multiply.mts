@@ -116,3 +116,16 @@ while (learner.status.phase === "playing") {
 }
 assert.deepEqual([...practiced].sort(), wrongs);
 assert.deepEqual([learner.status.phase, learner.hearts, learner.result()], ["practiced", HEARTS, null]);
+
+// Kapı, oyuncu ilk kez dokunana kadar bekler; "Soru seç" beklemeyi bitirir.
+const patient = new Session("2027-01-01", 5);
+patient.choose(multiplyLevel(null));
+patient.wait();
+for (let i = 0; i < 600; i++) patient.update(1 / 60);
+assert.ok(patient.progress === 0 && patient.status.waiting);
+patient.go();
+patient.update(1 / 60);
+assert.ok(patient.progress > 0 && !patient.status.waiting);
+patient.wait();
+patient.restart(6);
+assert.ok(!patient.status.waiting);

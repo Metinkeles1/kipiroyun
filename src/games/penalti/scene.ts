@@ -2,7 +2,6 @@ import { CircleGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStan
 import { readPick } from "@/lib/picks";
 import { playSound, vibrate } from "@/lib/sound";
 import { star } from "../draw";
-import type { Point } from "../input";
 import { paletteColors } from "../palette";
 import { MOODS, Stage } from "../stage3d/Stage";
 import { block, drawn } from "../stage3d/models";
@@ -13,8 +12,9 @@ import type { Look } from "../stage3d/people/body";
 import { blend, emptyFrame, mirror } from "../stage3d/people/frames";
 import { dressed } from "../stage3d/people/looks";
 import { cheer, hug, kneel, leap, sad } from "../stage3d/people/poses";
+import { aimFrom, type Step } from "./aim";
 import { BALL_KEY, KIT_KEY, balls, kits, type Ball, type Kit } from "./looks";
-import { BALL, GOAL, HEARTS, LINE, SPOT, WALL_AWAY, MAN, ballAt, helpAt, type Outcome, type Shot } from "./rules";
+import { BALL, GOAL, HEARTS, LINE, SPOT, WALL_AWAY, MAN, atGoal, ballAt, type Outcome, type Shot } from "./rules";
 import { KICK_AT, crouch, diveHigh, diveLow, guard, jump, kick as kickMotion, ready, stepLeft, stepRight } from "./poses";
 import { WINDUP_SECONDS, type Session, type SessionEvent } from "./session";
 import { NET_DEEP, createGoal, createPitch, createStands } from "./stadium";
@@ -44,6 +44,8 @@ const WORDS: Record<Outcome, readonly string[]> = {
 };
 const goalPlane = new Plane(new Vector3(0, 0, 1), 0);
 const [diveHighRight, diveLowRight] = [mirror(diveHigh), mirror(diveLow)];
+/** Her şeyin üstünde görünen düz boya */
+const flat = (color: string) => new MeshBasicMaterial({ color, depthTest: false, transparent: true });
 const part = (value: number) => Math.max(0, Math.min(1, value));
 const any = <Item>(list: readonly Item[]) => list[Math.floor(Math.random() * list.length)];
 
@@ -73,8 +75,9 @@ class PenaltyStage extends Stage {
   private readonly stands = createStands(["HAYDİ!", "KIPIR OYUN", "GOL GOL!"]);
   private readonly target = new Group();
   private readonly marker = new Group();
-  private readonly dots = new InstancedMesh(new SphereGeometry(0.06, 8, 6), new MeshBasicMaterial({ color: "#ffffff" }), DOTS);
-  private touch: { id: number; path: (Point & { at: number })[] } | null = null;
+  private readonly aimPaint = flat("#ffd33d");
+  private readonly dots = new InstancedMesh(new SphereGeometry(0.1, 10, 8), new MeshBasicMaterial({ color: "#ffffff", depthTest: false, transparent: true }), DOTS);
+  private touch: { id: number; path: Step[] } | null = null;
   private keys: { x: number; y: number } | null = null;
   /** Sonuçtan sonra serbest kalan topun hızı */
   private loose: Vector3 | null = null;
@@ -141,8 +144,10 @@ class PenaltyStage extends Stage {
       }),
     );
     this.target.add(face);
-    this.marker.add(new Mesh(new RingGeometry(0.24, 0.34, 28), new MeshBasicMaterial({ color: "#ffd33d", depthTest: false, transparent: true })), new Mesh(new CircleGeometry(0.08, 16), new MeshBasicMaterial({ color: "#ffd33d", depthTest: false, transparent: true })));
-    this.marker.renderOrder = 5;
+    // Halka parmağın altından görünecek kadar büyüktür.
+    this.marker.add(new Mesh(new RingGeometry(0.42, 0.72, 40), flat("#23285c")), new Mesh(new RingGeometry(0.48, 0.66, 40), this.aimPaint), new Mesh(new CircleGeometry(0.12, 20), this.aimPaint));
+    this.marker.children.forEach((ring, i) => (ring.renderOrder = 6 + i));
+    this.dots.renderOrder = 5;
     this.dots.frustumCulled = false;
     this.scene.add(this.pitch.group, this.goal.group, this.stands.group, this.ball, ...this.ghosts, this.keeper, this.kicker, ...this.wall, ...this.watchers, this.shades.ball, this.shades.keeper, this.shades.kicker, ...this.shades.wall, this.target, this.marker, this.dots);
     this.view = this.session.kick.spot;
@@ -150,7 +155,8 @@ class PenaltyStage extends Stage {
     this.onCleanUp(this.session.subscribe(this.handleSession));
 
     this.listen("pointerdown", (point, event) => {
-      if (this.session.status.phase !== "aim" || this.touch) return;
+      // Sıradaki atışı beklerken basan parmak da sayılır.
+      if (this.session.status.phase === "ready" || this.touch) return;
       this.renderer.domElement.setPointerCapture(event.pointerId);
       this.keys = null;
       this.touch = { id: event.pointerId, path: [{ ...point, at: event.timeStamp }] };
@@ -162,7 +168,7 @@ class PenaltyStage extends Stage {
       if (this.touch?.id !== event.pointerId) return;
       const shot = this.aim();
       this.touch = null;
-      if (shot) this.session.shoot(shot);
+      if (shot && this.session.status.phase === "aim") this.session.shoot(shot);
     });
     this.listen("pointercancel", () => (this.touch = null));
     this.listenKeys((event) => {
@@ -191,30 +197,10 @@ class PenaltyStage extends Stage {
     this.camera.fov = this.wide;
   }
 
-  /** Parmağın çizdiği yoldan atış: bitiş yeri köşeyi, kıvrım falsoyu, hız gücü verir. */
+  /** Parmağın veya tuşların gösterdiği atış */
   private aim(): Shot | null {
     if (this.keys) return { ...this.keys, curve: 0, power: 0.7 };
-    const path = this.touch?.path;
-    if (!path || path.length < 2) return null;
-    const [start, end] = [path[0], path[path.length - 1]];
-    const [dx, dy] = [end.x - start.x, end.y - start.y];
-    const length = Math.hypot(dx, dy);
-    if (length < this.size.height * 0.06 || dy > -length * 0.25) return null;
-    // Kısa fiske aynı yönde kaleye kadar uzatılır.
-    let hit = this.toPlane(end, goalPlane);
-    for (let part = 1.1; hit && hit.y < 0.35 && part < 9; part += 0.1) {
-      hit = this.toPlane({ x: start.x + dx * part, y: start.y + dy * part }, goalPlane);
-      if (hit && hit.y >= 0.35 && hit.y < 0.9) hit.y = 0.9;
-    }
-    if (!hit) return null;
-    let bend = 0;
-    for (const { x, y } of path) {
-      const away = (-(x - start.x) * dy + (y - start.y) * dx) / length;
-      if (Math.abs(away) > Math.abs(bend)) bend = away;
-    }
-    const curve = Math.abs(bend / length) < 0.035 ? 0 : bend / length / 0.24;
-    const speed = length / this.size.height / Math.max(0.05, (end.at - start.at) / 1000);
-    return { x: hit.x, y: Math.max(BALL, hit.y), curve: Math.max(-1, Math.min(1, curve)), power: Math.max(0, Math.min(1, (speed - 0.4) / 1.8)) };
+    return this.touch && aimFrom(this.touch.path, this.size.height, (point) => this.toPlane(point, goalPlane));
   }
 
   /** Seçilen top ve forma */
@@ -519,12 +505,10 @@ class PenaltyStage extends Stage {
     this.marker.visible = this.dots.visible = shot !== null;
     if (!shot) return;
     this.marker.position.set(shot.x, shot.y, 0.05);
-    // Goller arttıkça yolun yalnızca başı görünür.
-    const help = helpAt(this.session.scored);
-    this.marker.visible = help > 0.6;
-    this.dots.count = Math.ceil(DOTS * help);
+    // Kaleye girmeyecek atışta halka kırmızı olur.
+    this.aimPaint.color.set(atGoal(shot) === "goal" ? "#ffd33d" : "#ff4d5e");
     const dummy = new Object3D();
-    for (let i = 0; i < this.dots.count; i++) {
+    for (let i = 0; i < DOTS; i++) {
       const { x, y, z } = ballAt(this.session.kick.spot, shot, (i + 1) / (DOTS + 1));
       dummy.position.set(x, y, z);
       dummy.updateMatrix();

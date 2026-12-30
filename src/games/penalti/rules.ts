@@ -52,9 +52,6 @@ export function createKick(random: () => number, goals: number): Kick {
   };
 }
 
-/** Nişan yardımı: 1 bütün yolu ve halkayı gösterir, goller arttıkça yalnızca topun ilk yönü kalır. */
-export const helpAt = (goals: number) => Math.max(0.25, Math.min(1, 1 - (goals - 2) * 0.15));
-
 /** Çok sert vurulan top nişandan şaşar; en sert vuruşta en çok bu kadar metre. */
 const STRAY = 0.55;
 const CALM_POWER = 0.7;
