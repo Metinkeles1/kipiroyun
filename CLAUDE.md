@@ -75,8 +75,9 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 26 | Slime Atölyesi | slime-atolyesi | 28 Aralık 2026 |
 | 27 | Penaltı (3 boyutlu) | penalti | 29 Aralık 2026 |
 | 28 | Kar Rallisi (3 boyutlu) | kar-rallisi | 29 Aralık 2026 |
-| 29 | Kule (3 boyutlu) | kule | sırada |
-| 30 | Türkiye Turu (3 boyutlu) | turkiye-turu | Kule’den sonra |
+| 29 | Obur Delik (3 boyutlu) | obur-delik | 30 Aralık 2026 |
+| 30 | Kule (3 boyutlu) | kule | sırada |
+| 31 | Türkiye Turu (3 boyutlu) | turkiye-turu | Kule’den sonra |
 
 ## İlk oyun: Renk Sıralama
 
@@ -90,7 +91,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı ve Kar Rallisi'nde bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı, Kar Rallisi ve Obur Delik'te bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -139,7 +140,9 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü düşürür, sonra `simplify` ile süsleri, en son gölgeyi kapatır.
 - `models.ts` basit şekiller, `toon.ts` ön plandakilerin çizgi film boyası (`toon`) ve dış çizgisi (`ink`), `sky.ts` gökyüzü, `grade.ts` film rengi (ek ekran geçişi değildir), `Beam.ts` ışık hüzmesi ve parıltı, `Floodlight.ts` projektör, `Powder.ts` savrulan kar ve toz, `contact.ts` ayak altı koyuluğu, `effects.ts` parçacık, konfeti, iz ve halka, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
 - Yıldızla açılan görünüşler `src/lib/picks.ts` ve `components/Picker.tsx` ile seçilir. Oyundan önceki ekranın sınıfı `board-overlay stage-menu`dür.
-- Modeller kodla çizilir; dışarıdan model eklenirse lisansı ayrıca bakılır.
+- Hazır modeller `stage3d/props/` içindedir ve bütün 3 boyutlu oyunlar ortak kullanır: şehir, araba, yiyecek, mobilya. Oyun aynı şeyi yeniden çizmeden önce `catalog.ts` listesine bakar.
+  - `loadModels("sehir", "yemek", "ev")` yalnızca istenen dosyaları `public/modeller` klasöründen indirir. Renk noktalardadır, doku yoktur; boya `propPaint`, çok sayıda modeli az komutla çizen sınıf `PropField`dır. Ağaç, çam ve çiçek `plants.ts` içinde kodla çizilir.
+  - `catalog.ts` ve `public/modeller` elle değiştirilmez, `build-models.mts` üretir. Yeni model betikteki `SETS` listesine eklenir; kaynak paketler KayKit'tir (CC0). Başka paketin lisansı ayrıca bakılır.
 - Yeni kapak betikleri `scripts/cover.mts` içindeki `saveCover` ile kaydeder.
 - Göz öndeki oyuncuda kalsın diye dış çizgi yalnızca öndekilere verilir, kalabalık `tint` ile soldurulur. Telefonu yoran ekran efektleri (bloom vb.) kullanılmaz; sınır karede 300 bin üçgen ve 150 çizim komutudur.
 - Görünüş değişince oyun oynanırken ekran görüntüsü alınır, kusurlar bulunup düzeltilir, önce ile sonra gösterilir.
@@ -159,10 +162,17 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Dünya parçaları yeniden yaratılmaz, arkadakiler öne taşınır. Göl yansıması sahneyi ikinci kez çizdiği için aynı anda tek göl görünür.
 - Yol, sürüş veya süre değişince `test-rally.mts` çalıştırılır. Kapak `build-rally-cover.mts`. Araba boyaları yalnızca görünüştür; gerçek marka ve ralli adı kullanılmaz.
 
+## Obur Delik
+
+- Süreye karşı yutma oyunu: gözlü delik (Obur) yuttukça dokuz boy büyür, mahallenin %92'si bitince yeni mahalle gelir. Benzer oyunların adı, rakip delikleri ve görünüşü eklenmez.
+- `rules.ts` mahalleyi tohumdan kurar: 3 x 3 ada, ortada park; adaların türü `yards` içindedir. `session.ts` yutma, büyüme ve süre; `town.ts` zemin, sahil ve çatı renkleri; `mouth.ts` Obur ve zemine açılan delik; `looks.ts` renkler.
+- Delik gerçekten oyulmaz: zemin boyası deliğin olduğu yeri çizmez (`cutGround`). Yeni zemin parçası bu boyayı kullanmazsa delik kapanır. Deliğin önünü kapatan bina noktalanıp saydamlaşır.
+- Ada, boy, puan veya süre değişince `test-hole.mts` çalıştırılır; her boyda bir sonraki boya yetecek kadar sığan şey olmalıdır. Kapak `build-hole-cover.mts`.
+
 ## Hazır (açık kaynak) içerik
 
 - Yalnızca lisansı açık (MIT, CC0 vb.), izleme kodu olmayan ve ticari oyun kopyası olmayan içerik alınır. Görsel, ses ve yazı tipinin lisansı ayrıca bakılır.
-- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat, three.js, Quaternius Universal Animation Library (CC0) ve Natural Earth (il sınırları, kamu malı).
+- Lisans metni `public/lisanslar.txt` dosyasına eklenir. Şu an: flag-icons, phaser-catch-the-cat, three.js, Quaternius Universal Animation Library (CC0), KayKit City Builder, Restaurant ve Furniture Bits (CC0) ve Natural Earth (il sınırları, kamu malı).
 
 ## Slime Atölyesi
 

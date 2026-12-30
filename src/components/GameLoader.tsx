@@ -32,6 +32,7 @@ const loaders = {
   "kahramanini-yap": dynamic(() => import("@/games/kahramanini-yap/Game"), { ssr: false, loading: BoardLoading }),
   "carpim-yolu": dynamic(() => import("@/games/carpim-yolu/Game"), { ssr: false, loading: BoardLoading }),
   "kar-rallisi": dynamic(() => import("@/games/kar-rallisi/Game"), { ssr: false, loading: BoardLoading }),
+  "obur-delik": dynamic(() => import("@/games/obur-delik/Game"), { ssr: false, loading: BoardLoading }),
   penalti: dynamic(() => import("@/games/penalti/Game"), { ssr: false, loading: BoardLoading }),
   dortlu: dynamic(() => import("@/games/dortlu/Game"), { ssr: false, loading: BoardLoading }),
   "hafiza-kartlari": dynamic(() => import("@/games/hafiza-kartlari/Game"), { ssr: false, loading: BoardLoading }),

@@ -2,7 +2,7 @@ import { readStored } from "./storage";
 
 export const SOUND_KEY = "settings:sound";
 
-export type SoundName = "pick" | "drop" | "wrong" | "complete" | "win" | "boing" | "splash" | "slice" | "smash" | "turbo" | "squish" | "pop";
+export type SoundName = "pick" | "drop" | "wrong" | "complete" | "win" | "boing" | "splash" | "slice" | "smash" | "turbo" | "squish" | "pop" | "gulp" | "grow";
 
 type Note = {
   from: number;
@@ -38,6 +38,9 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { from: 190, to: 110, at: 0.02, length: 0.14, volume: 0.1 },
   ],
   pop: [{ from: 380, to: 1250, length: 0.07, volume: 0.24 }, { from: 2400, to: 900, length: 0.05, volume: 0.16, type: "noise" }],
+  // Büyük lokma: ağızdan mideye inen kalın ses
+  gulp: [{ from: 420, to: 90, length: 0.26, volume: 0.3 }, { from: 600, to: 140, length: 0.3, volume: 0.3, type: "noise" }, { from: 110, to: 230, at: 0.24, length: 0.12, volume: 0.18 }],
+  grow: [392, 523, 659, 880].map((from, i) => ({ from, to: from * 1.06, at: i * 0.06, length: i === 3 ? 0.32 : 0.12, volume: 0.13, type: "triangle" })),
   win: [523, 659, 784, 1047, 1319].map((from, i) => ({
     from,
     at: i * 0.11,

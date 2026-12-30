@@ -8,6 +8,9 @@
 /kapaklar/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/modeller/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 # Sayfa geçişi verileri arama sonucuna girmesin.
 /*.txt
   X-Robots-Tag: noindex
