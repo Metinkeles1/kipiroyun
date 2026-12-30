@@ -148,15 +148,17 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       }
       if (thing.drive) follow(thing, this.age);
       const far = Math.hypot(thing.x - hole.x, thing.z - hole.z);
-      const fits = thing.fit <= hole.radius * 1.02;
-      // Kenara gelen şey önce eğilir, ortası boşluğa geçince düşer.
-      const reach = hole.radius + thing.fit * 0.5;
+      const fits = thing.fit <= hole.radius * 1.05;
+      // Kenara gelen şey eğilip içeri kayar, ortası boşluğa geçince düşer; kenarda yarım kalmaz.
+      // Dudağın dışı yarıçapın 1,15 katıdır; dudağa değen şey yakalanır.
+      const reach = hole.radius * 1.15 + thing.fit * 0.85;
       const lean = fits && far < reach ? (reach - far) / (thing.fit * 0.85) : 0;
       thing.lean += (Math.min(1, lean) - thing.lean) * 0.35;
       if (this.phase !== "play") continue;
       if (!fits) {
         if (far < hole.radius * 0.8 && !under) under = thing;
-      } else if (far < hole.radius - thing.fit * 0.35) this.eat(thing);
+      } else if (far < hole.radius * 0.97) this.eat(thing);
+      else if (far < reach) this.tug(thing, far);
     }
     if (gone) this.city.things = this.city.things.filter(({ y, tall }) => y >= -6 - tall);
     if (under && this.age - this.warned > 2.5) {
@@ -164,6 +166,15 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
       this.emit({ type: "big", thing: under });
     }
     if (this.phase === "play" && this.share >= CLEAR) this.nextCity();
+  }
+
+  /** Kenara değen şeyi deliğe doğru kaydırır. */
+  private tug(thing: Thing, far: number) {
+    // Yakalanan araba yolundan çıkar.
+    thing.drive = null;
+    const step = ((2 + this.hole.radius * 2) * STEP) / far;
+    thing.x += (this.hole.x - thing.x) * step;
+    thing.z += (this.hole.z - thing.z) * step;
   }
 
   private eat(thing: Thing) {
@@ -189,7 +200,7 @@ export class Session extends DailySession<SessionStatus, SessionEvent> {
     const [dx, dz] = [thing.x - hole.x, thing.z - hole.z];
     const far = Math.hypot(dx, dz);
     const room = Math.max(0, hole.radius - thing.fit) * 0.8;
-    const inner = far > room ? room + (far - room) * Math.exp(-STEP * 9) : far;
+    const inner = far > room ? room + (far - room) * Math.exp(-STEP * 13) : far;
     const part = far > 0 ? inner / far : 0;
     thing.x = hole.x + dx * part + hole.vx * STEP;
     thing.z = hole.z + dz * part + hole.vz * STEP;

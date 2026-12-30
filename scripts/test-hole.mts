@@ -78,6 +78,29 @@ idle.start(4);
 assert.deepEqual([idle.score, idle.size, idle.number, idle.result()], [0, 0, 0, null]);
 assert.deepEqual([5, 6, 10, 20, 30, 40, 53, 60, 90].map(ending), ["ini", "sını", "unu", "sini", "unu", "ını", "ünü", "ını", "ını"]);
 
+// Kenarda yarım kalan olmaz: sığan şeye değip duran delik onu içeri çeker, ortasına değip geçen hemen yutar.
+let [left, tried] = [0, 0];
+for (let size = 0; size < SIZES.length; size++) {
+  for (const passing of [false, true]) {
+    for (const name of new Set(createCity(7).things.filter(({ fit }) => fit <= SIZES[size]).map((thing) => thing.name))) {
+      const session = new Session(DAY, 7);
+      session.start(7);
+      const thing = session.city.things.find((item) => item.name === name)!;
+      session.city.things = [thing];
+      session.size = size;
+      const radius = SIZES[size];
+      Object.assign(thing, { x: 0, z: 0, drive: null });
+      Object.assign(session.hole, { radius, x: passing ? -6 : radius * 1.15 + thing.fit * 0.8, z: passing ? radius * 0.93 : 0 });
+      if (passing) session.pull = { x: 1, z: 0 };
+      for (let i = 0; i < 90; i++) session.update(FRAME);
+      tried++;
+      if (thing.fall < 0) left++;
+    }
+  }
+}
+console.log(`Kenarda kalan: ${left} / ${tried}`);
+assert.equal(left, 0, "kenarda yarım kalan var");
+
 const middle = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 const runs = (wait: number, miss: number, smart: boolean) => Array.from({ length: 24 }, (_, seed) => play(seed, wait, miss, smart));
 const [novice, child, master] = [runs(0.8, 1, false), runs(0.3, 0.6, true), runs(0, 0.1, true)];

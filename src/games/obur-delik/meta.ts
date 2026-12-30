@@ -11,7 +11,7 @@ export const oburDelik = {
   tags: ["refleks"],
   aim: "Yuttukça büyü, süre bitmeden mahalleyi bitir!",
   levels: 0,
-  milestones: [60, 150, 300, 600, 1000, 1600, 2400, 3600, 5000, 7000],
+  milestones: [60, 150, 300, 600, 1000, 1800, 3000, 5000, 7500, 11000],
   cover: "/kapaklar/obur-delik.svg",
   shareImage: "/paylasim/obur-delik.png",
 } as const satisfies GameMeta;

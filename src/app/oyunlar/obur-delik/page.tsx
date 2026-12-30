@@ -18,7 +18,7 @@ export default function Page() {
         "Önce yiyecekleri ve çiçekleri topla. Yol ortasındaki sıralı sebzeler seni hızla büyütür.",
         "Pazar yerinde ve mobilyacıda çok eşya bir arada durur; biraz büyüyünce oraya git.",
         "Büyüdükçe küçük şeylerle oyalanma, arabaların ve evlerin puanı daha yüksektir.",
-        "Büyük bir şeyin kenarından geçme, tam ortasını hedefle.",
+        "Her şeyin tam üstünden geçmen gerekmez: Obur, kenarına değen ve içine sığan şeyi kendine çeker.",
         "Süren azaldıysa sarı halkaya bak: dolmasına az kaldıysa en yakındaki şeyleri yut, ek süre gelir.",
       ]}
       questions={[
