@@ -11,7 +11,8 @@ import { CRANE_KEY, cranes } from "./looks";
 import { createRooms } from "./rooms";
 import { DEEP, LIFT, LIVES, PERFECT, SAVE_POINTS, TALL, WARN, WIDE } from "./rules";
 import { WRECK_SECONDS, type Session, type SessionEvent } from "./session";
-import { Street, createBalloons, createCloud } from "./street";
+import { Street, createCloud } from "./street";
+import { createBalloons } from "../stage3d/props/balloons";
 
 /** Kule yükseldikçe hava değişir. */
 const SKIES: readonly Mood[] = [

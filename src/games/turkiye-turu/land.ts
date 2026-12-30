@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry
 import { provinces } from "../turkiye-haritasi/provinces.ts";
 import { dyed } from "../stage3d/models";
 import { joined } from "../stage3d/props/plants";
-import { bridges, cities, lakes, outlines, roads, toWorld, type Spot } from "./map";
+import { bridges, cities, fields, lakes, outlines, roads, toWorld, type Spot } from "./map";
 
 /** Bölge sırasıyla toprağın rengi: yeşil Karadeniz, sarı bozkır, sıcak güneydoğu */
 const GROUND = ["#66b84c", "#8fbf4c", "#e6b44c", "#dba95a", "#3fa750", "#9fb873", "#dd9250"];
@@ -109,11 +109,20 @@ export class Land extends Group {
       }
     });
     for (const ring of NEIGHBOURS) flat.area(ring, -0.1, paint.set("#ddd8c8"));
+    // Kırdaki ekili tarlalar
+    const crops = [["#f3d25e", "#e6bd45"], ["#8fcf5a", "#79bd4b"], ["#d99a5b", "#c98847"]].map((pair) => pair.map((color) => new Color(color)));
+    for (const { x, z, turn, wide, deep, kind } of fields) {
+      const place = (dx: number, dz: number) => ({ x: x + dx * Math.cos(turn) + dz * Math.sin(turn), z: z - dx * Math.sin(turn) + dz * Math.cos(turn) });
+      for (let row = 0; row < 6; row++) {
+        const dz = ((row + 0.5) / 6 - 0.5) * deep;
+        ground.ribbon([place(-wide / 2, dz), place(wide / 2, dz)], deep / 6, 0.014, crops[kind][row % 2]);
+      }
+    }
     for (const ring of lakes) ground.ribbon(ring, 1, 0.016, sand, true);
     const [curb, tar, dash, square] = ["#f0e2c0", "#8490ab", "#ffffff", "#f4ead2"].map((color) => new Color(color));
     for (const { path } of roads) {
-      ground.ribbon(path, 1.42, 0.022, curb);
-      ground.ribbon(path, 1.12, 0.03, tar);
+      ground.ribbon(path, 1.95, 0.022, curb);
+      ground.ribbon(path, 1.6, 0.03, tar);
       path.slice(1).forEach((to, i) => {
         const from = path[i];
         const length = Math.hypot(to.x - from.x, to.z - from.z);
@@ -192,7 +201,7 @@ export class Land extends Group {
       ctx.fillStyle = "#ffffff";
       ctx.fillText(name, x, y, wide - 18);
       const { x: cx, z } = cities[i];
-      const [halfWide, near, far] = [2.95, z + 3.45, z + 2.15];
+      const [halfWide, near, far] = [3.2, z + 3.55, z + 2.15];
       places.push(cx - halfWide, 0.08, far, cx + halfWide, 0.08, far, cx - halfWide, 0.08, near, cx + halfWide, 0.08, near);
       const [u, v] = [column / columns, 1 - row / rows];
       spots.push(u, v, u + 1 / columns, v, u, v - 1 / rows, u + 1 / columns, v - 1 / rows);

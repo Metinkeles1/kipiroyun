@@ -1,6 +1,7 @@
 import { BoxGeometry, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, Matrix4, Mesh, MeshLambertMaterial, type BufferGeometry } from "three";
 import { dyed } from "../stage3d/models";
 import type { ModelName } from "../stage3d/props/catalog";
+import { BALLOONS } from "../stage3d/props/balloons";
 import { joined } from "../stage3d/props/plants";
 import type { PropField } from "../stage3d/props/PropField";
 
@@ -26,33 +27,12 @@ const WAY = 44;
 /** Bulutların ve balonların arasındaki yükseklik */
 const CLOUD_STEP = 2.6;
 const BALLOON_STEP = 11;
-/** Balonların dilim renkleri */
-const BALLOONS = [["#f0413a", "#fff3a0"], ["#8b4dff", "#ffd33d"], ["#16b89a", "#ffffff"]] as const;
 const noise = (i: number, salt: number) => Math.abs(Math.sin(i * salt) * 43758.5453) % 1;
 
 export function createCloud() {
   const puff = (r: number, x: number, y: number, z: number) => dyed(new IcosahedronGeometry(r, 2).scale(1, 0.72, 0.8).translate(x, y, z), "#ffffff");
   return joined([puff(1.1, 0, 0.2, 0), puff(0.8, -1.1, 0, 0.1), puff(0.85, 1.1, 0.02, 0), puff(0.55, 1.9, -0.15, 0.1), puff(0.5, -1.8, -0.15, 0)]);
 }
-
-/** Dilimli sıcak hava balonu: boyu 3 */
-function createBalloon([one, two]: readonly [string, string]) {
-  const colors = [new Color(one), new Color(two)];
-  const stripes = (x: number, _y: number, z: number) => colors[Math.floor(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 11.99) % 2];
-  const bag = dyed(new CylinderGeometry(0.98, 0.98, 1.7, 36, 12).translate(0, 0, 0), stripes);
-  // Silindir yukarıda kubbeye, aşağıda ağza doğru daralır.
-  const { position } = bag.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const rise = position.getY(i) / 0.85;
-    const width = rise > 0 ? Math.sqrt(Math.max(0, 1 - rise * rise)) : 1 - 0.72 * rise * rise;
-    position.setXYZ(i, position.getX(i) * width, 1.95 + (rise > 0 ? rise * 0.98 : rise * 1.2), position.getZ(i) * width);
-  }
-  bag.computeVertexNormals();
-  const ropes = [-1, 1].flatMap((x) => [-1, 1].map((z) => dyed(new BoxGeometry(0.03, 0.5, 0.03).translate(x * 0.2, 0.55, z * 0.2), "#5a3a26")));
-  return joined([bag, ...ropes, dyed(new BoxGeometry(0.5, 0.36, 0.5).translate(0, 0.18, 0), "#b9774e"), dyed(new BoxGeometry(0.56, 0.08, 0.56).translate(0, 0.36, 0), "#8a5a3a")]);
-}
-
-export const createBalloons = () => BALLOONS.map((colors, i) => [`balloon${i}`, createBalloon(colors)] as const);
 
 export class Street extends Group {
   private readonly props: PropField<string>;
@@ -91,7 +71,7 @@ export class Street extends Group {
       const [a, b] = [noise(i, 4.1414), noise(i, 9.7531)];
       // Kulenin bir sağından bir solundan süzülür.
       const x = (i % 2 ? 1 : -1) * (3.6 + a * 1.6 + Math.sin(clock * 0.3 + i) * 0.7);
-      props.put(`balloon${i % BALLOONS.length}`, place.makeRotationY(clock * 0.2 + i).setPosition(x, i * BALLOON_STEP + b * 3 + Math.sin(clock * 0.8 + i * 2) * 0.35, -5 - b * 2));
+      props.put(`balloon${i % BALLOONS}`, place.makeRotationY(clock * 0.2 + i).setPosition(x, i * BALLOON_STEP + b * 3 + Math.sin(clock * 0.8 + i * 2) * 0.35, -5 - b * 2));
     }
   }
 }

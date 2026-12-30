@@ -179,11 +179,13 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Türkiye Turu
 
-- Türkiye haritasında arabayla paket taşıma oyunu; süre biter, her teslim yeni süre verir. İlk kez uğranan il pasaporta damga vurur (`turkiye-turu:passport`), pasaport oyunlar arasında silinmez.
-- `map.ts` dünyayı Türkiye Haritası'nın `shapes.ts` ve `provinces.ts` bilgisinden kurar: kuzey `-z`, yollar, köprüler, dağlar ve en kısa yol (`Route`). Yollar oyun yollarıdır, gerçek kara yolu değildir. `rules.ts` süre ve puan, `session.ts` sürüş ve teslim, `land.ts` kara, deniz ve il adları, `landmarks.ts` 81 ilin simgesi, `marks.ts` ışık sütunu, ok ve simit, `Compass.ts` küçük harita ve görev yazısı.
-- `landmarks.ts` içindeki simgeler plaka sırasındadır ve `provinces.ts` içindeki bilgiyle aynı şeyi anlatır; biri değişince öbürü de değişir.
+- Türkiye haritasında arabayla üç hatıralık listeyi toplama oyunu (Rize’den çay, Gaziantep’ten baklava). Süre biter, her hatıra yeni süre verir. İlk kez uğranan il pasaporta damga vurur (`turkiye-turu:passport`), pasaport silinmez.
+- Oyunun anlamı seçimdir: sırayı ve yolu oyuncu bulur. Hedefe götüren ok eklenmez; yardım küçük haritadaki iğneler, il tabelaları ve yalnızca ilk listede tabeladaki renkli noktalardır. Üçüncü listeden sonra bir kart bilmecedir (`riddles`).
+- Araba yolların üstünde gider, serbest sürüş yoktur: parmağın yönü sıradaki meydanda sapılacak yolu seçer (`choice`), geriye çekince yolda döner, bırakınca sıradaki meydanda durur. Koyun sürüsünü korna kaçırır, 12 simit turbo verir.
+- `map.ts` dünyayı Türkiye Haritası’nın `shapes.ts` ve `provinces.ts` bilgisinden kurar: kuzey `-z`, yollar, çıkışlar (`exits`), iller arası uzaklık (`trip`, `hop`), köprüler, tarlalar. Yollar gerçek kara yolu değildir. `rules.ts` liste, süre ve puan, `session.ts` sürüş, `land.ts` kara ve deniz, `landmarks.ts` 81 ilin çizimi, `Signs.ts` tabelalar, `Dash.ts` kartlar, küçük harita ve korna.
+- `landmarks.ts` ve `souvenirs.ts` plaka sırasındadır, `provinces.ts` içindeki bilgiyle aynı şeyi anlatır; biri değişince öbürleri de değişir.
 - Kamera hep kuzeye bakar, ekran harita gibi okunur. İl adının üstünü kapatacak yere ev konmaz.
-- Harita, sürüş, süre veya puan değişince `test-tour.mts` çalıştırılır; her il ulaşılır olmalı, araba takılmamalıdır. Kapak `build-tour-cover.mts`.
+- Harita, sürüş, süre veya puan değişince `test-tour.mts` çalıştırılır; her il ulaşılır olmalı, her yola parmakla sapılabilmelidir. Kapak `build-tour-cover.mts`.
 
 ## Hazır (açık kaynak) içerik
 

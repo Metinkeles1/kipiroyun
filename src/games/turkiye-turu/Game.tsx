@@ -5,10 +5,9 @@ import { Picker } from "@/components/Picker";
 import { Playing, SessionBoard } from "@/components/SessionBoard";
 import type { DayKey } from "@/lib/day";
 import { readStored, useStored, writeStored } from "@/lib/storage";
-import { REGION_COLORS, provinceOf, provinces } from "../turkiye-haritasi/provinces";
+import { REGION_COLORS, provinces } from "../turkiye-haritasi/provinces";
 import { MAP_HEIGHT, MAP_WIDTH } from "../turkiye-haritasi/shapes";
 import { PASSPORT_KEY, RIDE_KEY, parsePassport, rides, type Ride } from "./looks";
-import { toward } from "./rules";
 import { Session, about } from "./session";
 
 export default function Game() {
@@ -29,7 +28,7 @@ function Board({ day }: { day: DayKey }) {
       tall
       resultDelay={300}
       replay={() => session.start()}
-      label="Üç boyutlu Türkiye haritası: yollarda giden paket yüklü araba, illerin simgeleri, dağlar ve deniz"
+      label="Üç boyutlu Türkiye haritası: yollarda giden araba ve hatıra römorkları, il tabelaları, illerin simgeleri ve deniz"
       load={async () => {
         const { prepareGame } = await import("./scene");
         return prepareGame(session);
@@ -52,8 +51,8 @@ function Board({ day }: { day: DayKey }) {
           </button>
         )
       }
-      hint={({ phase }) => phase === "play" && { move: "side", text: "Basılı tut, istediğin yöne kaydır!", once: true }}
-      message={({ phase, last, target }) => (phase === "ready" ? "Arabanı seç, 81 ili gez!" : last ? about(last) : `Yeşil oku izle, paketi ${toward(provinceOf(target).name)} götür!`)}
+      hint={({ phase }) => phase === "play" && { move: "side", text: "Gideceğin yola doğru kaydır!", once: true }}
+      message={({ phase, last }) => (phase === "ready" ? "Arabanı seç, 81 ili gez!" : last ? about(last) : "Haritadaki renkli iğnelere bak, yolunu seç!")}
     />
   );
 }

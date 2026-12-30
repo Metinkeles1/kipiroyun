@@ -3,7 +3,6 @@ import { MAP_HEIGHT, MAP_WIDTH } from "../turkiye-haritasi/shapes.ts";
 import { provinces } from "../turkiye-haritasi/provinces.ts";
 
 export type Spot = { x: number; z: number };
-export type Solid = Spot & { r: number };
 
 /** Haritadaki bir noktanın dünyadaki boyu; dünya 300 x 129 birimdir. Kuzey -z yönüdür. */
 export const SCALE = 0.3;
@@ -108,7 +107,12 @@ const pairs = provinces.flatMap(({ plate, near }) => near.filter((other) => othe
 const straight = pairs.flatMap(([a, b]) => link(a, b, [0]));
 const linked = new Set(straight.flatMap(({ a, b }) => [a, b]));
 /** Yollar denizden ve gölden geçmez. */
-export const roads: Road[] = [...straight, ...pairs.filter((pair) => pair.some((plate) => !linked.has(plate))).flatMap(([a, b]) => link(a, b, [0.12, -0.12, 0.25, -0.25, 0.4, -0.4, 0.6, -0.6]))];
+const bent = pairs.filter((pair) => pair.some((plate) => !linked.has(plate))).flatMap(([a, b]) => link(a, b, [0.12, -0.12, 0.25, -0.25, 0.4, -0.4, 0.6, -0.6]));
+/** Çanakkale Köprüsü’nden Gelibolu’nun dar boğazına uyarak Tekirdağ’a giden yol */
+const strait: Road = { a: 17, b: 59, path: [cities[16], bridges[1].to, bridges[1].from, { x: -134, z: -29.5 }, { x: -130.4, z: -31.5 }, { x: -128.5, z: -33 }, cities[58]] };
+/** Başka bir ilin meydanından geçen yol gereksizdir: oraya zaten uğranır. */
+const passes = ({ a, b, path }: Road) => cities.some((city, i) => i + 1 !== a && i + 1 !== b && path.slice(1).some((to, n) => segmentGap(city, path[n], to) < 1.9));
+export const roads: Road[] = [...[...straight, ...bent].filter((road) => !passes(road)), strait];
 type Lane = readonly [Spot, Spot];
 const lanes: Lane[] = roads.flatMap(({ path }) => path.slice(1).map((to, i) => [path[i], to] as const));
 
@@ -124,7 +128,6 @@ for (const lane of lanes) {
 /** gap en çok 4 olabilir. */
 const nearRoad = (spot: Spot, gap: number) => lots.get(`${Math.floor(spot.x / LOT)},${Math.floor(spot.z / LOT)}`)?.some(([a, b]) => segmentGap(spot, a, b) < gap) ?? false;
 
-export const MARK_SOLID = 1.25;
 /** İlin simgesinin yeri: merkezin kuzeyinde, yoldan uzakta ve karada */
 export const marks: Spot[] = cities.map((city) => {
   const turns = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.8, -1.8, 2.3, -2.3, 3.1];
@@ -132,9 +135,9 @@ export const marks: Spot[] = cities.map((city) => {
   return places.find((at) => dry(at, 1.2) && !nearRoad(at, 1.7)) ?? places.find((at) => dry(at, 0.9) && !nearRoad(at, 1.2)) ?? places.find((at) => dry(at, 0.8)) ?? places[0];
 });
 
-export type Decor = Spot & { name: "house" | "tree" | "pine" | "rock" | "peak" | "hay"; turn: number; size: number; pick: number };
+export type Decor = Spot & { name: "house" | "tree" | "pine" | "rock" | "peak" | "hay" | "flower"; turn: number; size: number; pick: number };
 /** Bölge sırasıyla kırda görülenler */
-const WILD: Decor["name"][][] = [["tree", "tree", "pine"], ["tree", "tree", "hay"], ["tree", "pine", "peak"], ["hay", "rock", "tree"], ["pine", "pine", "tree", "peak"], ["peak", "rock", "pine"], ["rock", "hay", "rock"]];
+const WILD: Decor["name"][][] = [["tree", "flower", "pine"], ["tree", "flower", "hay"], ["tree", "flower", "pine", "peak"], ["hay", "flower", "tree"], ["pine", "pine", "tree", "flower", "peak"], ["peak", "rock", "pine", "flower"], ["rock", "hay", "flower"]];
 
 /** Evler, ağaçlar ve dağlar; her oyunda aynı yerdedir. */
 export const decor: Decor[] = (() => {
@@ -143,8 +146,8 @@ export const decor: Decor[] = (() => {
   const clear = (at: Spot, gap: number) => list.every((other) => Math.hypot(other.x - at.x, other.z - at.z) > gap);
   provinces.forEach(({ tier }, i) => {
     const city = cities[i];
-    let left = 6 - tier * 1.5;
-    for (let n = 0; n < 40 && left > 0; n++) {
+    let left = 9 - tier * 2;
+    for (let n = 0; n < 60 && left > 0; n++) {
       const [angle, far] = [random() * Math.PI * 2, 3 + random() * 2.6];
       const at = { x: city.x + Math.cos(angle) * far, z: city.z + Math.sin(angle) * far };
       // Merkezin güneyinde ilin adı yazar; daha güneydeki yüksek ev de onu örter.
@@ -170,100 +173,77 @@ export const decor: Decor[] = (() => {
   return list;
 })();
 
-/** Arabanın içinden geçemediği şeyler */
-export const solids: Solid[] = [
-  ...marks.map((at) => ({ ...at, r: MARK_SOLID })),
-  ...decor.flatMap(({ x, z, name, size }) => (name === "peak" ? [{ x, z, r: size * 1.15 }] : name === "house" ? [{ x, z, r: 0.85 }] : [])),
-];
-/** Çarpınca devrilenler */
-export const loose = decor.filter(({ name }) => name === "tree" || name === "pine" || name === "hay");
-
-/** Rota ızgarası: karesi 1,2 birim. Yolda ilerlemek ucuzdur, rota yolları izler. */
-const STEP = 4;
-const WIDE = Math.ceil(MAP_WIDTH / STEP);
-const HIGH = Math.ceil(MAP_HEIGHT / STEP);
-const centre = (i: number) => toWorld(((i % WIDE) + 0.5) * STEP, (Math.floor(i / WIDE) + 0.5) * STEP);
-const cost = Uint8Array.from({ length: WIDE * HIGH }, (_, i) => {
-  const at = centre(i);
-  if (!plateAt(at) || solids.some(({ x, z, r }) => Math.hypot(x - at.x, z - at.z) < r + 0.35)) return 0;
-  if (bridges.some(({ from, to }) => segmentGap(at, from, to) < 0.9) || nearRoad(at, 0.75)) return 2;
-  return dry(at, 0.7) ? 4 : 9;
-});
-const indexOf = (spot: Spot) => {
-  const { x, y } = toMap(spot);
-  return Math.max(0, Math.min(HIGH - 1, Math.floor(y / STEP))) * WIDE + Math.max(0, Math.min(WIDE - 1, Math.floor(x / STEP)));
-};
-/** Kapalı karede duran nokta için en yakın açık kare */
-function openNear(spot: Spot) {
-  const at = indexOf(spot);
-  if (cost[at]) return at;
-  let [best, gap] = [at, Infinity];
-  for (let dy = -4; dy <= 4; dy++) {
-    for (let dx = -4; dx <= 4; dx++) {
-      const i = at + dy * WIDE + dx;
-      if (!cost[i]) continue;
-      const { x, z } = centre(i);
-      const far = Math.hypot(x - spot.x, z - spot.z);
-      if (far < gap) [best, gap] = [i, far];
-    }
+/** Ekili tarlalar: yoldan ve şehirden uzak dikdörtgenler */
+export const fields = (() => {
+  const random = createRandom(27);
+  const list: (Spot & { turn: number; wide: number; deep: number; kind: number })[] = [];
+  for (let n = 0; n < 5000 && list.length < 230; n++) {
+    const at = toWorld(random() * MAP_WIDTH, random() * MAP_HEIGHT);
+    const [wide, deep] = [2.6 + random() * 1.8, 2 + random() * 1.2];
+    const room = Math.hypot(wide, deep) / 2;
+    if (!dry(at, room + 0.4) || nearRoad(at, room + 1.1) || cities.some((city) => Math.hypot(city.x - at.x, city.z - at.z) < 6.5)) continue;
+    if (list.some((other) => Math.hypot(other.x - at.x, other.z - at.z) < 4.6) || decor.some((thing) => Math.hypot(thing.x - at.x, thing.z - at.z) < (thing.name === "peak" ? room + thing.size : 1))) continue;
+    list.push({ ...at, turn: (random() - 0.5) * 0.9, wide, deep, kind: Math.floor(random() * 3) });
   }
-  return best;
-}
-const WAYS = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]] as const;
+  return list;
+})();
 
-/** Bir hedefe her yerden giden yol */
-export class Route {
-  private readonly next: Int32Array;
-  readonly target: Spot;
+/** Merkezden çıkan yol; `angle` meydandan bakınca yönüdür (0 güney, +z). */
+export type Exit = { road: number; to: number; path: Spot[]; length: number; angle: number };
 
-  constructor(target: Spot) {
-    this.target = target;
-    this.next = new Int32Array(WIDE * HIGH).fill(-1);
-    const far = new Int32Array(WIDE * HIGH).fill(1e9);
-    const start = openNear(target);
-    far[start] = 0;
-    this.next[start] = start;
-    // Uzaklıklar küçük tam sayıdır; kovalar sıraya sokar.
-    const buckets: number[][] = [[start]];
-    for (let d = 0; d < buckets.length; d++) {
-      for (const i of buckets[d] ?? []) {
-        if (far[i] !== d) continue;
-        const [column, row] = [i % WIDE, Math.floor(i / WIDE)];
-        for (const [dx, dy, length] of WAYS) {
-          const [c, r] = [column + dx, row + dy];
-          if (c < 0 || r < 0 || c >= WIDE || r >= HIGH) continue;
-          const to = r * WIDE + c;
-          // Köşeden kesip denize girmez.
-          if (!cost[to] || (dx && dy && (!cost[row * WIDE + c] || !cost[r * WIDE + column]))) continue;
-          const total = d + length * cost[to];
-          if (total >= far[to]) continue;
-          far[to] = total;
-          this.next[to] = i;
-          (buckets[total] ??= []).push(to);
-        }
-      }
+const lengthOf = (path: Spot[]) => path.slice(1).reduce((sum, { x, z }, i) => sum + Math.hypot(x - path[i].x, z - path[i].z), 0);
+/** Yolun `d` birim ilerisi ve oradaki yön */
+export function along(path: Spot[], d: number) {
+  let left = d;
+  for (let i = 1; ; i++) {
+    const [a, b] = [path[i - 1], path[i]];
+    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    if (left <= length || i === path.length - 1) {
+      const part = Math.min(1, left / length);
+      return { x: a.x + (b.x - a.x) * part, z: a.z + (b.z - a.z) * part, angle: Math.atan2(b.x - a.x, b.z - a.z) };
     }
-  }
-
-  /** Noktadan hedefe giden yolun ilk `count` adımı */
-  path(from: Spot, count = Infinity): Spot[] {
-    let at = openNear(from);
-    if (this.next[at] < 0) return [];
-    const list: Spot[] = [];
-    while (list.length < count && this.next[at] !== at) {
-      at = this.next[at];
-      list.push(centre(at));
-    }
-    if (list.length < count) list.push(this.target);
-    return list;
-  }
-
-  length(from: Spot) {
-    let [sum, last] = [0, from];
-    for (const at of this.path(from)) {
-      sum += Math.hypot(at.x - last.x, at.z - last.z);
-      last = at;
-    }
-    return last === from ? Infinity : sum;
+    left -= length;
   }
 }
+
+/** Plaka sırasıyla her ilin çıkış yolları */
+export const exits: Exit[][] = cities.map((_, i) =>
+  roads.flatMap(({ a, b, path }, road) => {
+    if (a !== i + 1 && b !== i + 1) return [];
+    const way = a === i + 1 ? path : [...path].reverse();
+    return [{ road, to: a === i + 1 ? b : a, path: way, length: lengthOf(way), angle: along(way, 0).angle }];
+  }),
+);
+
+/** İller arası yol uzunlukları ve o yolda uğranacak ilk il */
+const [trips, hops] = (() => {
+  const far = cities.map((_, a) => cities.map((_, b) => (a === b ? 0 : Infinity)));
+  const next = cities.map(() => cities.map(() => 0));
+  exits.forEach((list, a) => list.forEach(({ to, length }) => ([far[a][to - 1], next[a][to - 1]] = [length, to])));
+  for (let k = 0; k < 81; k++) {
+    for (let a = 0; a < 81; a++) {
+      if (far[a][k] === Infinity) continue;
+      for (let b = 0; b < 81; b++) if (far[a][k] + far[k][b] < far[a][b]) [far[a][b], next[a][b]] = [far[a][k] + far[k][b], next[a][k]];
+    }
+  }
+  return [far, next] as const;
+})();
+export const trip = (from: number, to: number) => trips[from - 1][to - 1];
+export const hop = (from: number, to: number) => hops[from - 1][to - 1];
+
+/** Denizdeki yelkenliler: kıyıya yakın ama değmeyen yerler */
+export const sails: Spot[] = (() => {
+  const random = createRandom(34);
+  const list: Spot[] = [];
+  for (let n = 0; n < 9000 && list.length < 90; n++) {
+    const at = toWorld(random() * (MAP_WIDTH + 80) - 40, random() * (MAP_HEIGHT + 80) - 40);
+    const dries = (r: number) => plateAt(at) > 0 || around(at, r).some((spot) => plateAt(spot) > 0);
+    if (dries(2.4) || !dries(9) || lakes.some((points) => points.some((edge) => Math.hypot(edge.x - at.x, edge.z - at.z) < 6)) || list.some((other) => Math.hypot(other.x - at.x, other.z - at.z) < 7)) continue;
+    if (bridges.some(({ from, to }) => segmentGap(at, from, to) < 3)) continue;
+    // Güney ve doğu sınırının ötesi kara: yalnızca Karadeniz, Marmara, Ege ve Akdeniz
+    const { x, y } = toMap(at);
+    if ((x > 560 && y > 110) || (x > 830 && y > 20)) continue;
+    list.push(at);
+  }
+  return list;
+})();

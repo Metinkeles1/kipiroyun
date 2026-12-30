@@ -248,28 +248,31 @@ export abstract class Stage {
 
   /**
    * Yönlendirme: parmak nereye kayarsa oraya; bilgisayarda ok tuşları veya W, A, S, D.
-   * `pull` en çok bir uzunluğunda yön alır, bırakılınca sıfır gelir.
+   * `pull` en çok bir uzunluğunda yön alır, bırakılınca sıfır gelir. Kaydırmadan dokunulan yer `tap`e gider.
    */
-  protected listenSteer(pull: (x: number, z: number) => void, playing: () => boolean) {
-    let stick: { id: number; x: number; y: number } | null = null;
+  protected listenSteer(pull: (x: number, z: number) => void, playing: () => boolean, tap?: (at: Point) => void) {
+    let stick: { id: number; x: number; y: number; moved: boolean } | null = null;
     const keys = new Set<string>();
-    const release = (_point: Point, event: PointerEvent) => {
+    const release = (at: Point, event: PointerEvent) => {
       if (stick?.id !== event.pointerId) return;
+      const { moved } = stick;
       stick = null;
-      pull(0, 0);
+      if (moved || !tap) pull(0, 0);
+      else if (event.type === "pointerup") tap(at);
     };
     this.listen("pointerdown", ({ x, y }, event) => {
       this.renderer.domElement.setPointerCapture(event.pointerId);
-      stick = { id: event.pointerId, x, y };
+      stick = { id: event.pointerId, x, y, moved: false };
     });
     this.listen("pointermove", ({ x, y }, event) => {
       if (stick?.id !== event.pointerId) return;
       const [dx, dy] = [x - stick.x, y - stick.y];
       const far = Math.hypot(dx, dy);
       if (far < 5) return;
+      stick.moved = true;
       pull(dx / Math.max(far, STICK), dy / Math.max(far, STICK));
       // Uzaklaşan parmağı başlangıç yeri izler; geri dönüş hemen işler.
-      if (far > STICK) stick = { id: stick.id, x: x - (dx / far) * STICK, y: y - (dy / far) * STICK };
+      if (far > STICK) stick = { ...stick, x: x - (dx / far) * STICK, y: y - (dy / far) * STICK };
     });
     this.listen("pointerup", release);
     this.listen("pointercancel", release);

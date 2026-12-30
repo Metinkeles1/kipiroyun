@@ -16,3 +16,6 @@ export const rides: readonly Ride[] = [
 
 /** Kayıttan yalnızca geçerli plakalar okunur. */
 export const parsePassport = (value: unknown) => (Array.isArray(value) ? [...new Set(value.filter((plate): plate is number => Number.isInteger(plate) && plate >= 1 && plate <= 81))] : []);
+
+/** Listedeki üç hatıranın renkleri: kart, harita iğnesi, ışık sütunu ve römork aynı renktir. */
+export const SLOTS = ["#ff4f8b", "#ff9f1a", "#8b4dff"] as const;
