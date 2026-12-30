@@ -22,8 +22,6 @@ const MOODS: readonly Mood[] = [
 const TUNE = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];
 /** Yol kaldırımdan bu kadar alçaktır. */
 const ROAD_LOW = 0.055;
-/** Parmağın tam hız için gittiği yol (piksel) */
-const STICK = 44;
 const PRAISE = ["Nefis!", "Obur!", "Kıtır kıtır!", "Doymadı!", "Lüp!"];
 
 const pop = (part: number) => (part >= 1 ? 1 : part <= 0 ? 0 : 1 + 2.4 * (part - 1) ** 3 + 1.4 * (part - 1) ** 2);
@@ -38,8 +36,6 @@ class HoleStage extends Stage {
   private readonly peek = { value: new Vector3() };
   /** Düşmeye başlayanın deliğe göre yönü; düşerken dönüş yönü değişmez. */
   private readonly tips = new WeakMap<Thing, Vector3>();
-  private stick: { id: number; x: number; y: number } | null = null;
-  private readonly keys = new Set<string>();
   private readonly eye = new Vector3();
   private clock = 0;
   private aspect = 1;
@@ -87,48 +83,7 @@ void main() {
     this.scene.add(this.town, this.mouth, this.props);
     this.reset();
     this.onCleanUp(this.session.subscribe(this.handleSession));
-
-    const release = (_point: unknown, event: PointerEvent) => {
-      if (this.stick?.id !== event.pointerId) return;
-      this.stick = null;
-      this.pull(0, 0);
-    };
-    this.listen("pointerdown", ({ x, y }, event) => {
-      this.renderer.domElement.setPointerCapture(event.pointerId);
-      this.stick = { id: event.pointerId, x, y };
-    });
-    this.listen("pointermove", ({ x, y }, event) => {
-      const { stick } = this;
-      if (stick?.id !== event.pointerId) return;
-      const [dx, dy] = [x - stick.x, y - stick.y];
-      const far = Math.hypot(dx, dy);
-      if (far < 5) return;
-      this.pull(dx / Math.max(far, STICK), dy / Math.max(far, STICK));
-      // Uzaklaşan parmağı başlangıç yeri izler; geri dönüş hemen işler.
-      if (far > STICK) Object.assign(stick, { x: x - (dx / far) * STICK, y: y - (dy / far) * STICK });
-    });
-    this.listen("pointerup", release);
-    this.listen("pointercancel", release);
-
-    const press = (event: KeyboardEvent, down: boolean) => {
-      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      const side = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down" }[key];
-      if (!side) return;
-      if (this.session.status.phase === "play") event.preventDefault();
-      if (down) this.keys.add(side);
-      else this.keys.delete(side);
-      const { keys } = this;
-      this.pull(Number(keys.has("right")) - Number(keys.has("left")), Number(keys.has("down")) - Number(keys.has("up")));
-    };
-    this.listenKeys((event) => press(event, true));
-    this.listenKeys((event) => press(event, false), "keyup");
-    const drop = () => {
-      this.keys.clear();
-      this.stick = null;
-      this.pull(0, 0);
-    };
-    window.addEventListener("blur", drop);
-    this.onCleanUp(() => window.removeEventListener("blur", drop));
+    this.listenSteer((x, z) => this.pull(x, z), () => this.session.status.phase === "play");
   }
 
   private pull(x: number, z: number) {

@@ -29,6 +29,9 @@ export const MOODS = {
   night: { sky: "#3a4796", top: "#070c2c", ground: "#3f5a86", sun: "#eaf2ff", sunPower: 2.9, skyPower: 0.95, from: [6, 14, 5], glow: 0, stars: 1, lamps: 1 },
 } satisfies Record<string, Mood>;
 
+/** Parmağın tam hız için gittiği yol (piksel) */
+const STICK = 44;
+
 /**
  * Bütün 3 boyutlu oyunların ortak sahnesi: çizici, ışık, gölge, kamera, boyut, dokunma, yazılar ve temizlik.
  * Oyun `build` içinde dünyasını kurar, `frame` içinde her karede ilerletir. 2 boyutlu oyunlardaki `BoardScene`in karşılığıdır.
@@ -241,6 +244,54 @@ export abstract class Stage {
 
   protected listenKeys(handler: (event: KeyboardEvent) => void, type?: "keydown" | "keyup") {
     this.onCleanUp(onKeys(handler, type));
+  }
+
+  /**
+   * Yönlendirme: parmak nereye kayarsa oraya; bilgisayarda ok tuşları veya W, A, S, D.
+   * `pull` en çok bir uzunluğunda yön alır, bırakılınca sıfır gelir.
+   */
+  protected listenSteer(pull: (x: number, z: number) => void, playing: () => boolean) {
+    let stick: { id: number; x: number; y: number } | null = null;
+    const keys = new Set<string>();
+    const release = (_point: Point, event: PointerEvent) => {
+      if (stick?.id !== event.pointerId) return;
+      stick = null;
+      pull(0, 0);
+    };
+    this.listen("pointerdown", ({ x, y }, event) => {
+      this.renderer.domElement.setPointerCapture(event.pointerId);
+      stick = { id: event.pointerId, x, y };
+    });
+    this.listen("pointermove", ({ x, y }, event) => {
+      if (stick?.id !== event.pointerId) return;
+      const [dx, dy] = [x - stick.x, y - stick.y];
+      const far = Math.hypot(dx, dy);
+      if (far < 5) return;
+      pull(dx / Math.max(far, STICK), dy / Math.max(far, STICK));
+      // Uzaklaşan parmağı başlangıç yeri izler; geri dönüş hemen işler.
+      if (far > STICK) stick = { id: stick.id, x: x - (dx / far) * STICK, y: y - (dy / far) * STICK };
+    });
+    this.listen("pointerup", release);
+    this.listen("pointercancel", release);
+
+    const press = (event: KeyboardEvent, down: boolean) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const side = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down" }[key];
+      if (!side) return;
+      if (playing()) event.preventDefault();
+      if (down) keys.add(side);
+      else keys.delete(side);
+      pull(Number(keys.has("right")) - Number(keys.has("left")), Number(keys.has("down")) - Number(keys.has("up")));
+    };
+    this.listenKeys((event) => press(event, true));
+    this.listenKeys((event) => press(event, false), "keyup");
+    const drop = () => {
+      keys.clear();
+      stick = null;
+      pull(0, 0);
+    };
+    window.addEventListener("blur", drop);
+    this.onCleanUp(() => window.removeEventListener("blur", drop));
   }
 
   /** Dünyadaki noktanın tahtadaki yeri */

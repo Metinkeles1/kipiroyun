@@ -77,7 +77,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 28 | Kar Rallisi (3 boyutlu) | kar-rallisi | 29 Aralık 2026 |
 | 29 | Obur Delik (3 boyutlu) | obur-delik | 30 Aralık 2026 |
 | 30 | Kule (3 boyutlu) | kule | 30 Aralık 2026 |
-| 31 | Türkiye Turu (3 boyutlu) | turkiye-turu | sırada |
+| 31 | Türkiye Turu (3 boyutlu) | turkiye-turu | 31 Aralık 2026 |
 
 ## İlk oyun: Renk Sıralama
 
@@ -91,7 +91,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı, Kar Rallisi, Obur Delik ve Kule'de bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı, Kar Rallisi, Obur Delik, Kule ve Türkiye Turu'nda bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -137,7 +137,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 - Her oyun yine kendi `src/games/<slug>/` klasöründe durur ve `rules.ts`, `session.ts`, `scene.ts`, `meta.ts` düzenini kullanır. Kurallar Three.js kullanmaz, Node ile test edilir.
 - Ana türü `category: "3d"`, diğer türleri `tags` alanındadır (araba oyunu ise `araba`). Sayfa: `/kategori/3d`.
-- Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü düşürür, sonra `simplify` ile süsleri, en son gölgeyi kapatır.
+- Sahne `stage3d/Stage.ts` içindeki `Stage` sınıfından türer: ışık, gölge, hava (`MOODS`), kamera, boyut, giriş, titreme ve temizlik oradadır. Yavaş telefonda çözünürlüğü düşürür, sonra `simplify` ile süsleri, en son gölgeyi kapatır. Parmakla gezdirilen oyunun yönlendirmesi `listenSteer`dir.
 - `models.ts` basit şekiller, `toon.ts` ön plandakilerin çizgi film boyası (`toon`) ve dış çizgisi (`ink`), `sky.ts` gökyüzü, `grade.ts` film rengi (ek ekran geçişi değildir), `Beam.ts` ışık hüzmesi ve parıltı, `Floodlight.ts` projektör, `Powder.ts` savrulan kar ve toz, `contact.ts` ayak altı koyuluğu, `effects.ts` parçacık, konfeti, iz ve halka, `hud.ts` puan, can ve uçan sözlerdir. İkinci bir oyunun da istediği parça oyunun klasöründen buraya taşınır, kopyalanmaz.
 - Yıldızla açılan görünüşler `src/lib/picks.ts` ve `components/Picker.tsx` ile seçilir. Oyundan önceki ekranın sınıfı `board-overlay stage-menu`dür.
 - Hazır modeller `stage3d/props/` içindedir ve bütün 3 boyutlu oyunlar ortak kullanır: şehir, araba, yiyecek, mobilya. Oyun aynı şeyi yeniden çizmeden önce `catalog.ts` listesine bakar.
@@ -176,6 +176,14 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - Denge `rules.ts` içindeki `balance` ile hesaplanır: bir katın üstündeki en çok 8 katın ağırlık ortası o katın kenarını aşınca üstü yıkılır, %60’ta kule eğilir ve hangi yana koyulacağını söyler, vinç yavaşlar. Tam isabet kuleyi yıkmaz.
 - Oda önü açık bir kutudur, eşyası ortak model kitaplığından gelir ve hepsi tek şekilde birleşir. Yeni oda `ROOMS` listesine ve `PLANS` planına eklenir.
 - Hız, denge, tam isabet payı veya puan değişince `test-tower.mts` çalıştırılır. Kapak `build-tower-cover.mts`.
+
+## Türkiye Turu
+
+- Türkiye haritasında arabayla paket taşıma oyunu; süre biter, her teslim yeni süre verir. İlk kez uğranan il pasaporta damga vurur (`turkiye-turu:passport`), pasaport oyunlar arasında silinmez.
+- `map.ts` dünyayı Türkiye Haritası'nın `shapes.ts` ve `provinces.ts` bilgisinden kurar: kuzey `-z`, yollar, köprüler, dağlar ve en kısa yol (`Route`). Yollar oyun yollarıdır, gerçek kara yolu değildir. `rules.ts` süre ve puan, `session.ts` sürüş ve teslim, `land.ts` kara, deniz ve il adları, `landmarks.ts` 81 ilin simgesi, `marks.ts` ışık sütunu, ok ve simit, `Compass.ts` küçük harita ve görev yazısı.
+- `landmarks.ts` içindeki simgeler plaka sırasındadır ve `provinces.ts` içindeki bilgiyle aynı şeyi anlatır; biri değişince öbürü de değişir.
+- Kamera hep kuzeye bakar, ekran harita gibi okunur. İl adının üstünü kapatacak yere ev konmaz.
+- Harita, sürüş, süre veya puan değişince `test-tour.mts` çalıştırılır; her il ulaşılır olmalı, araba takılmamalıdır. Kapak `build-tour-cover.mts`.
 
 ## Hazır (açık kaynak) içerik
 
