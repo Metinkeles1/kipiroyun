@@ -171,10 +171,11 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Kule
 
-- Vinçte sallanan eşyalı odayı üst üste dizme oyunu; üç oda düşünce biter. Benzer oyunların adı, sakinleri ve görünüşü eklenmez.
+- Vinçte sallanan eşyalı odayı üst üste dizme oyunu; düşen her oda ve her yıkılma bir can götürür. Benzer oyunların adı, sakinleri ve görünüşü eklenmez.
 - `rules.ts` ölçüler ve puan, `session.ts` salınım, düşme, denge ve can; `rooms.ts` odaların planı, `hook.ts` vinç, `street.ts` sokak, bulut ve balonlar, `looks.ts` vinç renkleri.
+- Denge `rules.ts` içindeki `balance` ile hesaplanır: bir katın üstündeki en çok 8 katın ağırlık ortası o katın kenarını aşınca üstü yıkılır, %60’ta kule eğilir ve hangi yana koyulacağını söyler, vinç yavaşlar. Tam isabet kuleyi yıkmaz.
 - Oda önü açık bir kutudur, eşyası ortak model kitaplığından gelir ve hepsi tek şekilde birleşir. Yeni oda `ROOMS` listesine ve `PLANS` planına eklenir.
-- Hız, tam isabet payı veya puan değişince `test-tower.mts` çalıştırılır. Kapak `build-tower-cover.mts`.
+- Hız, denge, tam isabet payı veya puan değişince `test-tower.mts` çalıştırılır. Kapak `build-tower-cover.mts`.
 
 ## Hazır (açık kaynak) içerik
 

@@ -6,11 +6,11 @@ import { Stage, type Mood } from "../stage3d/Stage";
 import { loadModels, type Models } from "../stage3d/props/load";
 import { createPine, createTree } from "../stage3d/props/plants";
 import { PropField, propPaint } from "../stage3d/props/PropField";
-import { Hook } from "./hook";
+import { Hook, createArrow } from "./hook";
 import { CRANE_KEY, cranes } from "./looks";
 import { createRooms } from "./rooms";
-import { DEEP, LIFT, LIVES, PERFECT, TALL, WIDE } from "./rules";
-import type { Session, SessionEvent } from "./session";
+import { DEEP, LIFT, LIVES, PERFECT, SAVE_POINTS, TALL, WARN, WIDE } from "./rules";
+import { WRECK_SECONDS, type Session, type SessionEvent } from "./session";
 import { Street, createBalloons, createCloud } from "./street";
 
 /** Kule yükseldikçe hava değişir. */
@@ -29,6 +29,7 @@ const PRAISE = ["Tam isabet!", "Harika!", "Usta mimar!", "Milim şaşmadı!"];
 class TowerStage extends Stage {
   private readonly session: Session;
   private readonly hook = new Hook();
+  private readonly arrow = createArrow();
   private readonly street: Street;
   private readonly props: PropField<string>;
   private readonly cosy = { value: 0 };
@@ -68,7 +69,7 @@ class TowerStage extends Stage {
     this.camera.far = 260;
     this.scene.fog = new Fog(SKIES[0].sky, 42, 110);
     this.light(15);
-    this.scene.add(this.street, this.props, this.hook, this.hook.guide);
+    this.scene.add(this.street, this.props, this.hook, this.hook.guide, this.arrow);
     this.reset();
     this.onCleanUp(this.session.subscribe(this.handleSession));
     this.listen("pointerdown", () => this.session.drop());
@@ -85,7 +86,7 @@ class TowerStage extends Stage {
   }
 
   private get weather() {
-    return SKIES[Math.floor(this.session.height / FLOORS_PER_SKY) % SKIES.length];
+    return SKIES[Math.floor(this.session.peak / FLOORS_PER_SKY) % SKIES.length];
   }
 
   private reset() {
@@ -109,7 +110,7 @@ class TowerStage extends Stage {
         this.hud.say("Göğe kadar!", middle, { big: true, color: "#ffd33d" });
       }
     } else if (event.type === "phase" && session.status.phase === "stop") {
-      this.hud.say(`${height} kat!`, middle, { big: true, color: "#ffd33d" });
+      this.hud.say(`${session.peak} kat!`, middle, { big: true, color: "#ffd33d" });
       playSound("complete");
     } else if (event.type === "drop") {
       this.away = 0.01;
@@ -133,6 +134,23 @@ class TowerStage extends Stage {
         for (const side of [-1, 0, 1]) this.effects.burst({ x: x + side * 2.5, y: top + 1.5, z: 1 }, paletteColors, 26, 6, 0.16);
         playSound("win");
       }
+    } else if (event.type === "lean") {
+      this.hud.say(event.side > 0 ? "Eğiliyor! Sola koy" : "Eğiliyor! Sağa koy", middle, { color: "#ffb84a" });
+      playSound("wrong");
+      vibrate(25);
+    } else if (event.type === "save") {
+      this.hud.say(`Kurtardın! +${SAVE_POINTS}`, middle, { big: true, color: "#8be04e" });
+      this.effects.burst({ x, y: top, z: DEEP / 2 }, paletteColors, 24, 5, 0.15);
+      playSound("complete");
+    } else if (event.type === "crack") {
+      this.hud.say("Yıkılıyor!", middle, { big: true, color: "#ff6b5a" });
+      this.rock(0.6);
+      playSound("wrong");
+    } else if (event.type === "crash") {
+      for (const { x: at, y } of session.wrecks) this.effects.burst({ x: at, y, z: DEEP / 2 }, ["#ffffff", "#f1e3c8", "#d9b98c"], 9, 4, 0.2);
+      this.rock(1.1);
+      playSound("smash");
+      vibrate([60, 40, 90]);
     } else if (event.type === "miss") {
       this.hud.say(event.edge ? "Az kaldı!" : "Kaçtı!", above, { color: "#ff6b5a" });
       this.rock(0.7);
@@ -179,18 +197,23 @@ class TowerStage extends Stage {
   private readonly front = new Vector3(0, 0, 1);
 
   /** Oda tabanının ortasından döner; `squash` konunca hafifçe basılmasıdır. */
-  private put(name: string, x: number, y: number, z: number, tilt: number, squash = 1) {
+  private put(name: string, x: number, y: number, z: number, tilt: number, squash = 1, size = 1) {
     this.spin.setFromAxisAngle(this.front, tilt);
-    this.props.put(`room:${name}`, this.place.compose(new Vector3(x, y, z), this.spin, new Vector3(2 - squash, squash, 2 - squash)));
+    this.props.put(`room:${name}`, this.place.compose(new Vector3(x, y, z), this.spin, new Vector3(2 - squash, squash, 2 - squash).multiplyScalar(size)));
   }
 
   private drawTower(low: number, high: number) {
     const { session } = this;
-    const { floors, load, wrecks } = session;
+    const { floors, load, wrecks, topple } = session;
     const landed = floors.at(-1)!.age;
     floors.forEach(({ name, x }, i) => {
       const y = i * TALL;
       if (y + TALL < low || y > high) return;
+      if (topple && i > topple.joint) {
+        const place = session.toppled(i, topple);
+        this.put(name, place.x, place.y, 0, place.tilt);
+        return;
+      }
       // Yeni kat konunca üstteki birkaç oda yay gibi ezilip açılır.
       const depth = floors.length - 1 - i;
       const time = landed - depth * 0.035;
@@ -198,26 +221,32 @@ class TowerStage extends Stage {
       const lean = i ? (session.swayAt(i - 1) - session.swayAt(i)) / TALL : 0;
       this.put(name, x + session.swayAt(i), y, 0, lean, squash);
     });
-    if (session.status.phase === "play" || session.status.phase === "ready") this.put(load.name, load.x, load.y, 0, load.tilt);
-    for (const { name, x, y, z, tilt } of wrecks) {
+    if (!topple && (session.status.phase === "play" || session.status.phase === "ready")) this.put(load.name, load.x, load.y, 0, load.tilt);
+    for (const { name, x, y, z, tilt, age } of wrecks) {
       // Kendi ortasından döner.
       const [sin, cos] = [Math.sin(tilt), Math.cos(tilt)];
-      this.put(name, x + (sin * TALL) / 2, y + (TALL / 2) * (1 - cos), z, tilt);
+      this.put(name, x + (sin * TALL) / 2, y + (TALL / 2) * (1 - cos), z, tilt, 1, Math.min(1, (WRECK_SECONDS - age) / 0.35));
     }
   }
 
   private drawHook(seconds: number) {
     const { session, hook } = this;
     const { load, floors, top, height } = session;
-    const playing = session.status.phase === "play" || session.status.phase === "ready";
+    const playing = !session.topple && (session.status.phase === "play" || session.status.phase === "ready");
     const swinging = load.state === "swing";
     hook.visible = playing;
     if (swinging) this.away = 0;
     else this.away += seconds;
     // Oda düşerken kanca bırakıldığı yerde yükselir.
     hook.carry(load.x, swinging ? load.y : top + LIFT, load.tilt, swinging, this.away);
+    const { arrow } = this;
+    arrow.visible = session.status.phase === "play" && playing && Math.abs(session.lean) >= WARN;
+    if (arrow.visible) {
+      const bounce = this.calm ? 0.2 : Math.abs(Math.sin(this.clock * 5)) * 0.45;
+      arrow.position.set(floors.at(-1)!.x + session.swayAt(height) - Math.sign(session.lean) * 1.1, top + 0.2 + bounce, DEEP / 2);
+    }
     const { guide } = hook;
-    guide.visible = session.status.phase === "play" && swinging && height < GUIDED;
+    guide.visible = session.status.phase === "play" && playing && swinging && height < GUIDED;
     if (!guide.visible) return;
     const target = floors.at(-1)!.x + session.swayAt(height);
     const near = Math.abs(load.x - target) < PERFECT * 1.6;

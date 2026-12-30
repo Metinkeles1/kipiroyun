@@ -10,7 +10,7 @@ export const kule = {
   tags: ["refleks"],
   aim: "Odayı tam zamanında bırak, en yüksek kuleyi yap!",
   levels: 0,
-  milestones: [30, 75, 150, 250, 400, 600, 850, 1200, 1600, 2200],
+  milestones: [30, 60, 120, 200, 300, 450, 650, 900, 1250, 1700],
   cover: "/kapaklar/kule.svg",
   shareImage: "/paylasim/kule.png",
 } as const satisfies GameMeta;

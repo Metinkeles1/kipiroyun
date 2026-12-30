@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferAttribute, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from "three";
+import { BoxGeometry, BufferAttribute, ConeGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from "three";
 import { block, solid } from "../stage3d/models";
 import { ink, toon } from "../stage3d/toon";
 import type { Crane } from "./looks";
@@ -6,6 +6,19 @@ import { TALL, WIDE } from "./rules";
 
 /** Kancanın odanın tavanından yüksekliği */
 const ABOVE = 1.15;
+/** Eğilen kulede odanın konacağı yanı gösteren ok; ucu 0 yüksekliğindedir. */
+export function createArrow() {
+  const paint = new MeshBasicMaterial({ color: "#2fd45a" });
+  const edge = new MeshBasicMaterial({ color: "#ffffff" });
+  const arrow = new Group();
+  for (const [grow, z, material] of [[0.12, 0, edge], [0, 0.35, paint]] as const) {
+    const tip = new Mesh(new ConeGeometry(0.62 + grow * 1.7, 0.85 + grow * 2.4, 4).rotateY(Math.PI / 4).rotateX(Math.PI).translate(0, 0.42, z), material);
+    const stem = new Mesh(new BoxGeometry(0.4 + grow * 2, 0.8 + grow * 2, 0.3).translate(0, 1.15, z), material);
+    arrow.add(tip, stem);
+  }
+  return arrow;
+}
+
 const UP = new Vector3(0, 1, 0);
 
 /** Vincin kancası: odayı dört halatla taşır, kendi halatı ekranın dışına çıkar. */
