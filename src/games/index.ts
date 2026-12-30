@@ -14,6 +14,7 @@ import { kahramanBoyama } from "./kahraman-boyama/meta";
 import { kahramaniniYap } from "./kahramanini-yap/meta";
 import { karRallisi } from "./kar-rallisi/meta";
 import { kediyiYakala } from "./kediyi-yakala/meta";
+import { kule } from "./kule/meta";
 import { mahalleKosusu } from "./mahalle-kosusu/meta";
 import { mangala } from "./mangala/meta";
 import { meyveDilimle } from "./meyve-dilimle/meta";
@@ -34,6 +35,7 @@ import type { CategorySlug, GameMeta } from "./types";
 
 /** Ana sayfa, kategoriler ve site haritası bu listeden oluşur. Takvim yaprağı her gün sıradakini gösterir. */
 export const games: GameMeta[] = [
+  kule,
   oburDelik,
   karRallisi,
   penalti,
@@ -84,9 +86,9 @@ export const categories: Record<
     name: "3 Boyutlu",
     title: "3 Boyutlu Oyunlar",
     pageTitle: "3D Oyunlar: İndirmeden Ücretsiz Oyna",
-    description: "Telefonda ve bilgisayarda indirmeden oynanan ücretsiz 3 boyutlu oyunlar: her şeyi yutan delik, karlı ralli, penaltı atışı, mahallede koşu. Üyelik yok.",
+    description: "Telefonda ve bilgisayarda indirmeden oynanan ücretsiz 3 boyutlu oyunlar: kule yapma, her şeyi yutan delik, karlı ralli, penaltı atışı, mahallede koşu. Üyelik yok.",
     about:
-      "Bu oyunlar tarayıcıda açılır, indirme gerekmez. Obur Delik’te domatesle başlar, büyüyünce arabaları ve evleri yutarsın. Kar Rallisi’nde buzda kayarak kontrol noktalarına yetişirsin. Penaltı’da topu parmağınla kaydırır, falso verip kaleciyi geçersin. Mahalle Koşusu’nda sokaklarda koşar, engellerden kaçarsın. Telefonun yavaşsa Obur Delik, Kar Rallisi ve Penaltı görüntüyü kendiliğinden hafifletir.",
+      "Bu oyunlar tarayıcıda açılır, indirme gerekmez. Kule’de eşyalı odaları üst üste dizip göğe çıkarsın. Obur Delik’te domatesle başlar, büyüyünce arabaları ve evleri yutarsın. Kar Rallisi’nde buzda kayarak kontrol noktalarına yetişirsin. Penaltı’da topu parmağınla kaydırır, falso verip kaleciyi geçersin. Mahalle Koşusu’nda sokaklarda koşar, engellerden kaçarsın. Telefonun yavaşsa Kule, Obur Delik, Kar Rallisi ve Penaltı görüntüyü kendiliğinden hafifletir.",
   },
   "okul-oncesi": {
     name: "Okul Öncesi",

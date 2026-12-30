@@ -3,9 +3,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { dyed } from "../models";
 
 /** Parçaları birleştirir; hazır modellerle aynı boyayı kullanır. */
-function joined(parts: BufferGeometry[]) {
-  const shape = mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)));
-  shape.deleteAttribute("uv");
+export function joined(parts: BufferGeometry[]) {
+  const shape = mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)).map((part) => part.deleteAttribute("uv")));
   return shape;
 }
 

@@ -76,8 +76,8 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 | 27 | Penaltı (3 boyutlu) | penalti | 29 Aralık 2026 |
 | 28 | Kar Rallisi (3 boyutlu) | kar-rallisi | 29 Aralık 2026 |
 | 29 | Obur Delik (3 boyutlu) | obur-delik | 30 Aralık 2026 |
-| 30 | Kule (3 boyutlu) | kule | sırada |
-| 31 | Türkiye Turu (3 boyutlu) | turkiye-turu | Kule’den sonra |
+| 30 | Kule (3 boyutlu) | kule | 30 Aralık 2026 |
+| 31 | Türkiye Turu (3 boyutlu) | turkiye-turu | sırada |
 
 ## İlk oyun: Renk Sıralama
 
@@ -91,7 +91,7 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 
 ## Skor oyunları ve garaj
 
-- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı, Kar Rallisi ve Obur Delik'te bölüm yoktur: oyun sonsuzdur, rekor tutulur.
+- Engelden Kaç, Sayı Birleştirme, Blok Yerleştirme, Tuvalet Canavarları, Zombi Yolu, Ritim Tuşları, Meyve Dilimle, Çarpım Yolu, Bayrak Bilmece, Türkiye Haritası, Saat Kaç?, Mahalle Koşusu, Penaltı, Kar Rallisi, Obur Delik ve Kule'de bölüm yoktur: oyun sonsuzdur, rekor tutulur.
 - `meta.ts` içinde `levels: 0` ve `milestones` bulunur. Aşılan her skor hedefi 3 yıldız verir. Ortak kod: `src/lib/score.ts`.
 - Tepe Yolu ve Günün Pisti ortak garajı kullanır: `src/lib/vehicles.ts`. Araçlar yıldızla açılır, hızları aynıdır.
 - Vuruş, kazanç ve bitiş anlarında `kit.ts` içindeki `burst`, `floatText` ve `confetti` kullanılır.
@@ -168,6 +168,13 @@ Ana sayfa ve site haritası `meta.ts` bilgilerinden oluşur.
 - `rules.ts` mahalleyi tohumdan kurar: 3 x 3 ada, ortada park; adaların türü `yards` içindedir. `session.ts` yutma, büyüme ve süre; `town.ts` zemin, sahil ve çatı renkleri; `mouth.ts` Obur ve zemine açılan delik; `looks.ts` renkler.
 - Delik gerçekten oyulmaz: zemin boyası deliğin olduğu yeri çizmez (`cutGround`). Yeni zemin parçası bu boyayı kullanmazsa delik kapanır. Deliğin önünü kapatan bina noktalanıp saydamlaşır.
 - Ada, boy, puan veya süre değişince `test-hole.mts` çalıştırılır; her boyda bir sonraki boya yetecek kadar sığan şey olmalıdır. Kapak `build-hole-cover.mts`.
+
+## Kule
+
+- Vinçte sallanan eşyalı odayı üst üste dizme oyunu; üç oda düşünce biter. Benzer oyunların adı, sakinleri ve görünüşü eklenmez.
+- `rules.ts` ölçüler ve puan, `session.ts` salınım, düşme, denge ve can; `rooms.ts` odaların planı, `hook.ts` vinç, `street.ts` sokak, bulut ve balonlar, `looks.ts` vinç renkleri.
+- Oda önü açık bir kutudur, eşyası ortak model kitaplığından gelir ve hepsi tek şekilde birleşir. Yeni oda `ROOMS` listesine ve `PLANS` planına eklenir.
+- Hız, tam isabet payı veya puan değişince `test-tower.mts` çalıştırılır. Kapak `build-tower-cover.mts`.
 
 ## Hazır (açık kaynak) içerik
 
